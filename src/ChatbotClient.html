@@ -1,0 +1,1637 @@
+<style>
+@layer components {
+  /* ===== Mascote Interativo A3 (Acesso Oficial ao Chatbot) ===== */
+  .a3-mascot {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 970;
+    width: 92px;
+    height: 100px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    outline: none;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+  body.a3-overlay-open .a3-mascot {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  body:not(.a3-overlay-open) .a3-mascot:not([hidden]) {
+    animation: a3-mascot-fade-in 0.28s var(--ease-out) both;
+  }
+  .a3-mascot.is-gliding {
+    transition: transform 0.42s var(--ease-out);
+  }
+  .a3-mascot.is-dragging {
+    cursor: grabbing;
+    z-index: 980;
+  }
+  .a3-mascot:focus-visible .a3-mascot-stage {
+    filter: drop-shadow(0 0 0 2px #faf5f0) drop-shadow(0 0 10px rgba(255, 79, 0, 0.62));
+  }
+
+  .a3-mascot-stage {
+    position: relative;
+    width: 88px;
+    height: 88px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: filter var(--dur-base) ease, transform var(--dur-base) var(--ease-out);
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.34));
+    pointer-events: none;
+  }
+  .a3-mascot:hover .a3-mascot-stage {
+    transform: translateY(-3px);
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.42));
+  }
+  .a3-mascot.is-dragging .a3-mascot-stage {
+    animation: none;
+    filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.44));
+  }
+  .a3-mascot.is-landing .a3-mascot-stage {
+    animation: a3-mascot-bounce 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .a3-mascot-sprite {
+    width: 88px;
+    height: 88px;
+    background-repeat: no-repeat;
+    background-size: 500% 300%;
+    background-position: 0% 0%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    transform-origin: 50% 82%;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .a3-mascot.is-dragging .a3-mascot-sprite {
+    transition: transform 0.08s linear;
+  }
+
+  .a3-mascot-shadow {
+    width: 48px;
+    height: 10px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.46) 0%, rgba(0, 0, 0, 0) 72%);
+    transition: transform 0.18s ease, opacity 0.18s ease;
+    pointer-events: none;
+  }
+  .a3-mascot.is-dragging .a3-mascot-shadow {
+    animation: none;
+    transform: translateY(10px) scale(0.62);
+    opacity: 0.45;
+  }
+
+  /* Balãozinho estilo mini mascote */
+  .a3-mascot-bubble {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    right: 4px;
+    padding: 7px 12px;
+    border-radius: var(--radius-md);
+    border-bottom-right-radius: 4px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-toast);
+    font: 600 0.75rem/1.3 var(--font-sans);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(6px) scale(0.95);
+    transition: opacity 0.2s ease, transform 0.2s var(--ease-out);
+  }
+  .a3-mascot.bubble-left .a3-mascot-bubble {
+    right: auto;
+    left: 4px;
+    border-bottom-right-radius: var(--radius-md);
+    border-bottom-left-radius: 4px;
+  }
+  .a3-mascot.bubble-below .a3-mascot-bubble {
+    bottom: auto;
+    top: calc(100% + 6px);
+  }
+  .a3-mascot:hover .a3-mascot-bubble,
+  .a3-mascot.show-bubble .a3-mascot-bubble {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .a3-mascot.is-dragging .a3-mascot-bubble,
+  .a3-mascot[aria-expanded="true"] .a3-mascot-bubble {
+    opacity: 0;
+    transform: translateY(4px) scale(0.94);
+  }
+
+  /* Indicador discreto de status ativo quando chat aberto */
+  .a3-mascot-dot {
+    position: absolute;
+    top: 10px;
+    right: 8px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent-solid);
+    border: 2px solid var(--bg-surface);
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+  }
+  .a3-mascot[aria-expanded="true"] .a3-mascot-dot {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* Avatar pixel-art no cabeçalho do chat */
+  .a3-chat-badge-sprite {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background-color: var(--accent-soft);
+    background-repeat: no-repeat;
+    background-size: 500% 300%;
+    background-position: 0% 0%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    flex-shrink: 0;
+    border: 1px solid var(--accent-border);
+  }
+
+  @keyframes a3-mascot-fade-in {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes a3-mascot-bounce {
+    0% { transform: translateY(-10px) scale(0.95, 1.07); }
+    40% { transform: translateY(3px) scale(1.12, 0.86); }
+    70% { transform: translateY(-4px) scale(0.97, 1.04); }
+    100% { transform: translateY(0) scale(1, 1); }
+  }
+
+  .a3-chat-panel {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 960;
+    width: 424px;
+    max-width: calc(100vw - 24px);
+    height: 640px;
+    max-height: calc(100vh - 32px);
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-overlay);
+    overflow: hidden;
+  }
+  .a3-chat-panel:not([hidden]):not(.is-closing) {
+    animation: a3-chat-panel-in 0.24s var(--ease-out) both;
+  }
+  .a3-chat-panel.is-closing {
+    pointer-events: none;
+    animation: a3-chat-panel-out 0.18s var(--ease-out) both;
+  }
+  @keyframes a3-chat-panel-in {
+    0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.97); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  @keyframes a3-chat-panel-out {
+    0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    100% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.98); }
+  }
+  @keyframes a3-chat-panel-fade-in {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes a3-chat-panel-fade-out {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .a3-chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    background: var(--hero-bg);
+    border-bottom: 1px solid var(--border-default);
+  }
+  html[data-theme="light"] .a3-chat-header {
+    background: var(--hero-bg);
+  }
+  .a3-chat-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .a3-chat-title-wrap strong {
+    display: block;
+    font-size: 0.92rem;
+    line-height: 1.25;
+    color: var(--ink-primary);
+  }
+  .a3-chat-title-wrap small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--ink-secondary);
+    margin-top: 2px;
+  }
+  .a3-chat-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .a3-chat-icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+  }
+  .a3-chat-icon-btn:hover {
+    background: var(--bg-surface);
+    border-color: var(--border-default);
+    color: var(--ink-primary);
+  }
+
+  /* Badges de trilha e origem */
+  .a3-chat-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    flex-shrink: 0;
+  }
+  .a3-chat-pill.geral {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  html[data-theme="light"] .a3-chat-pill.geral {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  .a3-chat-pill.cache {
+    background: var(--status-good-soft);
+    color: var(--status-good);
+  }
+  html[data-theme="light"] .a3-chat-pill.cache {
+    background: var(--status-good-soft);
+    color: var(--status-good);
+  }
+  .a3-chat-fallback-note {
+    margin-bottom: 7px;
+    padding: 8px 10px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--status-warn-soft);
+    font-size: 0.78rem;
+    color: var(--ink-secondary);
+  }
+  html[data-theme="light"] .a3-chat-fallback-note {
+    background: var(--status-warn-soft);
+    color: var(--status-warn);
+  }
+
+  .a3-chat-context-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 14px;
+    font-size: 0.75rem;
+    color: var(--ink-secondary);
+    background: var(--bg-inset);
+    border-bottom: 1px solid var(--border-default);
+  }
+  .a3-chat-context-bar b {
+    color: var(--ink-primary);
+    font-weight: 650;
+  }
+
+  .a3-chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    scroll-behavior: smooth;
+  }
+
+  .a3-chat-msg {
+    max-width: 94%;
+    padding: 11px 13px;
+    border-radius: var(--radius-md);
+    font-size: 0.84rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .a3-chat-msg.bot {
+    align-self: flex-start;
+    background: var(--bg-elevated);
+    border: none;
+    color: var(--ink-primary);
+    border-bottom-left-radius: 4px;
+  }
+  .a3-chat-msg.user {
+    align-self: flex-end;
+    background: var(--accent-solid);
+    color: var(--accent-on-solid);
+    font-weight: 600;
+    border-bottom-right-radius: 4px;
+  }
+  .a3-chat-msg-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .a3-chat-msg-cat {
+    font-size: 0.75rem;
+    font-weight: 650;
+    color: var(--ink-secondary);
+  }
+  .a3-chat-msg-step {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    margin-left: auto;
+  }
+  .a3-chat-msg-title {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+    margin-bottom: 6px;
+  }
+  .a3-chat-msg p {
+    margin: 0 0 6px;
+    text-wrap: pretty;
+  }
+  .a3-chat-msg p:last-child {
+    margin-bottom: 0;
+  }
+  .a3-chat-msg ul,
+  .a3-chat-msg ol {
+    margin: 6px 0;
+    padding-left: 18px;
+  }
+  .a3-chat-msg li {
+    margin-bottom: 4px;
+  }
+  .a3-chat-formula {
+    margin: 7px 0;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-inset);
+    border: none;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-primary);
+    white-space: pre-wrap;
+    overflow-x: auto;
+  }
+  .a3-chat-ai-heading {
+    display: block;
+    margin: 9px 0 4px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+  .a3-chat-ai-heading:first-child {
+    margin-top: 0;
+  }
+  .a3-chat-ai-hr {
+    border: 0;
+    border-top: 1px solid var(--border-default);
+    margin: 8px 0;
+  }
+
+  .a3-chat-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--bg-elevated);
+    border-top: 1px solid var(--border-default);
+  }
+  .a3-chat-input {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-inset);
+    color: var(--ink-primary);
+    font: 400 0.84rem/1 var(--font-sans);
+  }
+  .a3-chat-input:focus {
+    outline: none;
+    border-color: var(--accent-border);
+  }
+  .a3-chat-send {
+    height: 36px;
+    padding: 0 15px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent-solid-grad);
+    color: var(--accent-on-solid);
+    font: 700 0.84rem/1 var(--font-sans);
+    cursor: pointer;
+    transition: background var(--dur-fast) ease, opacity var(--dur-fast) ease;
+  }
+  .a3-chat-send:hover:not(:disabled) {
+    background: var(--accent-solid-grad-hover);
+  }
+  .a3-chat-send:disabled {
+    opacity: 0.58;
+    cursor: wait;
+  }
+
+  @media (max-width: 600px) {
+    .a3-chat-panel {
+      width: calc(100vw - 24px);
+      height: calc(100vh - 120px);
+    }
+    .a3-mascot {
+      width: 78px;
+      height: 86px;
+    }
+    .a3-mascot-stage,
+    .a3-mascot-sprite {
+      width: 74px;
+      height: 74px;
+    }
+  }
+}
+
+@layer utilities {
+  .a3-mascot[hidden],
+  .a3-chat-panel[hidden] {
+    display: none;
+  }
+  body[data-a3-motion="reduced"] .a3-chat-panel:not([hidden]):not(.is-closing) {
+    animation-name: a3-chat-panel-fade-in;
+    animation-duration: 0.16s;
+  }
+  body[data-a3-motion="reduced"] .a3-chat-panel.is-closing {
+    animation-name: a3-chat-panel-fade-out;
+    animation-duration: 0.14s;
+  }
+  body[data-a3-motion="off"] .a3-mascot:not([hidden]),
+  body[data-a3-motion="off"] .a3-chat-panel:not([hidden]):not(.is-closing),
+  body[data-a3-motion="off"] .a3-chat-panel.is-closing {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .a3-mascot-stage,
+    .a3-mascot-shadow {
+      animation: none;
+    }
+    body:not([data-a3-motion="full"]):not([data-a3-motion="reduced"]) .a3-mascot:not([hidden]),
+    body:not([data-a3-motion="full"]):not([data-a3-motion="reduced"]) .a3-chat-panel:not([hidden]):not(.is-closing),
+    body:not([data-a3-motion="full"]):not([data-a3-motion="reduced"]) .a3-chat-panel.is-closing {
+      animation: none;
+    }
+  }
+  @media print {
+    .a3-mascot,
+    .a3-chat-panel {
+      display: none !important;
+    }
+  }
+}
+</style>
+
+<button type="button" id="a3-mascot" class="a3-mascot" hidden aria-hidden="true" aria-expanded="false" aria-controls="a3-chat-panel" aria-label="Assistente A3 — clique para abrir ou arraste para mover" title="Assistente A3 · Clique para abrir ou arraste (Alt+H)">
+  <span id="a3-mascot-bubble" class="a3-mascot-bubble" aria-hidden="true">Oi! Pergunte à IA A3 · Clique ou arraste</span>
+  <span class="a3-mascot-dot" aria-hidden="true"></span>
+  <span class="a3-mascot-stage" aria-hidden="true">
+    <span id="a3-mascot-sprite" class="a3-mascot-sprite"></span>
+  </span>
+  <span class="a3-mascot-shadow" aria-hidden="true"></span>
+</button>
+
+<section id="a3-chat-panel" class="a3-chat-panel" role="dialog" aria-label="Assistente da plataforma A3" hidden>
+  <header class="a3-chat-header">
+    <div class="a3-chat-title-wrap">
+      <span id="a3-chat-badge-sprite" class="a3-chat-badge-sprite" aria-hidden="true"></span>
+      <div>
+        <strong>Assistente A3</strong>
+        <small id="a3-chat-subtitle">IA · Assistente da Plataforma A3</small>
+      </div>
+    </div>
+    <div class="a3-chat-header-actions">
+      <button type="button" id="a3-chat-reset-pos" class="a3-chat-icon-btn" title="Voltar mascote ao canto" aria-label="Voltar mascote ao canto"><svg class="a3-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="5.5"/><path d="M10 2.5v2.5M10 15v2.5M2.5 10H5M15 10h2.5"/></svg></button>
+      <button type="button" id="a3-chat-clear" class="a3-chat-icon-btn" title="Voltar ao início" aria-label="Voltar ao início"><svg class="a3-ico" aria-hidden="true"><use href="#ico-refresh"/></svg></button>
+      <button type="button" id="a3-chat-close" class="a3-chat-icon-btn" title="Fechar (Esc)" aria-label="Fechar assistente"><svg class="a3-ico" aria-hidden="true"><use href="#ico-x"/></svg></button>
+    </div>
+  </header>
+
+  <div class="a3-chat-context-bar">
+    <span>Tela atual: <b id="a3-chat-view-label">Portfólio de projetos</b></span>
+  </div>
+
+  <div id="a3-chat-messages" class="a3-chat-messages" role="log" aria-live="polite"></div>
+
+  <form id="a3-chat-form" class="a3-chat-form" autocomplete="off">
+    <input id="a3-chat-input" class="a3-chat-input" type="text" maxlength="700" placeholder="Pergunte sua dúvida sobre o A3…" aria-label="Digite sua dúvida sobre a plataforma A3" disabled />
+    <button type="submit" id="a3-chat-send" class="a3-chat-send" disabled>Enviar</button>
+  </form>
+</section>
+
+<script>
+(function () {
+  'use strict';
+
+  const VIEW_LABELS = {
+    projects: 'Portfólio de projetos',
+    actions: 'Plano de ação (Box 5)',
+    history: 'Histórico',
+    box6: 'Box 6 · Efetividade / KPIs',
+    finance: 'Financeiro',
+    gestao: 'Dashboard Gerencial',
+    governanca: 'Governança',
+    pulso: 'Pulso Semanal'
+  };
+
+  const STOP_WORDS = new Set([
+    'a','o','as','os','um','uma','uns','umas','de','do','da','dos','das','em','no','na','nos','nas',
+    'por','para','pra','com','sem','sobre','entre','ate','que','qual','quais','como','onde','quando',
+    'quem','eu','voce','ele','ela','nos','eles','me','te','se','meu','minha','seu','sua','isso','isto',
+    'esse','essa','este','esta','e','ou','mas','nao','sim','ser','estar','ter','fazer','faz','faco',
+    'posso','consigo','funciona','significa','quero','preciso','duvida','ajuda','plataforma','sistema','a3'
+  ]);
+
+  function normalize(text) {
+    return String(text || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\bbox\s*([56])\b/g, 'box$1')
+      .replace(/\bcurva\s+s\b/g, 'curvas')
+      .replace(/\bdelta\s*=?\s*0\b/g, 'delta0')
+      .replace(/\bhealth\s+score\b/g, 'healthscore')
+      .replace(/\bctrl\s*\+?\s*k\b/g, 'ctrlk')
+      .replace(/\balt\s*\+?\s*h\b/g, 'alth')
+      .replace(/[^a-z0-9_\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function tokenize(text) {
+    const clean = normalize(text);
+    if (!clean) return [];
+    return clean.split(' ').filter(t => t.length > 1 && !STOP_WORDS.has(t));
+  }
+
+  function isVisible(id) {
+    const el = document.getElementById(id);
+    if (!el || el.hidden) return false;
+    const style = window.getComputedStyle(el);
+    return style.display !== 'none' && style.visibility !== 'hidden';
+  }
+
+  let accessRevokedByServer = false;
+  let mascotGreetedThisLoad = false;
+
+  function hasAssistantAccess() {
+    if (accessRevokedByServer) return false;
+    try {
+      const app = window.A3App;
+      if (!app || !app.state || !app.state.user) return false;
+      if (typeof app.state.chatbotDisponivel === 'boolean') {
+        return app.state.chatbotDisponivel;
+      }
+      const perfil = app.state.user.perfil;
+      if (perfil === 'GESTAO') return true;
+      if (perfil === 'LIDER') {
+        return Array.isArray(app.state.projects) && app.state.projects.length > 0;
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function isManagerUser() {
+    try {
+      const app = window.A3App;
+      if (!app) return false;
+      if (typeof app.isManager === 'function') return Boolean(app.isManager());
+      return Boolean(app.state && app.state.user && app.state.user.perfil === 'GESTAO');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function getCurrentView() {
+    try {
+      const pulsoDrawer = document.getElementById('pulso-drawer');
+      if (pulsoDrawer && !pulsoDrawer.hidden && (pulsoDrawer.classList.contains('is-open') || isVisible('pulso-drawer'))) {
+        return 'pulso';
+      }
+      if (isVisible('gov-page')) return 'governanca';
+      if (isVisible('b6-page')) return 'box6';
+      if (isVisible('ger-page')) return 'gestao';
+
+      const v = window.A3App && window.A3App.state && window.A3App.state.view;
+      if (v === 'dashboard') return 'gestao';
+      return VIEW_LABELS[v] ? v : 'projects';
+    } catch (_) {
+      return 'projects';
+    }
+  }
+
+  function escHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  const mascot = document.getElementById('a3-mascot');
+  const spriteEl = document.getElementById('a3-mascot-sprite');
+  const badgeSpriteEl = document.getElementById('a3-chat-badge-sprite');
+  const bubbleEl = document.getElementById('a3-mascot-bubble');
+  const panel = document.getElementById('a3-chat-panel');
+  const subtitleEl = document.getElementById('a3-chat-subtitle');
+  const resetPosBtn = document.getElementById('a3-chat-reset-pos');
+  const closeBtn = document.getElementById('a3-chat-close');
+  const clearBtn = document.getElementById('a3-chat-clear');
+  const viewLabelEl = document.getElementById('a3-chat-view-label');
+  const messagesEl = document.getElementById('a3-chat-messages');
+  const form = document.getElementById('a3-chat-form');
+  const input = document.getElementById('a3-chat-input');
+  const sendBtn = document.getElementById('a3-chat-send');
+
+  if (!mascot || !spriteEl || !panel) return;
+
+  /* ===== Motor do Mascote Interativo (15 Sprites + Física Multi-Direcional) ===== */
+  const POS_STORAGE_KEY = 'a3_mascot_pos_v1';
+  const FRAMES = {
+    waveRight:   [0, 0],
+    happy:       [1, 0],
+    thinkBubble: [2, 0],
+    gears:       [3, 0],
+    starYes:     [4, 0],
+    attentive:   [0, 1],
+    talking:     [1, 1],
+    curious:     [2, 1],
+    jumpLove:    [3, 1],
+    starRun:     [4, 1],
+    waveAltL:    [0, 2],
+    sideRight:   [1, 2],
+    waveAltR:    [2, 2],
+    back1:       [3, 2],
+    back2:       [4, 2]
+  };
+
+  if (window.A3_MASCOT_SPRITE_URI) {
+    const bgUrl = 'url("' + window.A3_MASCOT_SPRITE_URI + '")';
+    spriteEl.style.backgroundImage = bgUrl;
+    if (badgeSpriteEl) badgeSpriteEl.style.backgroundImage = bgUrl;
+  }
+
+  let mascotPos = { x: 0, y: 0 };
+  let mascotState = 'idle';
+  let animTimer = null;
+  let pulseTimer = null;
+  let idleBehaviorTimer = null;
+  let dragStillTimer = null;
+  let landingTimer = null;
+  let panelCloseTimer = null;
+  let panelFocusTimer = null;
+  let isHoveringMascot = false;
+  let suppressClickUntil = 0;
+
+  function isPanelOpen() {
+    return !panel.hidden && !panel.classList.contains('is-closing');
+  }
+
+  function isChatbotMotionOff() {
+    const mode = document.body ? document.body.dataset.a3Motion : '';
+    if (mode === 'full' || mode === 'reduced') return false;
+    if (mode === 'off') return true;
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function cancelPanelFocus() {
+    if (panelFocusTimer) {
+      clearTimeout(panelFocusTimer);
+      panelFocusTimer = null;
+    }
+  }
+
+  function cancelPanelClose() {
+    if (panelCloseTimer) {
+      clearTimeout(panelCloseTimer);
+      panelCloseTimer = null;
+    }
+    panel.classList.remove('is-closing');
+  }
+
+  function finishClosePanel() {
+    // Hide before clearing is-closing so :not([hidden]):not(.is-closing) never triggers.
+    panel.hidden = true;
+    cancelPanelClose();
+  }
+
+  function applySprite(frameKey, transformStr) {
+    const f = FRAMES[frameKey] || FRAMES.waveRight;
+    const bx = (f[0] / 4) * 100;
+    const by = (f[1] / 2) * 100;
+    spriteEl.style.backgroundPosition = bx + '% ' + by + '%';
+    spriteEl.style.transform = transformStr || 'none';
+  }
+
+  function clearAnimLoop() {
+    if (animTimer) { clearInterval(animTimer); animTimer = null; }
+  }
+
+  function startFrameLoop(keys, intervalMs, transformFn) {
+    clearAnimLoop();
+    let idx = 0;
+    const tick = () => {
+      const k = keys[idx % keys.length];
+      applySprite(k, typeof transformFn === 'function' ? transformFn(idx) : transformFn);
+      idx++;
+    };
+    tick();
+    if (keys.length > 1) {
+      animTimer = setInterval(tick, intervalMs);
+    }
+  }
+
+  function getMascotSize() {
+    const mobile = window.innerWidth <= 600;
+    return mobile ? { w: 78, h: 86 } : { w: 92, h: 100 };
+  }
+
+  function clampMascotPos(x, y) {
+    const pad = 12;
+    const sz = getMascotSize();
+    const maxX = Math.max(pad, window.innerWidth - sz.w - pad);
+    const maxY = Math.max(pad, window.innerHeight - sz.h - pad);
+    return {
+      x: Math.round(Math.max(pad, Math.min(maxX, x))),
+      y: Math.round(Math.max(pad, Math.min(maxY, y)))
+    };
+  }
+
+  function getDefaultMascotPos() {
+    const sz = getMascotSize();
+    return clampMascotPos(window.innerWidth - sz.w - 22, window.innerHeight - sz.h - 20);
+  }
+
+  function updateBubblePlacement() {
+    mascot.classList.toggle('bubble-left', mascotPos.x < 170);
+    mascot.classList.toggle('bubble-below', mascotPos.y < 54);
+  }
+
+  function renderMascotPos(x, y, glide) {
+    mascotPos = clampMascotPos(x, y);
+    mascot.classList.toggle('is-gliding', Boolean(glide));
+    mascot.style.transform = 'translate3d(' + mascotPos.x + 'px, ' + mascotPos.y + 'px, 0)';
+    updateBubblePlacement();
+    if (glide) {
+      setTimeout(() => mascot.classList.remove('is-gliding'), 440);
+    }
+  }
+
+  function saveMascotPos() {
+    try {
+      window.localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(mascotPos));
+    } catch (_) {}
+  }
+
+  function loadMascotPos() {
+    try {
+      const raw = window.localStorage.getItem(POS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Number.isFinite(parsed.x) && Number.isFinite(parsed.y)) {
+          return clampMascotPos(parsed.x, parsed.y);
+        }
+      }
+    } catch (_) {}
+    return getDefaultMascotPos();
+  }
+
+  function positionPanelNearMascot() {
+    if (panel.hidden) return;
+    const pad = 12;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const pw = Math.min(424, vw - pad * 2);
+    const ph = Math.min(640, vh - (vw <= 600 ? 120 : 32));
+    const sz = getMascotSize();
+
+    let px, py;
+    if (vw <= 600) {
+      px = pad;
+      py = Math.max(pad, Math.min(vh - ph - pad, mascotPos.y > vh / 2 ? pad : vh - ph - pad));
+    } else {
+      const gap = 14;
+      const spaceLeft = mascotPos.x - pad;
+      const spaceRight = vw - (mascotPos.x + sz.w) - pad;
+      if (spaceLeft >= pw + gap) {
+        px = mascotPos.x - pw - gap;
+      } else if (spaceRight >= pw + gap) {
+        px = mascotPos.x + sz.w + gap;
+      } else {
+        px = mascotPos.x + sz.w / 2 > vw / 2 ? vw - pw - pad : pad;
+      }
+      // Vertically align bottom of panel with bottom of mascot when possible
+      py = mascotPos.y + sz.h - ph;
+      if (py < pad) py = Math.min(vh - ph - pad, mascotPos.y);
+      py = Math.max(pad, Math.min(vh - ph - pad, py));
+    }
+
+    panel.style.left = Math.round(px) + 'px';
+    panel.style.top = Math.round(py) + 'px';
+  }
+
+  function setMascotState(next, opts) {
+    const options = opts || {};
+    mascotState = next;
+    clearAnimLoop();
+
+    if (next === 'idle') {
+      applySprite('waveRight', 'none');
+    } else if (next === 'hover') {
+      startFrameLoop(['happy', 'talking'], 620, 'scale(1.04)');
+    } else if (next === 'listening') {
+      startFrameLoop(['attentive', 'curious'], 2600, 'none');
+    } else if (next === 'thinking') {
+      startFrameLoop(['thinkBubble', 'gears'], 420, 'none');
+    } else if (next === 'celebrate') {
+      startFrameLoop(['starYes', 'talking'], 480, 'scale(1.05)');
+    } else if (next === 'happy') {
+      startFrameLoop(['happy', 'waveAltR'], 460, 'scale(1.04)');
+    } else if (next === 'grab') {
+      applySprite('jumpLove', 'scale(1.07) translateY(-4px)');
+    } else if (next === 'drag-right') {
+      const tilt = Math.max(4, Math.min(16, Math.round((options.vx || 8) * 0.9)));
+      applySprite('sideRight', 'rotate(' + tilt + 'deg) scale(1.04)');
+    } else if (next === 'drag-left') {
+      const tilt = Math.max(4, Math.min(16, Math.round(Math.abs(options.vx || 8) * 0.9)));
+      applySprite('sideRight', 'scaleX(-1) rotate(' + tilt + 'deg) scale(1.04)');
+    } else if (next === 'drag-up') {
+      startFrameLoop(['back1', 'back2'], 135, 'scale(0.95, 1.07)');
+    } else if (next === 'drag-down') {
+      startFrameLoop(['jumpLove', 'starRun'], 170, 'scale(1.06, 0.94)');
+    } else if (next === 'land') {
+      applySprite(options.love ? 'jumpLove' : 'starYes', 'none');
+    }
+  }
+
+  function settleMascotState() {
+    if (mascot.classList.contains('is-dragging')) return;
+    if (isPanelOpen()) {
+      setMascotState('listening');
+    } else if (isHoveringMascot) {
+      setMascotState('hover');
+    } else {
+      setMascotState('idle');
+    }
+  }
+
+  function mascotPulse(stateName, durationMs, opts) {
+    if (mascot.classList.contains('is-dragging')) return;
+    if (pulseTimer) clearTimeout(pulseTimer);
+    setMascotState(stateName, opts);
+    pulseTimer = setTimeout(() => {
+      pulseTimer = null;
+      settleMascotState();
+    }, durationMs || 1500);
+  }
+
+  function resetMascotPosition() {
+    const def = getDefaultMascotPos();
+    try { window.localStorage.removeItem(POS_STORAGE_KEY); } catch (_) {}
+    renderMascotPos(def.x, def.y, true);
+    if (!panel.hidden) {
+      setTimeout(positionPanelNearMascot, 60);
+    }
+    mascotPulse('happy', 1000);
+  }
+
+  // Idle spontaneous micro-animations (like a living mini desktop buddy)
+  function scheduleIdleBehavior() {
+    if (idleBehaviorTimer) clearTimeout(idleBehaviorTimer);
+    if (!hasAssistantAccess() || mascot.hidden) {
+      idleBehaviorTimer = null;
+      return;
+    }
+    idleBehaviorTimer = setTimeout(() => {
+      if (!hasAssistantAccess() || mascot.hidden) return;
+      if (!mascot.classList.contains('is-dragging') && !isPanelOpen() && !isHoveringMascot && !pulseTimer) {
+        const idleSeqs = [
+          ['waveAltL', 'waveAltR', 'waveRight'],
+          ['happy', 'waveRight'],
+          ['curious', 'attentive', 'waveRight'],
+          ['waveRight', 'attentive', 'waveRight']
+        ];
+        const pick = idleSeqs[Math.floor(Math.random() * idleSeqs.length)];
+        startFrameLoop(pick, 520, 'none');
+        setTimeout(() => {
+          if (!hasAssistantAccess() || mascot.hidden) return;
+          if (mascotState === 'idle' && !mascot.classList.contains('is-dragging') && !isPanelOpen() && !isHoveringMascot && !pulseTimer) {
+            clearAnimLoop();
+            applySprite('waveRight', 'none');
+          }
+        }, pick.length * 520 + 60);
+      }
+      scheduleIdleBehavior();
+    }, 5200 + Math.floor(Math.random() * 3400));
+  }
+
+  // Pointer drag physics (multi-directional animations + click vs drag discrimination)
+  let dragCtx = null;
+
+  mascot.addEventListener('pointerdown', e => {
+    if (!hasAssistantAccess()) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    if (e.altKey) return;
+    dragCtx = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      lastY: e.clientY,
+      origX: mascotPos.x,
+      origY: mascotPos.y,
+      vx: 0,
+      vy: 0,
+      maxSpeed: 0,
+      moved: false,
+      dirState: ''
+    };
+    try { mascot.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+
+  mascot.addEventListener('pointermove', e => {
+    if (!dragCtx || dragCtx.pointerId !== e.pointerId) return;
+    const totalDx = e.clientX - dragCtx.startX;
+    const totalDy = e.clientY - dragCtx.startY;
+
+    if (!dragCtx.moved && Math.hypot(totalDx, totalDy) < 6) return;
+
+    if (!dragCtx.moved) {
+      dragCtx.moved = true;
+      if (pulseTimer) { clearTimeout(pulseTimer); pulseTimer = null; }
+      mascot.classList.remove('is-landing', 'show-bubble');
+      mascot.classList.add('is-dragging');
+    }
+
+    const dx = e.clientX - dragCtx.lastX;
+    const dy = e.clientY - dragCtx.lastY;
+    dragCtx.lastX = e.clientX;
+    dragCtx.lastY = e.clientY;
+    dragCtx.vx = dragCtx.vx * 0.52 + dx * 0.48;
+    dragCtx.vy = dragCtx.vy * 0.52 + dy * 0.48;
+
+    const speed = Math.hypot(dragCtx.vx, dragCtx.vy);
+    if (speed > dragCtx.maxSpeed) dragCtx.maxSpeed = speed;
+
+    renderMascotPos(dragCtx.origX + totalDx, dragCtx.origY + totalDy, false);
+    if (!panel.hidden) positionPanelNearMascot();
+
+    let nextDir = 'grab';
+    if (speed >= 1.6) {
+      if (Math.abs(dragCtx.vx) >= Math.abs(dragCtx.vy) * 0.85) {
+        nextDir = dragCtx.vx > 0 ? 'drag-right' : 'drag-left';
+      } else {
+        nextDir = dragCtx.vy < 0 ? 'drag-up' : 'drag-down';
+      }
+    }
+
+    if (nextDir === 'drag-right' || nextDir === 'drag-left') {
+      dragCtx.dirState = nextDir;
+      setMascotState(nextDir, { vx: dragCtx.vx });
+    } else if (nextDir !== dragCtx.dirState) {
+      dragCtx.dirState = nextDir;
+      setMascotState(nextDir);
+    }
+
+    if (dragStillTimer) clearTimeout(dragStillTimer);
+    dragStillTimer = setTimeout(() => {
+      if (dragCtx && dragCtx.moved && dragCtx.dirState !== 'grab') {
+        dragCtx.dirState = 'grab';
+        setMascotState('grab');
+      }
+    }, 150);
+  });
+
+  function finishDrag(e) {
+    if (!dragCtx || (e && dragCtx.pointerId !== e.pointerId)) return;
+    const ctx = dragCtx;
+    dragCtx = null;
+    if (dragStillTimer) { clearTimeout(dragStillTimer); dragStillTimer = null; }
+    try { mascot.releasePointerCapture(ctx.pointerId); } catch (_) {}
+
+    if (ctx.moved) {
+      suppressClickUntil = Date.now() + 260;
+      mascot.classList.remove('is-dragging');
+      saveMascotPos();
+      if (!panel.hidden) positionPanelNearMascot();
+
+      mascot.classList.add('is-landing');
+      if (landingTimer) clearTimeout(landingTimer);
+      landingTimer = setTimeout(() => mascot.classList.remove('is-landing'), 520);
+      mascotPulse('land', 720, { love: ctx.maxSpeed > 18 });
+    }
+  }
+
+  mascot.addEventListener('pointerup', finishDrag);
+  mascot.addEventListener('pointercancel', finishDrag);
+
+  mascot.addEventListener('mouseenter', () => {
+    isHoveringMascot = true;
+    if (!mascot.classList.contains('is-dragging') && !isPanelOpen() && !pulseTimer) {
+      setMascotState('hover');
+    }
+  });
+  mascot.addEventListener('mouseleave', () => {
+    isHoveringMascot = false;
+    if (!mascot.classList.contains('is-dragging') && !pulseTimer) {
+      settleMascotState();
+    }
+  });
+
+  mascot.addEventListener('dblclick', e => {
+    if (!hasAssistantAccess()) return;
+    if (e.altKey) {
+      e.preventDefault();
+      resetMascotPosition();
+    }
+  });
+
+  mascot.addEventListener('click', e => {
+    if (!hasAssistantAccess()) {
+      syncAccess();
+      return;
+    }
+    if (Date.now() < suppressClickUntil) {
+      e.preventDefault();
+      return;
+    }
+    if (e.altKey) return;
+    if (!isPanelOpen()) openChat(); else closeChat();
+  });
+
+  function maybeGreetMascot() {
+    /* Mascote calmo e silencioso em repouso — desperta apenas sob interação (hover, clique, arraste ou chat aberto). */
+    mascotGreetedThisLoad = true;
+  }
+
+  // Inicializar posição salva (mascote permanece oculto até confirmar acesso na plataforma)
+  const initialPos = loadMascotPos();
+  renderMascotPos(initialPos.x, initialPos.y, false);
+
+  window.addEventListener('resize', () => {
+    renderMascotPos(mascotPos.x, mascotPos.y, false);
+    if (!panel.hidden) positionPanelNearMascot();
+  });
+
+  let lastManagerState = null;
+
+  function syncRoleUI() {
+    const mgr = isManagerUser();
+    if (subtitleEl) {
+      subtitleEl.textContent = mgr
+        ? 'IA · Assistente Gerencial A3'
+        : 'IA · Assistente A3';
+    }
+    if (input) {
+      input.placeholder = mgr
+        ? 'Pergunte sobre o A3 ou indicadores…'
+        : 'Pergunte sua dúvida sobre o A3…';
+    }
+    if (bubbleEl) {
+      bubbleEl.textContent = 'Oi! Pergunte à IA A3 · Clique ou arraste';
+    }
+    lastManagerState = mgr;
+  }
+
+  function scrollToBottom() {
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function updateContextLabel() {
+    syncRoleUI();
+    const v = getCurrentView();
+    viewLabelEl.textContent = VIEW_LABELS[v] || 'Plataforma A3';
+  }
+
+  function appendUserMessage(text) {
+    const div = document.createElement('div');
+    div.className = 'a3-chat-msg user';
+    div.textContent = text;
+    messagesEl.appendChild(div);
+    scrollToBottom();
+  }
+
+  function renderWelcome() {
+    if (!hasAssistantAccess()) {
+      syncAccess();
+      return;
+    }
+    updateContextLabel();
+    const mgr = isManagerUser();
+
+    const div = document.createElement('div');
+    div.className = 'a3-chat-msg bot';
+    const welcomeText = mgr
+      ? 'Pergunte qualquer dúvida sobre indicadores, fórmulas, ponderações, Governança, Box 5, Box 6 ou regras da plataforma no campo abaixo.'
+      : 'Pergunte qualquer dúvida sobre projetos, Plano de Ação (Box 5), KPIs/Preditivas (Box 6) ou integração Friday no campo abaixo.';
+    div.innerHTML =
+      '<div class="a3-chat-msg-meta"><span class="a3-chat-pill geral">IA · Gemini</span><span class="a3-chat-msg-cat">Assistente A3</span></div>' +
+      '<span class="a3-chat-msg-title">Olá! Como posso ajudar?</span>' +
+      '<p>' + welcomeText + '</p>';
+
+    messagesEl.appendChild(div);
+    scrollToBottom();
+  }
+
+  let chatHistory = [];
+  let aiInFlight = false;
+  const sessionAiCache = new Map();
+
+  function canCallAi() {
+    return typeof google !== 'undefined' &&
+      Boolean(google && google.script && google.script.run && typeof google.script.run.withSuccessHandler === 'function');
+  }
+
+  function setAiLoadingState(busy) {
+    aiInFlight = Boolean(busy);
+    if (sendBtn) sendBtn.disabled = aiInFlight || !hasAssistantAccess();
+  }
+
+  function syncAccess(opts) {
+    if (opts && opts.fromBootstrap && window.A3App && window.A3App.state && window.A3App.state.chatbotDisponivel === true) {
+      accessRevokedByServer = false;
+    }
+    if (!hasAssistantAccess()) {
+      dragCtx = null;
+      if (dragStillTimer) { clearTimeout(dragStillTimer); dragStillTimer = null; }
+      mascot.hidden = true;
+      mascot.setAttribute('aria-hidden', 'true');
+      mascot.setAttribute('aria-expanded', 'false');
+      mascot.classList.remove('show-bubble', 'is-dragging', 'is-landing');
+      cancelPanelFocus();
+      finishClosePanel();
+      if (input) {
+        input.disabled = true;
+        input.value = '';
+      }
+      if (sendBtn) sendBtn.disabled = true;
+      clearAnimLoop();
+      if (pulseTimer) { clearTimeout(pulseTimer); pulseTimer = null; }
+      if (idleBehaviorTimer) { clearTimeout(idleBehaviorTimer); idleBehaviorTimer = null; }
+      chatHistory = [];
+      sessionAiCache.clear();
+      if (messagesEl) messagesEl.innerHTML = '';
+      return false;
+    }
+    const wasHidden = mascot.hidden;
+    mascot.hidden = false;
+    mascot.removeAttribute('aria-hidden');
+    if (input) input.disabled = false;
+    if (sendBtn) sendBtn.disabled = aiInFlight;
+    syncRoleUI();
+    if (wasHidden) {
+      renderMascotPos(mascotPos.x, mascotPos.y, false);
+      setMascotState('idle');
+      scheduleIdleBehavior();
+      maybeGreetMascot();
+    }
+    return true;
+  }
+
+  function isLikelyFollowUp(q) {
+    if (!chatHistory.length) return false;
+    const norm = normalize(q);
+    const words = norm ? norm.split(' ') : [];
+    const toks = tokenize(q);
+    if (words.length > 0 && words.length <= 3 && toks.length > 0) return true;
+    if (/^(e se|e o|e a|e os|e as|mas |entao |disso |nisso |dele |dela )/.test(norm)) return true;
+    return /\b(acima|anterior|como assim|nao entendi|pode detalhar|explique melhor|me de um exemplo|nesse caso|nisso|disso|isso|isto|desse|dessa|nesse|nessa|nele|nela)\b/.test(norm);
+  }
+
+  function cleanResidualLatex(raw) {
+    let s = String(raw || '').trim();
+    if (!s) return '';
+    const moedas = [];
+    s = s.replace(/\b(R|US|CA|AU|HK|NZ|SG)(\s*\$)/gi, (_, cur, sym) => {
+      const tok = '\u0001A3MOEDA_' + moedas.length + '\u0001';
+      moedas.push(cur + sym);
+      return tok;
+    });
+    const cleanExpr = expr => String(expr || '')
+      .replace(/\\(?:left|right)\b\s*/g, '')
+      .replace(/\\_/g, '_')
+      .replace(/\\(?:times|cdot)\b/g, ' × ')
+      .replace(/\\div\b/g, ' ÷ ')
+      .replace(/\\(?:rightarrow|to)\b/g, ' → ')
+      .replace(/\\Rightarrow\b/g, ' ⇒ ')
+      .replace(/\\(?:geq|ge)\b/g, ' ≥ ')
+      .replace(/\\(?:leq|le)\b/g, ' ≤ ')
+      .replace(/\\(?:neq|ne)\b/g, ' ≠ ')
+      .replace(/\\max\b/g, 'MAX')
+      .replace(/\\min\b/g, 'MIN')
+      .replace(/\\(?:text|mathrm|mathbf|operatorname)\s*\{([^{}]*)\}/g, '$1')
+      .replace(/\\d?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '$1 / $2')
+      .replace(/[{}]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_, e) => '\n```\n' + cleanExpr(e) + '\n```\n');
+    s = s.replace(/\$([^\n$]{1,140}?)\$/g, (full, e) => (/^\s/.test(e) || /\s$/.test(e)) ? full : cleanExpr(e));
+    return s.replace(/\u0001A3MOEDA_(\d+)\u0001/g, (_, idx) => moedas[Number(idx)] || 'R$');
+  }
+
+  function formatAiText(raw) {
+    const safe = escHtml(cleanResidualLatex(raw));
+    const lines = safe.split(/\r?\n/);
+    let html = '';
+    let listTag = '';
+    let inCodeBlock = false;
+    let codeLines = [];
+    const closeList = () => {
+      if (listTag) { html += '</' + listTag + '>'; listTag = ''; }
+    };
+    const closeCode = () => {
+      if (inCodeBlock) {
+        const body = codeLines.join('<br>').trim();
+        if (body) html += '<div class="a3-chat-formula">' + body + '</div>';
+        codeLines = [];
+        inCodeBlock = false;
+      }
+    };
+    lines.forEach(line => {
+      const trimmed = line.trim();
+      if (/^```/.test(trimmed)) {
+        closeList();
+        if (inCodeBlock) {
+          closeCode();
+        } else {
+          inCodeBlock = true;
+          codeLines = [];
+        }
+        return;
+      }
+      if (inCodeBlock) {
+        codeLines.push(line);
+        return;
+      }
+      const headingMatch = /^#{1,4}\s+(.+)$/.exec(trimmed);
+      const isHr = /^---+$/.test(trimmed);
+      const bulletMatch = /^[-*•]\s+(.+)$/.exec(trimmed);
+      const numMatch = /^\d+[.)]\s+(.+)$/.exec(trimmed);
+      if (headingMatch) {
+        closeList();
+        html += '<span class="a3-chat-ai-heading">' + inlineFormat(headingMatch[1]) + '</span>';
+      } else if (isHr) {
+        closeList();
+        html += '<hr class="a3-chat-ai-hr">';
+      } else if (bulletMatch) {
+        if (listTag && listTag !== 'ul') closeList();
+        if (!listTag) { html += '<ul>'; listTag = 'ul'; }
+        html += '<li>' + inlineFormat(bulletMatch[1]) + '</li>';
+      } else if (numMatch) {
+        if (listTag && listTag !== 'ol') closeList();
+        if (!listTag) { html += '<ol>'; listTag = 'ol'; }
+        html += '<li>' + inlineFormat(numMatch[1]) + '</li>';
+      } else {
+        closeList();
+        if (trimmed) html += '<p>' + inlineFormat(trimmed) + '</p>';
+      }
+    });
+    closeList();
+    closeCode();
+    return html || '<p>' + safe + '</p>';
+  }
+
+  function inlineFormat(s) {
+    return s
+      .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>');
+  }
+
+  function renderAiError(noticeMsg) {
+    if (!hasAssistantAccess()) {
+      syncAccess();
+      return;
+    }
+    mascotPulse('thinking', 1400);
+    const div = document.createElement('div');
+    div.className = 'a3-chat-msg bot';
+    div.innerHTML =
+      '<div class="a3-chat-msg-meta"><span class="a3-chat-pill geral">IA · Aviso</span></div>' +
+      '<div class="a3-chat-fallback-note">' + escHtml(noticeMsg || 'Assistente temporariamente indisponível. Tente novamente em instantes.') + '</div>';
+    messagesEl.appendChild(div);
+    scrollToBottom();
+  }
+
+  function renderAiResponse(data) {
+    const payload = (data && typeof data === 'object') ? data : { text: String(data || '') };
+    const isCache = payload.source === 'cache' || Boolean(payload.cached);
+    const modelLabel = escHtml(payload.model || 'Gemini Flash-Lite');
+    const metaHtml = isCache
+      ? '<span class="a3-chat-pill cache">Cache · 0 tokens</span><span class="a3-chat-msg-cat">Resposta instantânea</span>'
+      : '<span class="a3-chat-pill geral">IA · Gemini</span><span class="a3-chat-msg-cat">' + modelLabel + '</span>';
+
+    mascotPulse('celebrate', 1650);
+    const div = document.createElement('div');
+    div.className = 'a3-chat-msg bot';
+    div.innerHTML =
+      '<div class="a3-chat-msg-meta">' + metaHtml + '</div>' +
+      formatAiText(payload.text);
+
+    messagesEl.appendChild(div);
+    scrollToBottom();
+  }
+
+  function pushHistoryTurn(q, answerText) {
+    chatHistory.push({ role: 'user', text: q });
+    chatHistory.push({ role: 'model', text: answerText });
+    if (chatHistory.length > 8) chatHistory = chatHistory.slice(-8);
+  }
+
+  function askGemini(q, opts) {
+    if (!hasAssistantAccess()) {
+      syncAccess();
+      return;
+    }
+    const mgr = isManagerUser();
+    const options = opts || {};
+    const isFollowUp = !options.forceStandalone && isLikelyFollowUp(q);
+    const gestaoCtx = (mgr && window.A3Gestao && typeof window.A3Gestao.getContext === 'function')
+      ? window.A3Gestao.getContext()
+      : null;
+    const compAtiva = (gestaoCtx && gestaoCtx.active && gestaoCtx.competencia)
+      ? String(gestaoCtx.competencia)
+      : '';
+    const cacheKey = (mgr ? ('G|' + (compAtiva || '-')) : 'L') + '|' + normalize(q);
+
+    if (!isFollowUp && !options.skipSessionCache && sessionAiCache.has(cacheKey)) {
+      const cached = sessionAiCache.get(cacheKey);
+      pushHistoryTurn(q, cached.text);
+      renderAiResponse({ text: cached.text, model: cached.model, source: 'cache', cached: true });
+      return;
+    }
+
+    if (aiInFlight || !canCallAi()) {
+      renderAiError('Assistente indisponível no momento. Tente novamente em instantes.');
+      return;
+    }
+
+    setAiLoadingState(true);
+    setMascotState('thinking');
+    const loadingDiv = document.createElement('div');
+    loadingDiv.className = 'a3-chat-msg bot';
+    loadingDiv.innerHTML = '<div class="a3-chat-msg-meta"><span class="a3-chat-pill geral">IA · Gemini</span></div><p>Pensando na melhor resposta…</p>';
+    messagesEl.appendChild(loadingDiv);
+    scrollToBottom();
+
+    const payload = {
+      mensagem: q,
+      telaAtual: VIEW_LABELS[getCurrentView()] || 'Plataforma A3',
+      historico: isFollowUp ? chatHistory.slice(-4) : [],
+      forceStandalone: Boolean(options.forceStandalone)
+    };
+    if (compAtiva) {
+      payload.competenciaAtiva = compAtiva;
+    }
+
+    const cleanupLoading = () => {
+      setAiLoadingState(false);
+      if (loadingDiv.parentNode) loadingDiv.parentNode.removeChild(loadingDiv);
+    };
+
+    try {
+      google.script.run
+        .withSuccessHandler(res => {
+          cleanupLoading();
+          if (res && res.ok && res.data && res.data.text) {
+            pushHistoryTurn(q, res.data.text);
+            if (!isFollowUp && cacheKey) {
+              if (sessionAiCache.size >= 40) {
+                const oldestKey = sessionAiCache.keys().next().value;
+                if (oldestKey !== undefined) sessionAiCache.delete(oldestKey);
+              }
+              sessionAiCache.set(cacheKey, { text: res.data.text, model: res.data.model });
+            }
+            renderAiResponse(res.data);
+          } else {
+            const code = res && res.error && res.error.code ? res.error.code : '';
+            if (code === 'ACESSO_NEGADO' || code === 'IDENTIDADE_INDISPONIVEL') {
+              accessRevokedByServer = true;
+              if (window.A3App && window.A3App.state) {
+                window.A3App.state.chatbotDisponivel = false;
+              }
+              syncAccess();
+              if (window.A3App && typeof window.A3App.notify === 'function') {
+                window.A3App.notify(
+                  (res && res.error && res.error.message) || 'O Assistente de IA está indisponível para esta conta.',
+                  true
+                );
+              }
+              return;
+            }
+            let noticeMsg = 'Assistente temporariamente indisponível. Tente novamente em instantes.';
+            if (code === 'LIMITE_EXCEDIDO' || code === 'GEMINI_QUOTA') {
+              noticeMsg = res.error.message;
+            } else if (code === 'GEMINI_SEM_CHAVE') {
+              noticeMsg = 'Assistente ainda sem GEMINI_API_KEY configurada nas Propriedades do Script.';
+            }
+            renderAiError(noticeMsg);
+          }
+        })
+        .withFailureHandler(() => {
+          cleanupLoading();
+          renderAiError('Assistente temporariamente indisponível. Tente novamente em instantes.');
+        })
+        .perguntarChatbotIA(payload);
+    } catch (_) {
+      cleanupLoading();
+      renderAiError('Assistente temporariamente indisponível. Tente novamente em instantes.');
+    }
+  }
+
+  function handleQuery(text) {
+    if (!hasAssistantAccess()) {
+      syncAccess();
+      return;
+    }
+    const q = String(text || '').trim();
+    if (!q) return;
+    appendUserMessage(q);
+    askGemini(q);
+  }
+
+  function openChat() {
+    if (!hasAssistantAccess()) {
+      syncAccess();
+      return;
+    }
+    cancelPanelClose();
+    updateContextLabel();
+    panel.hidden = false;
+    mascot.setAttribute('aria-expanded', 'true');
+    mascot.classList.remove('show-bubble');
+    positionPanelNearMascot();
+    if (!messagesEl.children.length) {
+      renderWelcome();
+    }
+    mascotPulse('happy', 1000);
+    cancelPanelFocus();
+    panelFocusTimer = setTimeout(() => {
+      panelFocusTimer = null;
+      if (isPanelOpen()) input.focus();
+    }, 60);
+  }
+
+  function closeChat() {
+    cancelPanelFocus();
+    mascot.setAttribute('aria-expanded', 'false');
+    mascotPulse('idle', 500);
+    if (!mascot.hidden && typeof mascot.focus === 'function') mascot.focus();
+    if (panel.hidden || panel.classList.contains('is-closing')) return;
+    if (isChatbotMotionOff() || document.hidden) {
+      finishClosePanel();
+      return;
+    }
+    panel.classList.add('is-closing');
+    if (panelCloseTimer) clearTimeout(panelCloseTimer);
+    panelCloseTimer = setTimeout(finishClosePanel, 240);
+  }
+
+  panel.addEventListener('animationend', e => {
+    if (e.target !== panel || !panel.classList.contains('is-closing')) return;
+    if (e.animationName === 'a3-chat-panel-out' || e.animationName === 'a3-chat-panel-fade-out') {
+      finishClosePanel();
+    }
+  });
+
+  if (resetPosBtn) resetPosBtn.addEventListener('click', resetMascotPosition);
+  closeBtn.addEventListener('click', closeChat);
+  clearBtn.addEventListener('click', () => {
+    if (!hasAssistantAccess()) {
+      syncAccess();
+      return;
+    }
+    chatHistory = [];
+    messagesEl.innerHTML = '';
+    renderWelcome();
+    input.focus();
+  });
+
+  input.addEventListener('input', () => {
+    if (input.value.trim()) mascotPulse('thinking', 1200);
+  });
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!hasAssistantAccess()) {
+      syncAccess();
+      return;
+    }
+    if (aiInFlight) return;
+    const val = input.value;
+    if (!String(val || '').trim()) return;
+    input.value = '';
+    handleQuery(val);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.altKey && (e.key === 'h' || e.key === 'H')) {
+      if (!hasAssistantAccess()) {
+        syncAccess();
+        return;
+      }
+      e.preventDefault();
+      if (!isPanelOpen()) openChat(); else closeChat();
+    } else if (e.key === 'Escape' && isPanelOpen()) {
+      closeChat();
+    }
+  });
+
+  const bcEl = document.getElementById('breadcrumb');
+  if (bcEl && typeof MutationObserver === 'function') {
+    new MutationObserver(updateContextLabel).observe(bcEl, { childList: true, characterData: true, subtree: true });
+  }
+  const roleEl = document.getElementById('user-role');
+  if (roleEl && typeof MutationObserver === 'function') {
+    new MutationObserver(syncAccess).observe(roleEl, { childList: true, characterData: true, subtree: true });
+  }
+
+  syncAccess();
+  let roleTries = 0;
+  const roleWatcher = setInterval(() => {
+    roleTries++;
+    syncAccess();
+    const userNameEl = document.getElementById('user-name');
+    if (
+      hasAssistantAccess() ||
+      (userNameEl && userNameEl.textContent === 'Acesso indisponível') ||
+      roleTries > 120
+    ) {
+      clearInterval(roleWatcher);
+    }
+  }, 250);
+
+  window.A3Chatbot = {
+    open: function () {
+      if (!hasAssistantAccess()) return;
+      openChat();
+    },
+    close: closeChat,
+    ask: function (question) {
+      if (!hasAssistantAccess()) return;
+      if (!isPanelOpen()) openChat();
+      handleQuery(question);
+    },
+    syncAccess: syncAccess,
+    syncRole: function () {
+      return syncAccess();
+    },
+    mascot: {
+      setState: setMascotState,
+      resetPosition: resetMascotPosition,
+      getPosition: () => ({ x: mascotPos.x, y: mascotPos.y }),
+      getState: () => mascotState
+    }
+  };
+})();
+</script>

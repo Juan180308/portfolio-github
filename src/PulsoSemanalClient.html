@@ -1,0 +1,1949 @@
+<style>
+@layer components {
+  .topbar.has-pulso-btn {
+    gap: 12px;
+  }
+
+  .topbar.has-pulso-btn > div:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .topbar.has-pulso-btn #breadcrumb {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar.has-pulso-btn .top-actions {
+    flex-wrap: nowrap;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .topbar.has-pulso-btn .top-actions .button {
+    padding: 6px 11px;
+    font-size: 0.75rem;
+    min-height: 34px;
+    gap: 6px;
+  }
+
+  #top-pulso-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    position: relative;
+    font-weight: 600;
+    border-color: var(--accent-border);
+  }
+
+  #top-pulso-btn .pulso-btn-svg {
+    color: var(--accent-ink);
+    flex-shrink: 0;
+  }
+
+  #top-pulso-btn .pulso-btn-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  html[data-theme="light"] #top-pulso-btn .pulso-btn-pill {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  #top-pulso-btn .pulso-btn-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-ink);
+    flex-shrink: 0;
+  }
+
+  /* Corner Editorial Toast (sem borda decorativa no topo) */
+  #pulso-corner-toast {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 900;
+    width: min(390px, calc(100vw - 32px));
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-lg), inset 0 1px 0 var(--specular-top);
+    border-radius: var(--radius-lg);
+    padding: 15px 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: a3KineticSnap 220ms var(--ease-out) backwards;
+  }
+
+  .pulso-toast-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .pulso-toast-label {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--accent-ink);
+  }
+
+  html[data-theme="light"] .pulso-toast-label {
+    color: var(--accent-ink);
+  }
+
+  .pulso-toast-close {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pulso-toast-close:hover {
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+  }
+
+  .pulso-toast-body {
+    font-size: 0.8125rem;
+    line-height: 1.48;
+    color: var(--ink-secondary);
+  }
+
+  .pulso-toast-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* Backdrop & Editorial Newsletter Drawer */
+  #pulso-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 950;
+    background: rgba(8, 7, 6, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    animation: pulsoFadeIn var(--dur-base) ease-out;
+  }
+  @keyframes pulsoFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  #pulso-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 960;
+    width: min(840px, 96vw);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    border-left: 1px solid var(--border-default);
+    border-radius: 0;
+    box-shadow: -24px 0 64px rgba(0, 0, 0, 0.42);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    animation: pulsoSlideIn 220ms var(--ease-out);
+    transition: width var(--dur-base) var(--ease-out);
+  }
+  @keyframes pulsoSlideIn {
+    from { transform: translateX(24px); opacity: 0.75; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  #pulso-drawer.is-fullscreen {
+    width: 100vw;
+    border-left: 0;
+    border-radius: 0;
+  }
+
+  /* Masthead Carvão & Ember Vértice OOH */
+  .pulso-masthead {
+    position: relative;
+    background: linear-gradient(155deg, rgba(255, 79, 0, 0.14) 0%, rgba(255, 196, 0, 0.06) 46%, var(--bg-surface) 100%);
+    border-bottom: 1px solid var(--border-default);
+    padding: 20px 26px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+
+  html[data-theme="light"] .pulso-masthead {
+    background: linear-gradient(155deg, #ffe7db 0%, #faf5f0 48%, #ffffff 100%);
+  }
+
+  .pulso-mast-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .pulso-badge-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .pulso-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .pulso-status-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .pulso-status-badge.is-fechada {
+    background: var(--status-good-soft);
+    color: var(--status-good);
+  }
+
+  .pulso-status-badge.is-atual,
+  .pulso-status-badge.is-sexta {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  html[data-theme="light"] .pulso-status-badge.is-fechada {
+    background: var(--status-good-soft);
+    color: var(--status-good);
+  }
+
+  html[data-theme="light"] .pulso-status-badge.is-atual,
+  html[data-theme="light"] .pulso-status-badge.is-sexta {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  .pulso-loading-note {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .pulso-mast-title {
+    margin: 0;
+    font-size: clamp(1.25rem, 1.8vw, 1.4375rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.22;
+    color: var(--ink-primary);
+  }
+
+  .pulso-mast-sub {
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pulso-mast-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .pulso-icon-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--ink-secondary);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    min-height: 34px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .pulso-icon-btn:hover:not(:disabled) {
+    background: var(--bg-elevated);
+    border-color: var(--border-subtle);
+    color: var(--ink-primary);
+  }
+
+  .pulso-icon-btn.is-subtle {
+    padding: 5px 11px;
+    border-radius: 999px;
+  }
+
+  .pulso-icon-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .pulso-period-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .pulso-seg-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 3px;
+  }
+
+  .pulso-seg-btn {
+    border: 0;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 5px 13px;
+    min-height: 30px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+
+  .pulso-seg-btn:hover:not(:disabled):not(.is-active) {
+    color: var(--ink-primary);
+  }
+
+  .pulso-seg-btn.is-active {
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+    box-shadow: inset 0 1px 0 var(--specular-top);
+  }
+
+  .pulso-seg-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .pulso-date-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 3px 4px;
+  }
+
+  .pulso-date-nav .pulso-seg-btn {
+    padding: 4px 8px;
+    min-height: 28px;
+  }
+
+  .pulso-date-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0 8px;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Scroll body */
+  .pulso-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 20px 26px 32px;
+    display: block;
+  }
+
+  .pulso-scroll > * + * {
+    margin-top: 18px;
+  }
+
+  #pulso-drawer.is-fullscreen .pulso-scroll {
+    max-width: 1080px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* Faixa KPI contínua com washes cromáticos Obsidiana OOH e Extra-Bold 800 */
+  .pulso-kpi-strip {
+    display: grid;
+    grid-template-columns: 1.35fr 1.15fr 0.9fr 0.9fr;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    box-shadow: inset 0 1px 0 var(--specular-top);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .pulso-kpi-cell {
+    padding: 15px 18px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .pulso-kpi-cell.is-mov {
+    background: linear-gradient(148deg, rgba(255, 79, 0, 0.15) 0%, transparent 72%);
+  }
+
+  .pulso-kpi-cell.is-acoes {
+    background: linear-gradient(148deg, rgba(0, 120, 0, 0.18) 0%, transparent 72%);
+  }
+
+  .pulso-kpi-cell.is-kpis {
+    background: linear-gradient(148deg, rgba(69, 30, 255, 0.16) 0%, transparent 72%);
+  }
+
+  .pulso-kpi-cell.is-pred {
+    background: linear-gradient(148deg, rgba(255, 196, 0, 0.14) 0%, transparent 72%);
+  }
+
+  html[data-theme="light"] .pulso-kpi-cell.is-mov {
+    background: linear-gradient(148deg, rgba(255, 79, 0, 0.09) 0%, transparent 72%);
+  }
+
+  html[data-theme="light"] .pulso-kpi-cell.is-acoes {
+    background: linear-gradient(148deg, rgba(0, 120, 0, 0.08) 0%, transparent 72%);
+  }
+
+  html[data-theme="light"] .pulso-kpi-cell.is-kpis {
+    background: linear-gradient(148deg, rgba(69, 30, 255, 0.08) 0%, transparent 72%);
+  }
+
+  html[data-theme="light"] .pulso-kpi-cell.is-pred {
+    background: linear-gradient(148deg, rgba(255, 196, 0, 0.12) 0%, transparent 72%);
+  }
+
+  .pulso-kpi-cell + .pulso-kpi-cell::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 16%;
+    bottom: 16%;
+    width: 1px;
+    background: var(--border-subtle);
+  }
+
+  .pulso-kpi-cell.is-zero .pulso-stat-val {
+    opacity: 0.42;
+  }
+
+  .pulso-stat-top {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .pulso-stat-val {
+    font-family: var(--font-mono);
+    font-size: 1.625rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pulso-kpi-cell.is-mov .pulso-stat-val { color: var(--accent-ink); }
+  .pulso-kpi-cell.is-acoes .pulso-stat-val { color: var(--status-good); }
+  .pulso-kpi-cell.is-kpis .pulso-stat-val { color: var(--status-info); }
+  .pulso-kpi-cell.is-pred .pulso-stat-val { color: var(--status-warn); }
+
+  html[data-theme="light"] .pulso-kpi-cell.is-mov .pulso-stat-val { color: var(--accent-ink); }
+  html[data-theme="light"] .pulso-kpi-cell.is-acoes .pulso-stat-val { color: var(--status-good); }
+  html[data-theme="light"] .pulso-kpi-cell.is-kpis .pulso-stat-val { color: var(--status-info); }
+  html[data-theme="light"] .pulso-kpi-cell.is-pred .pulso-stat-val { color: var(--status-warn); }
+
+  .pulso-stat-ratio,
+  .pulso-stat-lbl {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pulso-stat-pill {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--status-good-soft);
+    color: var(--status-good);
+  }
+
+  html[data-theme="light"] .pulso-stat-pill {
+    color: var(--status-good);
+  }
+
+  .pulso-mini-bar {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+    margin-top: 2px;
+  }
+
+  .pulso-mini-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff4f00 0%, #ff8c42 100%);
+  }
+
+  /* Abas e barra de filtros */
+  .pulso-nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-default);
+    padding-bottom: 2px;
+  }
+
+  .pulso-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .pulso-tab {
+    position: relative;
+    border: 0;
+    background: transparent;
+    padding: 8px 2px 10px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .pulso-tab:hover {
+    color: var(--ink-primary);
+  }
+
+  .pulso-tab.is-active {
+    color: var(--ink-primary);
+  }
+
+  .pulso-tab.is-active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--accent-solid);
+  }
+
+  .pulso-tab-count {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pulso-tab.is-active .pulso-tab-count {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  html[data-theme="light"] .pulso-tab.is-active .pulso-tab-count {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  .pulso-filter-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pulso-search-wrap {
+    position: relative;
+    flex: 1 1 200px;
+    min-width: 170px;
+  }
+
+  .pulso-search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+
+  .pulso-search {
+    width: 100%;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    color: var(--ink-primary);
+    border-radius: 999px;
+    padding: 7px 14px 7px 34px;
+    font-size: 0.8125rem;
+    transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .pulso-search:focus {
+    outline: none;
+    border-color: var(--accent-solid);
+    background: var(--bg-elevated);
+  }
+
+  .pulso-chip-filter {
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    color: var(--ink-secondary);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+
+  .pulso-chip-filter:hover {
+    border-color: var(--accent-border);
+    color: var(--ink-primary);
+  }
+
+  .pulso-chip-filter.is-active {
+    background: var(--accent-solid);
+    border-color: var(--accent-solid);
+    color: var(--accent-on-solid);
+    font-weight: 700;
+  }
+
+  /* Lista editorial de projetos (sem nested-cards e sem side-tab) */
+  .pulso-proj-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .pulso-proj-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    box-shadow: inset 0 1px 0 var(--specular-top);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .pulso-proj-card:hover {
+    border-color: var(--border-strong);
+  }
+
+  .pulso-proj-card.is-open {
+    border-color: var(--accent-border);
+  }
+
+  .pulso-proj-head {
+    padding: 15px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .pulso-proj-main {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .pulso-proj-eyebrow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 5px;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .pulso-proj-code {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  html[data-theme="light"] .pulso-proj-code {
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+  }
+
+  .pulso-proj-name {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--ink-primary);
+  }
+
+  .pulso-proj-meta {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pulso-count-pill {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    color: var(--ink-secondary);
+  }
+
+  .pulso-count-pill.is-done {
+    background: var(--status-good-soft);
+    color: var(--status-good);
+  }
+
+  .pulso-count-pill.is-kpi {
+    background: var(--status-info-soft);
+    color: var(--status-info);
+  }
+
+  html[data-theme="light"] .pulso-count-pill.is-done {
+    color: var(--status-good);
+  }
+
+  html[data-theme="light"] .pulso-count-pill.is-kpi {
+    color: var(--status-info);
+  }
+
+  .pulso-proj-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .pulso-open-link {
+    border: 0;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+
+  .pulso-open-link:hover {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  html[data-theme="light"] .pulso-open-link:hover {
+    color: var(--accent-ink);
+  }
+
+  .pulso-chevron {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-muted);
+    transition: transform 180ms var(--ease-out), background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+  }
+
+  .pulso-proj-head:hover .pulso-chevron {
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+  }
+
+  .pulso-proj-card.is-open .pulso-chevron {
+    transform: rotate(180deg);
+    color: var(--accent-ink);
+  }
+
+  .pulso-proj-body {
+    border-top: 1px solid var(--border-subtle);
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .pulso-block-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--ink-secondary);
+    margin-bottom: 9px;
+  }
+
+  /* Itens e observações internos — zero bordas/side-tabs (fim de nested-cards e side-tab) */
+  .pulso-item {
+    border: 0;
+    background: var(--bg-inset);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+
+  .pulso-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .pulso-item-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .pulso-item-title {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.38;
+    color: var(--ink-primary);
+  }
+
+  .pulso-item-code {
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    margin-right: 4px;
+  }
+
+  .pulso-item-comp {
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+
+  .pulso-op-badge {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .pulso-op-badge.CONCLUIDA { background: var(--status-good-soft); color: var(--status-good); }
+  .pulso-op-badge.ADICIONADA { background: var(--status-info-soft); color: var(--status-info); }
+  .pulso-op-badge.ATUALIZADA { background: var(--status-warn-soft); color: var(--status-warn); }
+  .pulso-op-badge.REMOVIDA { background: var(--status-bad-soft); color: var(--status-bad); }
+  .pulso-op-badge.RESTAURADA { background: var(--status-paused-soft); color: var(--status-paused); }
+  .pulso-op-badge.PRAZO_APROVADO { background: var(--accent-soft); color: var(--accent-ink); }
+
+  html[data-theme="light"] .pulso-op-badge.CONCLUIDA { background: var(--status-good-soft); color: var(--status-good); }
+  html[data-theme="light"] .pulso-op-badge.ADICIONADA { background: var(--status-info-soft); color: var(--status-info); }
+  html[data-theme="light"] .pulso-op-badge.ATUALIZADA { background: var(--status-warn-soft); color: var(--status-warn); }
+  html[data-theme="light"] .pulso-op-badge.REMOVIDA { background: var(--status-bad-soft); color: var(--status-bad); }
+  html[data-theme="light"] .pulso-op-badge.RESTAURADA { background: var(--status-paused-soft); color: var(--status-paused); }
+  html[data-theme="light"] .pulso-op-badge.PRAZO_APROVADO { background: var(--accent-soft); color: var(--accent-ink); }
+
+  .pulso-deltas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .pulso-farol-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 0.75rem;
+  }
+
+  .pulso-delta-chip {
+    border: 0;
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    color: var(--ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .pulso-delta-chip.is-sustained {
+    background: var(--status-good-soft);
+    color: var(--status-good);
+  }
+
+  html[data-theme="light"] .pulso-delta-chip.is-sustained {
+    color: var(--status-good);
+  }
+
+  .pulso-evidence-row {
+    margin-top: 7px;
+    font-size: 0.75rem;
+  }
+
+  .pulso-evidence-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  html[data-theme="light"] .pulso-evidence-link {
+    color: var(--accent-ink);
+  }
+
+  .pulso-obs-box {
+    margin-top: 8px;
+    padding: 9px 12px;
+    border: 0;
+    background: var(--accent-soft);
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    line-height: 1.48;
+    color: var(--ink-primary);
+  }
+
+  .pulso-obs-meta {
+    font-size: 0.75rem;
+    color: var(--ink-secondary);
+    margin-bottom: 3px;
+    font-weight: 600;
+  }
+
+  .pulso-farol-pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .pulso-farol-pill.good { background: var(--status-good-soft); color: var(--status-good); }
+  .pulso-farol-pill.warn { background: var(--status-warn-soft); color: var(--status-warn); }
+  .pulso-farol-pill.bad { background: var(--status-bad-soft); color: var(--status-bad); }
+  .pulso-farol-pill.neutral { background: var(--bg-elevated); color: var(--ink-secondary); }
+
+  html[data-theme="light"] .pulso-farol-pill.good { background: var(--status-good-soft); color: var(--status-good); }
+  html[data-theme="light"] .pulso-farol-pill.warn { background: var(--status-warn-soft); color: var(--status-warn); }
+  html[data-theme="light"] .pulso-farol-pill.bad { background: var(--status-bad-soft); color: var(--status-bad); }
+
+  /* Seção Estagnados */
+  .pulso-silencio-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+  }
+
+  .pulso-silencio-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .pulso-silencio-title {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+  }
+
+  .pulso-persist-warn {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--status-warn);
+  }
+
+  html[data-theme="light"] .pulso-persist-warn {
+    color: var(--status-warn);
+  }
+
+  .pulso-silencio-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 8px;
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .pulso-silencio-row:hover {
+    background: var(--bg-inset);
+  }
+
+  .pulso-silencio-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 4px;
+  }
+
+  .pulso-aging-badge {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .pulso-aging-badge.CRITICO { background: var(--status-bad-soft); color: var(--status-bad); }
+  .pulso-aging-badge.PERSISTENTE { background: var(--status-warn-soft); color: var(--status-warn); }
+  .pulso-aging-badge.SEMANA_ATUAL { background: var(--bg-elevated); color: var(--ink-secondary); }
+
+  html[data-theme="light"] .pulso-aging-badge.CRITICO { background: var(--status-bad-soft); color: var(--status-bad); }
+  html[data-theme="light"] .pulso-aging-badge.PERSISTENTE { background: var(--status-warn-soft); color: var(--status-warn); }
+
+  .pulso-empty {
+    text-align: center;
+    padding: 32px 20px;
+    font-size: 0.84375rem;
+    color: var(--ink-muted);
+    background: var(--bg-inset);
+    border-radius: var(--radius-md);
+  }
+
+  .pulso-gov-footer {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    text-align: center;
+    padding: 12px 0 4px;
+  }
+
+  .pulso-tab-pane.is-hidden {
+    display: none;
+  }
+}
+
+@layer utilities {
+  @media (max-width: 1280px) {
+    .topbar.has-pulso-btn .top-actions .today {
+      display: none;
+    }
+  }
+
+  @media (max-width: 1020px) {
+    .topbar.has-pulso-btn .top-actions {
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .pulso-kpi-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pulso-masthead,
+    .pulso-scroll {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    .pulso-mast-top {
+      flex-direction: column-reverse;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .pulso-mast-controls {
+      align-self: flex-end;
+    }
+
+    .pulso-nav-row {
+      flex-wrap: wrap;
+    }
+
+    .pulso-proj-head {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .pulso-proj-actions {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #pulso-corner-toast,
+    #pulso-backdrop,
+    #pulso-drawer {
+      animation: none;
+      transition: none;
+    }
+  }
+
+  @media print {
+    body > *:not(#pulso-drawer) { display: none !important; }
+    #pulso-backdrop, #pulso-corner-toast { display: none !important; }
+    #pulso-drawer {
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
+      overflow: visible !important;
+      box-shadow: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+    }
+    .pulso-scroll { overflow: visible !important; }
+    .pulso-mast-controls, .pulso-filter-bar, .pulso-proj-actions, .pulso-nav-row { display: none !important; }
+    .pulso-tab-pane.is-hidden { display: block !important; margin-top: 20px !important; }
+  }
+}
+</style>
+
+<script>
+(() => {
+  const P = {
+    mounted: false,
+    loading: false,
+    drawerOpen: false,
+    fullscreen: false,
+    toastDismissed: false,
+    badgeData: null,
+    data: null,
+    semanaRef: 'AUTO',
+    scope: 'ALL', // 'ALL' | 'MINE'
+    activeTab: 'MOVIMENTO', // 'MOVIMENTO' | 'ESTAGNADOS'
+    search: '',
+    onlyBox6: false,
+    onlyConcluidas: false,
+    expandedIds: new Set(),
+    cacheByWeek: Object.create(null),
+    prefetching: new Set(),
+    badgeLoadedForEmail: ''
+  };
+
+  function pulsoIco(id, sz = 14) {
+    return `<svg class="a3-ico" width="${sz}" height="${sz}" aria-hidden="true"><use href="#ico-${id}"/></svg>`;
+  }
+  function app() { return window.A3App || null; }
+  function esc(v) {
+    const a = app();
+    if (a && typeof a.esc === 'function') return a.esc(v);
+    return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function isGestao() {
+    const a = app();
+    return Boolean(a && a.state && a.state.user && a.state.user.perfil === 'GESTAO');
+  }
+  function canonicalEmail(em) {
+    const s = String(em || '').trim().toLowerCase();
+    if (/^[^@]+@verticeooh\.com(?:\.br)?$/.test(s)) return s.split('@')[0] + '@verticeooh.com.br';
+    return s;
+  }
+  function fmtDateTimeBR(iso) {
+    if (!iso) return '';
+    try {
+      return new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    } catch (_) { return String(iso); }
+  }
+  function fmtDateBR(dia) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dia || ''));
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : String(dia || '');
+  }
+  function fmtShortDateBR(dia) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dia || ''));
+    return m ? `${m[3]}/${m[2]}` : String(dia || '');
+  }
+
+  function ensureTopbarButton() {
+    if (!isGestao()) return null;
+    const topbar = document.querySelector('.topbar');
+    const topActions = document.querySelector('.top-actions');
+    if (!topActions) return null;
+    if (topbar) topbar.classList.add('has-pulso-btn');
+    let btn = document.getElementById('top-pulso-btn');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'top-pulso-btn';
+      btn.className = 'button secondary';
+      btn.innerHTML = '<svg class="pulso-btn-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Pulso Semanal</span><span class="pulso-btn-pill" hidden></span>';
+      btn.onclick = () => openDrawer('AUTO');
+      const themeBtn = document.getElementById('top-theme-toggle') || document.getElementById('reload');
+      if (themeBtn && themeBtn.parentNode === topActions) {
+        topActions.insertBefore(btn, themeBtn);
+      } else {
+        topActions.appendChild(btn);
+      }
+    }
+    updateTopbarButton();
+    return btn;
+  }
+
+  function updateTopbarButton() {
+    const btn = document.getElementById('top-pulso-btn');
+    if (!btn) return;
+    const src = P.data || P.badgeData;
+    const pill = btn.querySelector('.pulso-btn-pill');
+    const dot = btn.querySelector('.pulso-btn-dot');
+    if (!src) {
+      if (pill) pill.hidden = true;
+      if (dot) dot.hidden = true;
+      return;
+    }
+    const movCount = src.resumoGeral ? src.resumoGeral.projetosComAlteracao : 0;
+    if (pill) {
+      pill.textContent = `${movCount} proj.`;
+      pill.hidden = false;
+    }
+    const hasUnread = Boolean(src.leitura && (src.leitura.novosEventosNaoVistos > 0 || src.leitura.exibirToastCanto));
+    if (dot) dot.hidden = !hasUnread;
+  }
+
+  function renderCornerToast() {
+    const existing = document.getElementById('pulso-corner-toast');
+    if (!isGestao() || P.toastDismissed || P.drawerOpen || !P.badgeData || !P.badgeData.leitura || !P.badgeData.leitura.exibirToastCanto) {
+      if (existing) existing.remove();
+      return;
+    }
+    const b = P.badgeData;
+    const r = b.resumoGeral || {};
+    const j = b.janela || {};
+    const isSexta = b.leitura.motivoToast === 'FECHAMENTO_SEXTA';
+    const titleTxt = isSexta ? 'Fechamento semanal · Sexta-feira' : 'Edição semanal consolidada';
+    const msg = isSexta
+      ? `Panorama de Sexta-feira pronto · <b>${r.projetosComAlteracao || 0}</b> projetos atualizaram <b>${r.acoesTocadas || 0}</b> ações e <b>${(r.kpisAlterados || 0) + (r.preditivasAlteradas || 0)}</b> indicadores (${r.projetosSemAlteracao || 0} parados).`
+      : `Fechamento da última semana (<b>${esc(j.rotuloCurto || '')}</b>) disponível · <b>${r.projetosComAlteracao || 0}</b> projetos movimentados.`;
+
+    const el = existing || document.createElement('aside');
+    el.id = 'pulso-corner-toast';
+    el.setAttribute('role', 'status');
+    el.innerHTML = `
+      <div class="pulso-toast-head">
+        <span class="pulso-toast-label">${esc(titleTxt)}</span>
+        <button type="button" class="pulso-toast-close" aria-label="Dispensar">${pulsoIco('x', 15)}</button>
+      </div>
+      <div class="pulso-toast-body">${msg}</div>
+      <div class="pulso-toast-actions">
+        <button type="button" class="button primary" id="pulso-toast-open" style="padding:7px 12px;font-size:0.75rem"><span>Abrir panorama</span>${pulsoIco('chevron-right')}</button>
+      </div>
+    `;
+    if (!existing) document.body.appendChild(el);
+    el.querySelector('.pulso-toast-close').onclick = () => {
+      P.toastDismissed = true;
+      el.remove();
+    };
+    el.querySelector('#pulso-toast-open').onclick = () => {
+      P.toastDismissed = true;
+      el.remove();
+      openDrawer(isSexta ? 'ATUAL' : 'ULTIMA_FECHADA');
+    };
+  }
+
+  async function loadBadge() {
+    if (!isGestao()) return;
+    const a = app();
+    const email = a.state.user.email || '';
+    if (P.badgeLoadedForEmail === email) return;
+    P.badgeLoadedForEmail = email;
+    try {
+      const res = await a.rpc('getPulsoSemanalBadge');
+      P.badgeData = res;
+      updateTopbarButton();
+      renderCornerToast();
+    } catch (_) {}
+  }
+
+  async function openDrawer(semanaRefOpt) {
+    if (!isGestao()) return;
+    P.drawerOpen = true;
+    document.body.classList.add('a3-overlay-open');
+    P.toastDismissed = true;
+    const toast = document.getElementById('pulso-corner-toast');
+    if (toast) toast.remove();
+    if (semanaRefOpt) P.semanaRef = semanaRefOpt;
+    P.expandedIds.clear();
+    renderDrawerShell();
+    await fetchPulso(false);
+  }
+
+  function closeDrawer() {
+    P.drawerOpen = false;
+    document.body.classList.remove('a3-overlay-open');
+    const bd = document.getElementById('pulso-backdrop');
+    const dr = document.getElementById('pulso-drawer');
+    if (bd) bd.remove();
+    if (dr) dr.remove();
+  }
+
+  function storeWeekCache(res) {
+    if (!res || !res.janela) return;
+    const j = res.janela;
+    if (j.semanaKey) P.cacheByWeek[j.semanaKey] = res;
+    if (j.modo === 'ATUAL') P.cacheByWeek.ATUAL = res;
+    if (j.semanaKey && j.ultimaFechadaKey && j.semanaKey === j.ultimaFechadaKey) {
+      P.cacheByWeek.ULTIMA_FECHADA = res;
+    }
+  }
+
+  function applyPulsoData(res) {
+    const prevWeekKey = P.data && P.data.janela ? P.data.janela.semanaKey : '';
+    const nextWeekKey = res && res.janela ? res.janela.semanaKey : '';
+    P.data = res;
+    P.badgeData = res;
+    P.expandedIds.clear();
+    updateTopbarButton();
+    P.loading = false;
+    renderDrawerContent({ resetScroll: prevWeekKey !== nextWeekKey });
+  }
+
+  function prefetchComplementWeek(res) {
+    const a = app();
+    if (!a || !res || !res.janela) return;
+    const compRef = res.janela.modo === 'ATUAL' ? 'ULTIMA_FECHADA' : 'ATUAL';
+    if (P.cacheByWeek[compRef] || P.prefetching.has(compRef)) return;
+    P.prefetching.add(compRef);
+    a.rpc('getPulsoSemanalGestao', { semanaRef: compRef, forcarRefresh: false })
+      .then(compRes => {
+        storeWeekCache(compRes);
+      })
+      .catch(() => {})
+      .finally(() => {
+        P.prefetching.delete(compRef);
+      });
+  }
+
+  async function fetchPulso(forcarRefresh) {
+    const a = app();
+    if (!a) return;
+    if (forcarRefresh) {
+      P.cacheByWeek = Object.create(null);
+    } else if (P.cacheByWeek[P.semanaRef]) {
+      const cached = P.cacheByWeek[P.semanaRef];
+      applyPulsoData(cached);
+      prefetchComplementWeek(cached);
+      return;
+    }
+    P.loading = true;
+    renderDrawerContent();
+    try {
+      const res = await a.rpc('getPulsoSemanalGestao', { semanaRef: P.semanaRef, forcarRefresh: Boolean(forcarRefresh) });
+      storeWeekCache(res);
+      applyPulsoData(res);
+      prefetchComplementWeek(res);
+
+      // Marcar como visto em segundo plano
+      a.rpc('marcarPulsoSemanalVisto', {
+        semanaKey: res.janela.semanaKey,
+        modo: res.janela.modo,
+        ultimoEventoId: res.ultimoEventoId || ''
+      }).then(() => {
+        if (P.data && P.data.leitura) {
+          P.data.leitura.exibirToastCanto = false;
+          P.data.leitura.novosEventosNaoVistos = 0;
+          if (res.janela.modo === 'FECHADA' && res.janela.semanaKey === res.janela.ultimaFechadaKey) {
+            P.data.leitura.ultimaFechadaVista = true;
+          }
+          updateTopbarButton();
+        }
+      }).catch(() => {});
+    } catch (err) {
+      P.loading = false;
+      renderDrawerError(err && err.message ? err.message : 'Não foi possível carregar o Pulso Semanal.');
+    }
+  }
+
+  function renderDrawerShell() {
+    if (!document.getElementById('pulso-backdrop')) {
+      const bd = document.createElement('div');
+      bd.id = 'pulso-backdrop';
+      bd.onclick = closeDrawer;
+      document.body.appendChild(bd);
+    }
+    let dr = document.getElementById('pulso-drawer');
+    if (!dr) {
+      dr = document.createElement('aside');
+      dr.id = 'pulso-drawer';
+      dr.setAttribute('role', 'dialog');
+      dr.setAttribute('aria-label', 'Pulso Semanal A3');
+      document.body.appendChild(dr);
+    }
+    dr.classList.toggle('is-fullscreen', P.fullscreen);
+    renderDrawerContent({ resetScroll: true });
+  }
+
+  function renderDrawerError(msg) {
+    const dr = document.getElementById('pulso-drawer');
+    if (!dr) return;
+    dr.innerHTML = `
+      <div class="pulso-masthead">
+        <div class="pulso-mast-top">
+          <div>
+            <h2 class="pulso-mast-title">Pulso Semanal</h2>
+          </div>
+          <div class="pulso-mast-controls">
+            <button type="button" class="pulso-icon-btn" id="pulso-close-btn">${pulsoIco('x')}<span>Fechar</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="pulso-scroll">
+        <div class="pulso-silencio-panel" style="border-color:var(--red)">
+          <b>Erro ao carregar:</b> ${esc(msg)}
+          <div style="margin-top:10px"><button type="button" class="button secondary" id="pulso-retry-btn">Tentar novamente</button></div>
+        </div>
+      </div>
+    `;
+    dr.querySelector('#pulso-close-btn').onclick = closeDrawer;
+    dr.querySelector('#pulso-retry-btn').onclick = () => fetchPulso(true);
+  }
+
+  function renderFarolPill(cor) {
+    const labels = { good: 'Na meta', warn: 'Próximo da meta', bad: 'Fora da meta', neutral: 'Sem avaliação' };
+    const c = ['good', 'warn', 'bad', 'neutral'].includes(cor) ? cor : 'neutral';
+    return `<span class="pulso-farol-pill ${c}">${esc(labels[c])}</span>`;
+  }
+
+  function renderBox6Block(title, items) {
+    if (!items || !items.length) return '';
+    const opLabels = { MEDICAO: 'Medição', NOVO: 'Novo indicador', META_REGRA: 'Meta / Regra', ARQUIVADO: 'Arquivado', RESTAURADO: 'Restaurado', ESTRUTURA: 'Estrutura' };
+    const rowsHtml = items.map(it => {
+      const obsHtml = (it.observacoes || []).map(o => `
+        <div class="pulso-obs-box">
+          <div class="pulso-obs-meta">${esc(o.autor)} · ${esc(fmtDateTimeBR(o.dataHora))}</div>
+          <div>${esc(o.texto)}</div>
+        </div>
+      `).join('');
+      const farolDiff = it.operacao === 'MEDICAO'
+        ? `<div class="pulso-farol-row">
+             ${renderFarolPill(it.corAntes)} <span aria-hidden="true">${pulsoIco('arrow-right', 13)}</span> ${renderFarolPill(it.corDepois)}
+             <span class="pulso-delta-chip">Resultado: <b>${esc(it.valorAntes)}</b> → <b>${esc(it.valorDepois)}</b></span>
+             ${it.metaMantida ? `<span class="pulso-delta-chip is-sustained">${pulsoIco('check', 12)}<span>Meta mantida</span></span>` : ''}
+             ${it.financeiro ? '<span class="pulso-delta-chip">Financeiro</span>' : ''}
+           </div>`
+        : `<div class="pulso-deltas"><span class="pulso-delta-chip">${esc(it.valorAntes)} → <b>${esc(it.valorDepois)}</b></span></div>`;
+      return `
+        <div class="pulso-item">
+          <div class="pulso-item-top">
+            <div class="pulso-item-title">${esc(it.indicador)}${it.competenciaRotulo ? ` <span class="pulso-item-comp">(${esc(it.competenciaRotulo)})</span>` : ''}</div>
+            <span class="pulso-op-badge ATUALIZADA">${esc(opLabels[it.operacao] || it.operacao)}</span>
+          </div>
+          ${farolDiff}
+          ${obsHtml}
+        </div>
+      `;
+    }).join('');
+    return `<div><div class="pulso-block-title">${esc(title)} (${items.length})</div>${rowsHtml}</div>`;
+  }
+
+  const OP_ACAO_LABELS = {
+    CONCLUIDA: 'Concluída',
+    ADICIONADA: 'Nova ação',
+    ATUALIZADA: 'Atualizada',
+    REMOVIDA: 'Removida',
+    RESTAURADA: 'Restaurada',
+    PRAZO_APROVADO: 'Prazo aprovado'
+  };
+
+  function renderProjetoBodyHtml(proj) {
+    const sitHtml = proj.mudancaProjeto ? `
+      <div class="pulso-obs-box" style="margin-top:0">
+        <div class="pulso-obs-meta">Situação do projeto alterada por ${esc(proj.mudancaProjeto.autor)} · ${esc(fmtDateTimeBR(proj.mudancaProjeto.dataHora))}</div>
+        <div><b>${esc(proj.mudancaProjeto.antes)}</b> → <b>${esc(proj.mudancaProjeto.depois)}</b>${proj.mudancaProjeto.comentario ? ` — ${esc(proj.mudancaProjeto.comentario)}` : ''}</div>
+      </div>
+    ` : '';
+
+    const acoesHtml = proj.acoes && proj.acoes.length ? `
+      <div>
+        <div class="pulso-block-title">Ações e observações (${proj.acoes.length})</div>
+        ${proj.acoes.map(ac => {
+          const deltasHtml = (ac.deltas || []).map(dl => `<span class="pulso-delta-chip">${esc(dl.campo)}: <b>${esc(dl.antes)}</b> → <b>${esc(dl.depois)}</b></span>`).join('');
+          const obsHtml = (ac.observacoes || []).map(o => `
+            <div class="pulso-obs-box">
+              <div class="pulso-obs-meta">${esc(o.autor)} · ${esc(fmtDateTimeBR(o.dataHora))}</div>
+              <div>${esc(o.texto)}</div>
+            </div>
+          `).join('');
+          return `
+            <div class="pulso-item">
+              <div class="pulso-item-top">
+                <div class="pulso-item-title">${ac.codigoOriginal ? `<span class="pulso-item-code">${esc(ac.codigoOriginal)}</span>` : ''}${esc(ac.titulo)}</div>
+                <span class="pulso-op-badge ${esc(ac.operacaoLiquida)}">${esc(OP_ACAO_LABELS[ac.operacaoLiquida] || ac.operacaoLiquida)}</span>
+              </div>
+              ${deltasHtml ? `<div class="pulso-deltas">${deltasHtml}</div>` : ''}
+              ${ac.evidenciaUrl ? `<div class="pulso-evidence-row"><a class="pulso-evidence-link" href="${esc(ac.evidenciaUrl)}" target="_blank" rel="noopener">${pulsoIco('external', 13)}<span>Ver evidência</span></a></div>` : ''}
+              ${obsHtml}
+            </div>
+          `;
+        }).join('')}
+      </div>
+    ` : '';
+
+    const kpisHtml = renderBox6Block('KPIs', proj.kpis);
+    const predHtml = renderBox6Block('Medidas preditivas', proj.preditivas);
+    return `${sitHtml}${acoesHtml}${kpisHtml}${predHtml}`;
+  }
+
+  function areAllFilteredExpanded(movFiltrados) {
+    return movFiltrados.length > 0 && movFiltrados.every(p => P.expandedIds.has(p.projetoId));
+  }
+
+  function updateToggleAllButton(movFiltrados) {
+    const dr = document.getElementById('pulso-drawer');
+    const toggleAllBtn = dr && dr.querySelector('#pulso-toggle-all');
+    if (toggleAllBtn) {
+      toggleAllBtn.textContent = areAllFilteredExpanded(movFiltrados) ? 'Recolher todos' : 'Expandir todos';
+    }
+  }
+
+  function toggleProjetoCard(pid, movFiltrados, projMap) {
+    const dr = document.getElementById('pulso-drawer');
+    if (!dr) return;
+    const isOpen = !P.expandedIds.has(pid);
+    if (isOpen) P.expandedIds.add(pid);
+    else P.expandedIds.delete(pid);
+
+    let card = null;
+    for (const el of dr.querySelectorAll('.pulso-proj-card')) {
+      if (el.dataset.proj === pid) { card = el; break; }
+    }
+    if (card) {
+      card.classList.toggle('is-open', isOpen);
+      const head = card.querySelector('[data-toggle-proj]');
+      if (head) head.setAttribute('aria-expanded', String(isOpen));
+      const existingBody = card.querySelector('.pulso-proj-body');
+      if (isOpen) {
+        if (!existingBody) {
+          const proj = projMap.get(pid);
+          if (proj) {
+            const body = document.createElement('div');
+            body.className = 'pulso-proj-body';
+            body.innerHTML = renderProjetoBodyHtml(proj);
+            card.appendChild(body);
+          }
+        }
+      } else if (existingBody) {
+        existingBody.remove();
+      }
+    }
+    updateToggleAllButton(movFiltrados);
+  }
+
+  function renderDrawerContent(opts) {
+    const dr = document.getElementById('pulso-drawer');
+    if (!dr) return;
+    const prevScrollEl = dr.querySelector('#pulso-scroll-area');
+    const prevScrollTop = prevScrollEl ? prevScrollEl.scrollTop : 0;
+
+    if (P.loading && !P.data) {
+      dr.innerHTML = `
+        <div class="pulso-masthead">
+          <div class="pulso-mast-top">
+            <div>
+              <h2 class="pulso-mast-title">Carregando Pulso Semanal…</h2>
+            </div>
+            <div class="pulso-mast-controls"><button type="button" class="pulso-icon-btn" id="pulso-close-btn">${pulsoIco('x')}<span>Fechar</span></button></div>
+          </div>
+        </div>
+        <div class="pulso-scroll"><div class="skeleton hero-skeleton"></div><div class="skeleton"></div></div>
+      `;
+      dr.querySelector('#pulso-close-btn').onclick = closeDrawer;
+      return;
+    }
+
+    const d = P.data;
+    if (!d) return;
+    const j = d.janela || {};
+    const r = d.resumoGeral || {};
+    const myEmail = canonicalEmail(d.usuario && d.usuario.chaveCanonica || d.usuario && d.usuario.email);
+    const q = P.search.trim().toLowerCase();
+
+    const matchProjeto = proj => {
+      if (P.scope === 'MINE' && myEmail && canonicalEmail(proj.gestorEmail) !== myEmail) return false;
+      if (q) {
+        const hay = `${proj.codigo} ${proj.nome} ${proj.liderNome} ${proj.gestorNome}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    };
+
+    const movFiltrados = (d.projetosMovimentados || []).filter(p => {
+      if (!matchProjeto(p)) return false;
+      if (P.onlyBox6 && !(p.kpis.length || p.preditivas.length)) return false;
+      if (P.onlyConcluidas && !(p.contadores && p.contadores.acoesConcluidas > 0)) return false;
+      return true;
+    });
+
+    const semMovFiltrados = (d.projetosSemMovimento || []).filter(matchProjeto);
+    const persistentesFiltrados = semMovFiltrados.filter(x => x.diasSemAlteracao >= 14).length;
+
+    const badgeClass = j.modo === 'FECHADA' ? 'is-fechada' : (d.ehSextaFeira ? 'is-sexta' : 'is-atual');
+    const badgeText = j.modo === 'FECHADA'
+      ? 'Edição consolidada'
+      : (d.ehSextaFeira ? 'Fechamento de sexta-feira' : 'Parcial em tempo real');
+
+    const cardsHtml = movFiltrados.length ? movFiltrados.map(proj => {
+      const isOpen = P.expandedIds.has(proj.projetoId);
+      const concluCount = proj.contadores && proj.contadores.acoesConcluidas ? proj.contadores.acoesConcluidas : 0;
+      const pillsHtml = [
+        proj.contadores.acoes ? `<span class="pulso-count-pill">${proj.contadores.acoes} ${proj.contadores.acoes === 1 ? 'ação' : 'ações'}</span>` : '',
+        concluCount ? `<span class="pulso-count-pill is-done">${concluCount} concluída${concluCount === 1 ? '' : 's'}</span>` : '',
+        proj.contadores.kpis ? `<span class="pulso-count-pill is-kpi">${proj.contadores.kpis} KPI${proj.contadores.kpis === 1 ? '' : 's'}</span>` : '',
+        proj.contadores.preditivas ? `<span class="pulso-count-pill">${proj.contadores.preditivas} preditiva${proj.contadores.preditivas === 1 ? '' : 's'}</span>` : ''
+      ].filter(Boolean).join('');
+
+      return `
+        <article class="pulso-proj-card ${isOpen ? 'is-open' : ''}" data-proj="${esc(proj.projetoId)}">
+          <div class="pulso-proj-head" data-toggle-proj="${esc(proj.projetoId)}" aria-expanded="${isOpen}">
+            <div class="pulso-proj-main">
+              <div class="pulso-proj-eyebrow">
+                <span class="pulso-proj-code">${esc(proj.codigo)}</span>
+                <span>Líder: <b>${esc(proj.liderNome || '—')}</b></span>
+                <span>·</span>
+                <span>Carteira: <b>${esc(proj.gestorNome || '—')}</b></span>
+              </div>
+              <div class="pulso-proj-name">${esc(proj.nome)}</div>
+              ${pillsHtml ? `<div class="pulso-proj-meta">${pillsHtml}</div>` : ''}
+            </div>
+            <div class="pulso-proj-actions">
+              <button type="button" class="pulso-open-link" data-open-proj="${esc(proj.projetoId)}"><span>Abrir</span>${pulsoIco('external', 13)}</button>
+              <span class="pulso-chevron" aria-hidden="true">${pulsoIco('chevron-down', 15)}</span>
+            </div>
+          </div>
+          ${isOpen ? `<div class="pulso-proj-body">${renderProjetoBodyHtml(proj)}</div>` : ''}
+        </article>
+      `;
+    }).join('') : `<div class="pulso-empty">Nenhum projeto com alterações encontrado para os filtros selecionados nesta janela.</div>`;
+
+    const allFilteredExpanded = areAllFilteredExpanded(movFiltrados);
+
+    const silencioHtml = semMovFiltrados.length ? semMovFiltrados.map(s => {
+      const nivelLabel = s.nivelSilencio === 'CRITICO'
+        ? `${s.diasSemAlteracao} dias sem alteração (${s.semanasCompletasParado} sem.)`
+        : `${s.diasSemAlteracao} dias sem alteração`;
+      const ultTxt = s.semHistoricoRegistrado
+        ? `Sem registro no histórico (ref. ${fmtShortDateBR(s.ultimaAlteracaoDia)})`
+        : `Última atualização em ${fmtShortDateBR(s.ultimaAlteracaoDia)}${s.ultimaAlteracaoAutor ? ' por ' + s.ultimaAlteracaoAutor : ''}`;
+      return `
+        <div class="pulso-silencio-row">
+          <div class="pulso-proj-main">
+            <div class="pulso-proj-eyebrow">
+              <span class="pulso-aging-badge ${esc(s.nivelSilencio)}">${esc(nivelLabel)}</span>
+              <span class="pulso-proj-code">${esc(s.codigo)}</span>
+              <span>Líder: <b>${esc(s.liderNome || '—')}</b></span>
+              <span>·</span>
+              <span>Carteira: <b>${esc(s.gestorNome || '—')}</b></span>
+            </div>
+            <div class="pulso-proj-name">${esc(s.nome)}</div>
+            <div class="pulso-proj-meta"><span>${esc(ultTxt)}</span></div>
+          </div>
+          <button type="button" class="pulso-open-link" data-open-proj="${esc(s.projetoId)}"><span>Abrir</span>${pulsoIco('external', 13)}</button>
+        </div>
+      `;
+    }).join('') : `<div class="pulso-empty">Todos os projetos ativos filtrados tiveram movimentação nesta janela.</div>`;
+
+    const totalAtivos = r.totalProjetosAtivos || 0;
+    const movPct = totalAtivos > 0 ? Math.min(100, Math.round(((r.projetosComAlteracao || 0) / totalAtivos) * 100)) : 0;
+
+    dr.innerHTML = `
+      <div class="pulso-masthead">
+        <div class="pulso-mast-top">
+          <div>
+            <div class="pulso-badge-row">
+              <span class="pulso-status-badge ${badgeClass}">${esc(badgeText)}</span>
+              ${P.loading ? '<span class="pulso-loading-note">Atualizando…</span>' : ''}
+            </div>
+            <h2 class="pulso-mast-title">${esc(j.rotuloEdicao || 'Pulso Semanal')}</h2>
+            <div class="pulso-mast-sub">Janela: ${esc(fmtDateBR(j.inicioDia))} a ${esc(fmtDateBR(j.fimReferenciaDia))} · ${totalAtivos} projetos ativos</div>
+          </div>
+          <div class="pulso-mast-controls">
+            <button type="button" class="pulso-icon-btn" id="pulso-refresh-btn" title="Recarregar dados" aria-label="Recarregar">${pulsoIco('refresh', 15)}</button>
+            <button type="button" class="pulso-icon-btn" id="pulso-expand-btn" title="Expandir tela">${pulsoIco('maximize', 14)}<span>${P.fullscreen ? 'Reduzir' : 'Expandir'}</span></button>
+            <button type="button" class="pulso-icon-btn" id="pulso-print-btn" title="Imprimir / PDF" aria-label="Imprimir">${pulsoIco('printer', 15)}</button>
+            <button type="button" class="pulso-icon-btn" id="pulso-close-btn" title="Fechar" aria-label="Fechar">${pulsoIco('x', 15)}</button>
+          </div>
+        </div>
+
+        <div class="pulso-period-bar">
+          <div class="pulso-seg-group">
+            <button type="button" class="pulso-seg-btn ${j.semanaKey === j.ultimaFechadaKey ? 'is-active' : ''}" data-sem="ULTIMA_FECHADA">Última fechada</button>
+            <button type="button" class="pulso-seg-btn ${j.modo === 'ATUAL' ? 'is-active' : ''}" data-sem="ATUAL">Semana atual${d.ehSextaFeira ? ' · Sexta' : ''}</button>
+          </div>
+          <div class="pulso-date-nav">
+            <button type="button" class="pulso-seg-btn" id="pulso-prev-sem" title="Semana anterior" aria-label="Semana anterior">${pulsoIco('chevron-left', 14)}</button>
+            <span class="pulso-date-label">${esc(j.rotuloCurto || '')}</span>
+            <button type="button" class="pulso-seg-btn" id="pulso-next-sem" title="Próxima semana" aria-label="Próxima semana" ${j.proximaSemanaKey ? '' : 'disabled'}>${pulsoIco('chevron-right', 14)}</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pulso-scroll" id="pulso-scroll-area">
+        <div class="pulso-kpi-strip">
+          <div class="pulso-kpi-cell is-mov ${!(r.projetosComAlteracao || 0) ? 'is-zero' : ''}">
+            <div class="pulso-stat-top">
+              <div class="pulso-stat-val">${r.projetosComAlteracao || 0}</div>
+              <span class="pulso-stat-ratio">de ${totalAtivos} (${movPct}%)</span>
+            </div>
+            <div class="pulso-stat-lbl">Projetos c/ Movimento</div>
+            <div class="pulso-mini-bar"><span style="width:${movPct}%"></span></div>
+          </div>
+          <div class="pulso-kpi-cell is-acoes ${!(r.acoesTocadas || 0) ? 'is-zero' : ''}">
+            <div class="pulso-stat-top">
+              <div class="pulso-stat-val">${r.acoesTocadas || 0}</div>
+            </div>
+            <div class="pulso-stat-lbl">Ações Alteradas</div>
+            ${(r.acoesConcluidas || 0) > 0 ? `<span class="pulso-stat-pill">${r.acoesConcluidas} concluída${r.acoesConcluidas === 1 ? '' : 's'}</span>` : '<span class="pulso-stat-ratio">0 concluídas</span>'}
+          </div>
+          <div class="pulso-kpi-cell is-kpis ${!(r.kpisAlterados || 0) ? 'is-zero' : ''}">
+            <div class="pulso-stat-top"><div class="pulso-stat-val">${r.kpisAlterados || 0}</div></div>
+            <div class="pulso-stat-lbl">KPIs Atualizados</div>
+          </div>
+          <div class="pulso-kpi-cell is-pred ${!(r.preditivasAlteradas || 0) ? 'is-zero' : ''}">
+            <div class="pulso-stat-top"><div class="pulso-stat-val">${r.preditivasAlteradas || 0}</div></div>
+            <div class="pulso-stat-lbl">Medidas Preditivas</div>
+          </div>
+        </div>
+
+        <div class="pulso-filter-bar">
+          <div class="pulso-seg-group">
+            <button type="button" class="pulso-seg-btn ${P.scope === 'ALL' ? 'is-active' : ''}" data-scope="ALL">Todo o Portfólio</button>
+            <button type="button" class="pulso-seg-btn ${P.scope === 'MINE' ? 'is-active' : ''}" data-scope="MINE">Minha Carteira</button>
+          </div>
+          <div class="pulso-search-wrap">
+            ${pulsoIco('search', 14)}
+            <input type="search" class="pulso-search" id="pulso-search-input" placeholder="Buscar projeto, código ou líder…" value="${esc(P.search)}">
+          </div>
+          ${P.activeTab === 'MOVIMENTO' ? `
+            <button type="button" class="pulso-chip-filter ${P.onlyBox6 ? 'is-active' : ''}" id="pulso-f-box6">KPIs/Preditivas</button>
+            <button type="button" class="pulso-chip-filter ${P.onlyConcluidas ? 'is-active' : ''}" id="pulso-f-concluidas">Concluídas</button>
+          ` : ''}
+        </div>
+
+        <div class="pulso-nav-row">
+          <div class="pulso-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected="${P.activeTab === 'MOVIMENTO'}" class="pulso-tab ${P.activeTab === 'MOVIMENTO' ? 'is-active' : ''}" data-tab="MOVIMENTO">
+              Com movimento <span class="pulso-tab-count">${movFiltrados.length}</span>
+            </button>
+            <button type="button" role="tab" aria-selected="${P.activeTab === 'ESTAGNADOS'}" class="pulso-tab ${P.activeTab === 'ESTAGNADOS' ? 'is-active' : ''}" data-tab="ESTAGNADOS">
+              Estagnados <span class="pulso-tab-count">${semMovFiltrados.length}</span>
+            </button>
+          </div>
+          ${P.activeTab === 'MOVIMENTO' && movFiltrados.length
+            ? `<button type="button" class="pulso-icon-btn is-subtle" id="pulso-toggle-all">${allFilteredExpanded ? 'Recolher todos' : 'Expandir todos'}</button>`
+            : (P.activeTab === 'ESTAGNADOS' && persistentesFiltrados > 0
+              ? `<span class="pulso-persist-warn">${persistentesFiltrados} há 14+ dias</span>`
+              : '')}
+        </div>
+
+        <div class="pulso-tab-pane ${P.activeTab === 'MOVIMENTO' ? '' : 'is-hidden'}" id="pulso-pane-movimento">
+          <div class="pulso-proj-list">${cardsHtml}</div>
+        </div>
+
+        <section id="pulso-silencio-section" class="pulso-tab-pane pulso-silencio-panel ${P.activeTab === 'ESTAGNADOS' ? '' : 'is-hidden'}">
+          <div class="pulso-silencio-head">
+            <span class="pulso-silencio-title">Silêncio operacional na janela selecionada</span>
+            ${persistentesFiltrados > 0 ? `<span class="pulso-persist-warn">${persistentesFiltrados} persistentes há 14+ dias</span>` : ''}
+          </div>
+          ${silencioHtml}
+        </section>
+
+        <div class="pulso-gov-footer">
+          ${d.emailsAlteracaoPausados
+            ? 'E-mails individuais de alteração desativados · Acompanhamento centralizado no Pulso Semanal (alertas preventivos de vencimento permanecem ativos)'
+            : 'Acompanhamento consolidado no Pulso Semanal'}
+        </div>
+      </div>
+    `;
+
+    if (!(opts && opts.resetScroll) && prevScrollTop > 0) {
+      const nextScrollEl = dr.querySelector('#pulso-scroll-area');
+      if (nextScrollEl) nextScrollEl.scrollTop = prevScrollTop;
+    }
+
+    // Wire events
+    dr.querySelector('#pulso-close-btn').onclick = closeDrawer;
+    dr.querySelector('#pulso-refresh-btn').onclick = () => fetchPulso(true);
+    dr.querySelector('#pulso-expand-btn').onclick = () => {
+      P.fullscreen = !P.fullscreen;
+      dr.classList.toggle('is-fullscreen', P.fullscreen);
+      dr.querySelector('#pulso-expand-btn').innerHTML = `${pulsoIco('maximize', 14)}<span>${P.fullscreen ? 'Reduzir' : 'Expandir'}</span>`;
+    };
+    dr.querySelector('#pulso-print-btn').onclick = () => window.print();
+
+    dr.querySelectorAll('[data-sem]').forEach(b => {
+      b.onclick = () => {
+        P.semanaRef = b.dataset.sem;
+        fetchPulso(false);
+      };
+    });
+    dr.querySelector('#pulso-prev-sem').onclick = () => {
+      if (j.semanaAnteriorKey) { P.semanaRef = j.semanaAnteriorKey; fetchPulso(false); }
+    };
+    const nextBtn = dr.querySelector('#pulso-next-sem');
+    if (nextBtn) nextBtn.onclick = () => {
+      if (j.proximaSemanaKey) { P.semanaRef = j.proximaSemanaKey; fetchPulso(false); }
+    };
+
+    dr.querySelectorAll('[data-scope]').forEach(b => {
+      b.onclick = () => { P.scope = b.dataset.scope; renderDrawerContent(); };
+    });
+    dr.querySelectorAll('[data-tab]').forEach(b => {
+      b.onclick = () => { P.activeTab = b.dataset.tab; renderDrawerContent(); };
+    });
+    const searchEl = dr.querySelector('#pulso-search-input');
+    searchEl.oninput = e => {
+      P.search = e.target.value;
+      const pos = e.target.selectionStart;
+      renderDrawerContent();
+      const el2 = document.getElementById('pulso-search-input');
+      if (el2) { el2.focus(); el2.setSelectionRange(pos, pos); }
+    };
+    const fBox6 = dr.querySelector('#pulso-f-box6');
+    if (fBox6) fBox6.onclick = () => { P.onlyBox6 = !P.onlyBox6; renderDrawerContent(); };
+    const fConcl = dr.querySelector('#pulso-f-concluidas');
+    if (fConcl) fConcl.onclick = () => { P.onlyConcluidas = !P.onlyConcluidas; renderDrawerContent(); };
+
+    const toggleAllBtn = dr.querySelector('#pulso-toggle-all');
+    if (toggleAllBtn) {
+      toggleAllBtn.onclick = () => {
+        if (areAllFilteredExpanded(movFiltrados)) {
+          movFiltrados.forEach(p => P.expandedIds.delete(p.projetoId));
+        } else {
+          movFiltrados.forEach(p => P.expandedIds.add(p.projetoId));
+        }
+        renderDrawerContent();
+      };
+    }
+
+    dr.querySelectorAll('[data-open-proj]').forEach(b => {
+      b.onclick = async ev => {
+        ev.stopPropagation();
+        const pid = b.dataset.openProj;
+        const a = app();
+        closeDrawer();
+        if (a && pid) {
+          a.state.selected = pid;
+          await a.navigate('actions');
+        }
+      };
+    });
+
+    const projMap = new Map(movFiltrados.map(p => [p.projetoId, p]));
+    dr.querySelectorAll('[data-toggle-proj]').forEach(head => {
+      head.onclick = () => {
+        toggleProjetoCard(head.dataset.toggleProj, movFiltrados, projMap);
+      };
+    });
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && P.drawerOpen) {
+      e.preventDefault();
+      closeDrawer();
+    }
+  });
+
+  function tickAccess() {
+    if (isGestao()) {
+      ensureTopbarButton();
+      loadBadge();
+    } else {
+      const topbar = document.querySelector('.topbar');
+      if (topbar) topbar.classList.remove('has-pulso-btn');
+      const btn = document.getElementById('top-pulso-btn');
+      if (btn) btn.remove();
+      const toast = document.getElementById('pulso-corner-toast');
+      if (toast) toast.remove();
+      if (P.drawerOpen) closeDrawer();
+    }
+  }
+
+  // Observa disponibilidade de A3App.state.user após bootstrap()
+  let tries = 0;
+  const watcher = setInterval(() => {
+    tries++;
+    if (app() && app().state && app().state.user) {
+      tickAccess();
+      clearInterval(watcher);
+    } else if (tries > 120) {
+      clearInterval(watcher);
+    }
+  }, 250);
+
+  window.A3PulsoSemanal = {
+    open: openDrawer,
+    close: closeDrawer,
+    syncAccess: tickAccess
+  };
+})();
+</script>

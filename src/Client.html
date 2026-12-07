@@ -1,0 +1,2209 @@
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+
+function readSavedDarkMode() {
+  try {
+    const saved = localStorage.getItem('a3_ger_dark');
+    if (saved === '0') return false;
+    if (saved === '1') return true;
+  } catch (_) {}
+  return true; // Estúdio OOH Noturno: dark-first por padrão
+}
+
+const state = {
+  user: null,
+  podeControlarPrazos: false,
+  projects: [],
+  chatbotDisponivel: false,
+  selected: null,
+  detail: null,
+  projectCache: {},
+  view: 'projects',
+  sequence: 0,
+  saving: false,
+  editing: null,
+  history: [],
+  cursor: null,
+  search: '',
+  projectStatus: '',
+  leader: '',
+  quickFilter: 'todos',
+  sortBy: 'code',
+  sortDir: 'asc',
+  portfolioLayout: 'cards',
+  darkMode: readSavedDarkMode(),
+  referenceDateRaw: '',
+  actionSearch: '',
+  actionStatus: '',
+  layout: 'list',
+  archived: false,
+  removed: [],
+  removal: null,
+  newKey: null,
+  totaisIncompletos: false,
+  avisosIntegridade: [],
+  actionActivity: { sequence: 0, events: [], cursor: null, loading: false, error: null }
+};
+
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ico = (name, cls = '') => `<svg class="a3-ico${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#ico-${name}"/></svg>`;
+const fmt = v => v == null || v === '' || Number.isNaN(Number(v)) ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const fmtAvanco = (v, emptyLabel = '—') => (v === null || v === undefined || v === '' || Number.isNaN(Number(v))) ? emptyLabel : fmt(v) + '%';
+const date = (v, p) => !v ? 'A definir' : p === 'MES' ? v.slice(5, 7) + '/' + v.slice(0, 4) : p === 'TEXTO' ? v : String(v).split('-').reverse().join('/');
+const time = v => { const d = new Date(v); return isNaN(d.getTime()) ? 'Data indisponível' : d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }); };
+const initials = v => String(v || 'A3').trim().split(/\s+/).slice(0, 2).map(x => x[0] || '').join('').toUpperCase();
+const avatarTone = v => {
+  const s = String(v || 'A3');
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return 'av-t' + (h % 6);
+};
+const normalize = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const safeLink = v => typeof v === 'string' && /^https:\/\/[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?::443)?(?:[/?#][^\s]*)?$/i.test(v) && !/[<>"'\\\s]/.test(v);
+const badge = s => `<span class="badge ${s === 'Em andamento' ? 'doing' : s === 'Concluída' || s === 'Concluído' ? 'done' : s === 'Pausada' || s === 'Suspenso' ? 'paused' : s === 'A confirmar' ? 'pending' : s === 'Descartada' ? 'discard' : ''}">${esc(s || 'A confirmar')}</span>`;
+
+function prefersReducedMotion() {
+  return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+const A3Motion = {
+  viewTransition(work) {
+    if (typeof document.startViewTransition === 'function' && !prefersReducedMotion()) {
+      try {
+        document.startViewTransition(() => { work(); });
+        return;
+      } catch (_) {}
+    }
+    work();
+  },
+  rollText(el, nextText) {
+    if (!el) return;
+    const prev = el.textContent;
+    el.textContent = nextText;
+    if (prev && prev !== nextText && !prefersReducedMotion()) {
+      el.classList.remove('a3-roll-digit');
+      void el.offsetWidth;
+      el.classList.add('a3-roll-digit');
+    }
+  },
+  /* Telemetria rápida (320ms, iniciando em 68% do valor final): ordem de grandeza legível no frame 1 + encaixe vivo */
+  tickKpis(container) {
+    if (!container || prefersReducedMotion()) return;
+    container.querySelectorAll('[data-kpi-num]').forEach(el => {
+      const target = Number(el.dataset.kpiNum);
+      const finalStr = el.dataset.kpiFinal || el.textContent;
+      if (Number.isNaN(target) || target <= 0) {
+        el.textContent = finalStr;
+        return;
+      }
+      const decimals = Number(el.dataset.kpiDecimals || 0);
+      const suffix = el.dataset.kpiSuffix || '';
+      const from = target * 0.68;
+      const duration = 320;
+      const start = performance.now();
+      const step = now => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 4);
+        if (t < 1) {
+          const cur = from + (target - from) * eased;
+          el.textContent = cur.toLocaleString('pt-BR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = finalStr;
+        }
+      };
+      requestAnimationFrame(step);
+    });
+  }
+};
+
+function projectCodeLabel(p) {
+  if (!p) return '';
+  if (typeof p === 'string') {
+    const found = state.projects.find(x => x.projeto_id === p) || (state.detail && state.detail.projeto && state.detail.projeto.projeto_id === p ? state.detail.projeto : null);
+    if (!found) {
+      const m = p === 'CAPEX-001' ? '12' : p.match(/^A3-(\d+)$/i)?.[1];
+      return m ? `A3 - ${String(m).padStart(2, '0')}` : p;
+    }
+    p = found;
+  }
+  const num = Number(p.numero) || (p.projeto_id === 'CAPEX-001' ? 12 : Number(String(p.projeto_id || p.id || '').replace(/^A3-/i, '')) || 0);
+  if (num > 0) return `A3 - ${String(num).padStart(2, '0')}`;
+  return String(p.fonte_codigo || p.codigo || p.code || '').replace(/\s*\(ID\s+[^)]+\)/gi, '').trim();
+}
+
+function syncTheme() {
+  const dark = Boolean(state.darkMode);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.body.classList.toggle('pf-dark-body', dark);
+  document.body.classList.toggle('ger-dark-body', dark);
+  const gerPage = document.getElementById('ger-page');
+  if (gerPage) gerPage.classList.toggle('ger-dark', dark);
+  const govPage = document.getElementById('gov-page');
+  if (govPage) govPage.classList.toggle('ger-dark', dark);
+  if (window.A3Gestao && typeof window.A3Gestao.syncTheme === 'function') {
+    window.A3Gestao.syncTheme();
+  }
+  const topBtn = $('#top-theme-toggle');
+  if (topBtn) {
+    topBtn.setAttribute('aria-pressed', String(dark));
+    topBtn.innerHTML = dark ? ico('sun') : ico('moon');
+    const label = dark ? 'Alternar para tema claro' : 'Alternar para tema escuro';
+    topBtn.setAttribute('aria-label', label);
+    topBtn.title = label;
+  }
+}
+
+function toggleTheme() {
+  A3Motion.viewTransition(() => {
+    state.darkMode = !state.darkMode;
+    try {
+      localStorage.setItem('a3_ger_dark', state.darkMode ? '1' : '0');
+    } catch (_) {}
+    syncTheme();
+  });
+}
+
+function deadlineLimit(precisao, valor) {
+  const texto = String(valor || '').trim();
+  if (precisao === 'DIA' && /^\d{4}-(0[1-9]|1[0-2])-\d{2}$/.test(texto)) return texto;
+  if (precisao === 'MES' && /^\d{4}-(0[1-9]|1[0-2])$/.test(texto)) {
+    const p = texto.split('-').map(Number);
+    return new Date(Date.UTC(p[0], p[1], 0)).toISOString().slice(0, 10);
+  }
+  return null;
+}
+
+function normAction(a) {
+  if (!a) return a;
+  const lim = a.prazo_limite !== undefined ? a.prazo_limite : deadlineLimit(a.precisao_prazo_atual, a.prazo_atual_valor);
+  a.prazo_limite = lim;
+  if (a.atrasada !== undefined || a.vencida !== undefined) {
+    a.atrasada = Boolean(a.atrasada ?? a.vencida);
+  } else {
+    const ref = state.referenceDateRaw || new Date().toISOString().slice(0, 10);
+    a.atrasada = Boolean(lim && lim < ref && !['Concluída', 'Descartada', 'Pausada'].includes(a.status));
+  }
+  return a;
+}
+
+function normProject(p, actionsOpt) {
+  if (!p) return p;
+  const ind = p.indicadores || {};
+  const res = p.resumo || {};
+  const cadastradas = Number(ind.cadastradas ?? res.acoes_cadastradas ?? 0);
+  const descartadas = Number(ind.descartadas ?? res.descartadas ?? 0);
+  const ativas = Number(ind.ativas ?? res.acoes_validas ?? Math.max(0, cadastradas - descartadas));
+  const concluidas = Number(ind.concluidas ?? res.concluidas ?? 0);
+  const aConfirmar = Number(ind.aConfirmar ?? res.a_confirmar ?? 0);
+  const atrasadas = Number(ind.atrasadas ?? res.vencidas ?? 0);
+  const semPrazo = Number(ind.semPrazo ?? res.sem_prazo ?? 0);
+
+  let pausadas = Number(ind.pausadas ?? res.pausadas ?? 0);
+  let naoIniciadas = Number(ind.naoIniciadas ?? res.nao_iniciadas ?? 0);
+  let emAndamento = Number(ind.emAndamento ?? res.em_andamento ?? 0);
+
+  if (Array.isArray(actionsOpt) && actionsOpt.length) {
+    const valid = actionsOpt.filter(a => !a.removida && a.status !== 'Descartada');
+    pausadas = valid.filter(a => a.status === 'Pausada').length;
+    naoIniciadas = valid.filter(a => a.status === 'Não iniciada').length;
+    emAndamento = valid.filter(a => a.status === 'Em andamento').length;
+  } else if (ind.emAndamento === undefined && res.abertas !== undefined) {
+    const abertas = Math.max(0, Number(res.abertas || 0));
+    emAndamento = Math.max(0, abertas - pausadas - naoIniciadas);
+  }
+
+  const avancoRaw = ind.avancoMedio !== undefined ? ind.avancoMedio : (res.avanco_medio !== undefined ? res.avanco_medio : (p.stats && p.stats.avanco_medio !== undefined ? p.stats.avanco_medio : null));
+  const avancoMedio = (avancoRaw === null || avancoRaw === undefined || avancoRaw === '' || Number.isNaN(Number(avancoRaw))) ? null : Math.round(Number(avancoRaw) * 10) / 10;
+  const semPercentual = Number(ind.semPercentual ?? (avancoMedio === null ? ativas : 0));
+  const mensuradas = Number(ind.mensuradas ?? Math.max(0, ativas - semPercentual));
+  const somaPercentuais = Number(ind.somaPercentuais ?? (avancoMedio !== null ? avancoMedio * mensuradas : 0));
+  const taxaConclusao = ativas > 0 ? Math.round((concluidas / ativas) * 1000) / 10 : 0;
+
+  const invalidas = Number(ind.invalidas ?? (Array.isArray(p.acoesInvalidas) ? p.acoesInvalidas.length : 0));
+  const inconsistencia = Boolean(p.inconsistencia || ind.totaisIncompletos || invalidas > 0);
+  const erroValidacao = String(p.erroValidacao || (inconsistencia ? `${invalidas || 1} ação(ões) com dados inválidos excluída(s) dos totais.` : ''));
+  p.inconsistencia = inconsistencia;
+  p.erroValidacao = erroValidacao;
+  p.indicadores = {
+    cadastradas,
+    descartadas,
+    ativas,
+    concluidas,
+    emAndamento,
+    pausadas,
+    naoIniciadas,
+    aConfirmar,
+    atrasadas,
+    semPrazo,
+    mensuradas,
+    semPercentual,
+    somaPercentuais,
+    avancoMedio,
+    taxaConclusao,
+    invalidas,
+    totaisIncompletos: inconsistencia,
+    inconsistencia
+  };
+  return p;
+}
+
+function normDetail(d) {
+  if (!d) return d;
+  const acoes = Array.isArray(d.acoes) ? d.acoes.map(normAction) : [];
+  d.acoes = acoes;
+  if (d.projeto) {
+    if (d.resumo && !d.projeto.resumo) d.projeto.resumo = d.resumo;
+    if (Array.isArray(d.acoesInvalidas) && !d.projeto.acoesInvalidas) d.projeto.acoesInvalidas = d.acoesInvalidas;
+    if (d.totaisIncompletos && !d.projeto.inconsistencia) d.projeto.inconsistencia = true;
+    d.projeto = normProject(d.projeto, acoes);
+  }
+  return d;
+}
+
+function rpc(method, ...args) {
+  return new Promise((resolve, reject) => {
+    if (!window.google || !google.script || !google.script.run) {
+      return reject({ code: 'AMBIENTE', message: 'Abra o aplicativo pelo endereço publicado no Google Apps Script.' });
+    }
+    google.script.run
+      .withSuccessHandler(r => {
+        if (r && r.ok) {
+          resolve(r.data !== undefined ? r.data : r.dados);
+        } else {
+          reject((r && r.error) || { code: 'INTERNO', message: 'Resposta indisponível. Recarregue o aplicativo.' });
+        }
+      })
+      .withFailureHandler(() => reject({ code: 'CONEXAO', message: 'Não foi possível confirmar a operação. Atualize os dados antes de tentar novamente.' }))[method](...args);
+  });
+}
+
+function notify(message, error) {
+  $('#notice').textContent = message;
+  $('#notice').classList.toggle('error', !!error);
+  $('#notice').hidden = !message;
+}
+
+/* Mantidos na API pública como instantâneos (sem atraso artificial no load) para compatibilidade com módulos */
+function animateA3Counters(container) {
+  const rootEl = container || document.getElementById('content');
+  if (!rootEl) return;
+  rootEl.querySelectorAll('[data-count-up]').forEach(el => {
+    if (el.dataset.countFinal) el.textContent = el.dataset.countFinal;
+  });
+}
+
+function observeScrollReveal() {}
+
+function pending() {
+  const c = $('#content');
+  c.setAttribute('aria-busy', 'true');
+  c.innerHTML =
+    '<div class="skeleton hero-skeleton"></div>' +
+    '<div class="skeleton-kpi-row"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>' +
+    '<div class="skeleton skeleton-filter-bar"></div>' +
+    '<div class="skeleton-grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>';
+}
+
+function done() {
+  const c = $('#content');
+  c.setAttribute('aria-busy', 'false');
+}
+
+function isManager() {
+  return Boolean(state.user && state.user.perfil === 'GESTAO');
+}
+
+function canControlDeadlines() {
+  return Boolean(state.podeControlarPrazos);
+}
+
+function canEdit() {
+  return Boolean(state.detail && state.detail.projeto && state.detail.projeto.permissao === 'EDICAO');
+}
+
+function isConcludedProject(p) {
+  const proj = p || (state.detail && state.detail.projeto);
+  return Boolean(proj && proj.situacao_ciclo === 'Concluído');
+}
+
+function canModifyStructure() {
+  const p = state.detail && state.detail.projeto;
+  if (!p) return false;
+  if (p.capacidades && typeof p.capacidades.podeAlterarEstrutura === 'boolean') return p.capacidades.podeAlterarEstrutura;
+  return p.permissao === 'EDICAO' && p.situacao_ciclo !== 'Concluído';
+}
+
+function canModifyExecution() {
+  const p = state.detail && state.detail.projeto;
+  if (!p) return false;
+  if (p.capacidades && typeof p.capacidades.podeAlterarExecucao === 'boolean') return p.capacidades.podeAlterarExecucao;
+  return p.permissao === 'EDICAO' && p.situacao_ciclo !== 'Concluído';
+}
+
+function nav() {
+  document.querySelectorAll('[data-view]').forEach(b => {
+    if (b.dataset.view === 'finance') {
+      b.hidden = !isManager();
+      b.style.display = isManager() ? '' : 'none';
+      b.disabled = !isManager() || !state.user || state.saving || !state.selected;
+      b.setAttribute('aria-pressed', String(isManager() && state.view === 'finance'));
+      return;
+    }
+    b.disabled = !state.user || state.saving || (b.dataset.view !== 'projects' && b.dataset.view !== 'gestao' && !state.selected);
+    b.setAttribute('aria-pressed', String(state.view === b.dataset.view));
+    if (b.dataset.view === 'projects') {
+      const lbl = b.querySelector('.nav-label');
+      if (lbl) lbl.textContent = isManager() ? 'Portfólio de projetos' : 'Meus projetos';
+    }
+  });
+  if ($('#reload')) $('#reload').disabled = state.saving;
+  if (typeof syncSidebarNavSlider === 'function') syncSidebarNavSlider();
+}
+
+function aggregatePortfolioMetrics(list) {
+  const projs = Array.isArray(list) ? list : state.projects;
+  let ativas = 0, concluidas = 0, descartadas = 0, aConfirmar = 0, atrasadas = 0, mensuradas = 0, emAndamento = 0, pausadas = 0, naoIniciadas = 0;
+  let avSum = 0, avCount = 0;
+  projs.forEach(p => {
+    const m = p.indicadores || {};
+    ativas += Number(m.ativas || 0);
+    concluidas += Number(m.concluidas || 0);
+    descartadas += Number(m.descartadas || 0);
+    aConfirmar += Number(m.aConfirmar || 0);
+    atrasadas += Number(m.atrasadas || 0);
+    mensuradas += Number(m.mensuradas || 0);
+    emAndamento += Number(m.emAndamento || 0);
+    pausadas += Number(m.pausadas || 0);
+    naoIniciadas += Number(m.naoIniciadas || 0);
+    if (m.avancoMedio !== null && m.avancoMedio !== undefined && !Number.isNaN(Number(m.avancoMedio))) {
+      avSum += Number(m.avancoMedio);
+      avCount++;
+    }
+  });
+  return {
+    cadastradas: ativas + descartadas,
+    ativas,
+    concluidas,
+    descartadas,
+    aConfirmar,
+    atrasadas,
+    mensuradas,
+    emAndamento,
+    pausadas,
+    naoIniciadas,
+    avancoMedio: avCount ? Math.round((avSum / avCount) * 10) / 10 : null
+  };
+}
+
+function metrics(m, projects, listOpt) {
+  const projs = Array.isArray(listOpt) ? listOpt : state.projects;
+  const taxa = m.ativas ? Math.round((m.concluidas / m.ativas) * 1000) / 10 : 0;
+  const taxaTxt = taxa.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const firstVal = projects ? projs.length : m.cadastradas;
+  const inProgressProjs = projs.filter(p => p.situacao_ciclo === 'Em andamento').length;
+  const doneProjs = projs.filter(p => p.situacao_ciclo === 'Concluído').length;
+  const firstTrack = projects
+    ? (projs.length ? Math.round(((inProgressProjs + doneProjs) / projs.length) * 100) : 0)
+    : Math.min(100, m.ativas ? (m.emAndamento / m.ativas) * 100 : 0);
+
+  const avNum = (m.avancoMedio !== null && m.avancoMedio !== undefined && !Number.isNaN(Number(m.avancoMedio))) ? Number(m.avancoMedio) : null;
+  const avDec = avNum !== null && Math.round(avNum) !== avNum ? 1 : 0;
+
+  return `<div class="stats" id="${projects ? 'pf-kpi-strip' : 'act-kpi-strip'}">
+    <article class="stat kpi-ember" style="--kpi-i:0">
+      <div class="stat-top"><span>${projects ? 'Projetos no recorte' : 'Ações do projeto'}</span><i class="stat-icon" aria-hidden="true">${ico('grid')}</i></div>
+      <strong class="pf-num" data-kpi-val="total" data-kpi-num="${firstVal}" data-kpi-final="${firstVal}">${firstVal}</strong>
+      <small>${projects ? `${inProgressProjs} em andamento · ${doneProjs} concluído${doneProjs === 1 ? '' : 's'}` : `${m.emAndamento} em andamento${m.pausadas ? ' · ' + m.pausadas + ' pausada' + (m.pausadas > 1 ? 's' : '') : ''} · ${m.naoIniciadas} não iniciadas`}</small>
+      <div class="track"><div style="width:${firstTrack}%"></div></div>
+    </article>
+    <article class="stat kpi-info" style="--kpi-i:1">
+      <div class="stat-top"><span>Avanço médio</span><i class="stat-icon info" aria-hidden="true">${ico('trend')}</i></div>
+      <strong class="pf-num" data-kpi-val="progress" ${avNum !== null ? `data-kpi-num="${avNum}" data-kpi-decimals="${avDec}" data-kpi-suffix="%" data-kpi-final="${esc(fmtAvanco(m.avancoMedio))}"` : ''}>${esc(fmtAvanco(m.avancoMedio))}</strong>
+      <small>${m.mensuradas} de ${m.ativas} ações ativas mensuradas</small>
+      <div class="track"><div class="is-info" style="width:${m.avancoMedio || 0}%"></div></div>
+    </article>
+    <article class="stat kpi-good" style="--kpi-i:2">
+      <div class="stat-top"><span>Entregas concluídas</span><i class="stat-icon ok" aria-hidden="true">${ico('check')}</i></div>
+      <strong class="pf-num"><b data-kpi-val="done" data-kpi-num="${m.concluidas}" data-kpi-final="${m.concluidas}">${m.concluidas}</b><span>/ ${m.ativas} (${taxaTxt}%)</span></strong>
+      <small>${m.descartadas} descartada${m.descartadas === 1 ? '' : 's'} · ${m.aConfirmar} a confirmar</small>
+      <div class="track"><div class="is-good" style="width:${taxa}%"></div></div>
+    </article>
+    <article class="stat ${m.atrasadas ? 'kpi-bad is-overdue-stat' : 'kpi-good'}" style="--kpi-i:3">
+      <div class="stat-top"><span>Prazo vencido</span><i class="stat-icon ${m.atrasadas ? 'danger' : 'ok'}" aria-hidden="true">${m.atrasadas ? ico('alert') : ico('clock')}</i></div>
+      <strong class="pf-num" data-kpi-val="overdue" data-kpi-num="${m.atrasadas}" data-kpi-final="${m.atrasadas}">${m.atrasadas}</strong>
+      <small class="${m.atrasadas ? 'alert' : ''}">${m.atrasadas ? 'Ações que requerem ação imediata' : 'Nenhuma ação com prazo vencido'}</small>
+    </article>
+  </div>`;
+}
+
+function matchesQuickFilter(p, qf) {
+  if (!qf || qf === 'todos') return true;
+  if (qf === 'edicao') return p.permissao === 'EDICAO';
+  if (qf === 'andamento') return p.situacao_ciclo === 'Em andamento';
+  if (qf === 'concluidos') return p.situacao_ciclo === 'Concluído';
+  if (qf === 'nao_iniciados') return p.situacao_ciclo === 'Não iniciado';
+  if (qf === 'suspensos') return p.situacao_ciclo === 'Suspenso';
+  if (qf === 'a_confirmar') return p.situacao_ciclo === 'A confirmar';
+  return true;
+}
+
+function projectLeaderKey(p) {
+  const em = String((p && p.lider_email) || '').trim().toLowerCase();
+  if (em) return /^[^@]+@verticeooh\.com(?:\.br)?$/.test(em) ? em.split('@')[0] + '@verticeooh.com.br' : em;
+  return String((p && p.lider_nome) || '').trim();
+}
+
+function getBaseFilteredProjects() {
+  const q = normalize(state.search);
+  return state.projects.filter(p => {
+    if (state.projectStatus && p.situacao_ciclo !== state.projectStatus) return false;
+    if (state.leader && projectLeaderKey(p) !== state.leader) return false;
+    if (q && !normalize(p.nome + ' ' + p.lider_nome + ' ' + p.projeto_id + ' ' + (p.fonte_codigo || '')).includes(q)) return false;
+    return true;
+  });
+}
+
+function sortProjects(list) {
+  const by = state.sortBy || 'code';
+  const dir = state.sortDir === 'desc' ? -1 : 1;
+  return [...list].sort((a, b) => {
+    const ma = a.indicadores || {};
+    const mb = b.indicadores || {};
+    if (by === 'title' || by === 'name') return a.nome.localeCompare(b.nome, 'pt-BR') * dir;
+    if (by === 'leader') return (a.lider_nome || '').localeCompare(b.lider_nome || '', 'pt-BR') * dir;
+    if (by === 'status') return (a.situacao_ciclo || '').localeCompare(b.situacao_ciclo || '', 'pt-BR') * dir;
+    if (by === 'progress') {
+      const va = ma.avancoMedio ?? -1;
+      const vb = mb.avancoMedio ?? -1;
+      return (va - vb) * dir || ((Number(a.numero) || 999) - (Number(b.numero) || 999));
+    }
+    return ((Number(a.numero) || 999) - (Number(b.numero) || 999)) * dir;
+  });
+}
+
+function getFilteredProjects() {
+  const base = getBaseFilteredProjects();
+  const filtered = base.filter(p => matchesQuickFilter(p, state.quickFilter));
+  return sortProjects(filtered);
+}
+
+function hasActivePortfolioFilters() {
+  return Boolean(state.search || state.projectStatus || state.leader || (state.quickFilter && state.quickFilter !== 'todos'));
+}
+
+function clearPortfolioFilters() {
+  state.search = '';
+  state.projectStatus = '';
+  state.leader = '';
+  state.quickFilter = 'todos';
+  const sInput = $('#project-search');
+  if (sInput) sInput.value = '';
+  const stSel = $('#project-status');
+  if (stSel) stSel.value = '';
+  const ldSel = $('#leader-filter');
+  if (ldSel) ldSel.value = '';
+  updatePortfolioView(true);
+}
+
+function enterProject(projectId) {
+  if (!projectId || state.saving) return;
+  state.selected = projectId;
+  state.actionSearch = '';
+  state.actionStatus = '';
+  window.A3Box6?.selectProject?.(projectId);
+  navigate('actions');
+}
+
+async function openProjectBox6(projectId) {
+  if (!projectId || state.saving) return;
+  state.selected = projectId;
+  state.actionSearch = '';
+  state.actionStatus = '';
+  nav();
+  window.A3Box6?.selectProject?.(projectId);
+  if (window.A3Box6?.open) {
+    await window.A3Box6.open();
+  } else {
+    await navigate('actions');
+  }
+}
+
+const prevPfChipCounts = {};
+function renderChipsHTML(animateRoll) {
+  const base = getBaseFilteredProjects();
+  const hasEditable = state.projects.some(p => p.permissao === 'EDICAO');
+  const chips = [
+    { id: 'todos', label: 'Todos', count: base.length },
+    ...(hasEditable ? [{ id: 'edicao', label: 'Edição liberada', count: base.filter(p => matchesQuickFilter(p, 'edicao')).length }] : []),
+    { id: 'andamento', label: 'Em andamento', count: base.filter(p => matchesQuickFilter(p, 'andamento')).length },
+    { id: 'concluidos', label: 'Concluídos', count: base.filter(p => matchesQuickFilter(p, 'concluidos')).length },
+    { id: 'nao_iniciados', label: 'Não iniciados', count: base.filter(p => matchesQuickFilter(p, 'nao_iniciados')).length },
+    { id: 'suspensos', label: 'Suspensos', count: base.filter(p => matchesQuickFilter(p, 'suspensos')).length },
+    { id: 'a_confirmar', label: 'A confirmar', count: base.filter(p => matchesQuickFilter(p, 'a_confirmar')).length }
+  ];
+  return `<span class="pf-chip-slider" aria-hidden="true"></span>` + chips.map(c => {
+    const changed = animateRoll && prevPfChipCounts[c.id] !== undefined && prevPfChipCounts[c.id] !== c.count;
+    prevPfChipCounts[c.id] = c.count;
+    return `
+    <button type="button" class="pf-chip" data-pf-chip="${c.id}" aria-pressed="${state.quickFilter === c.id}">
+      <span>${esc(c.label)}</span>
+      <span class="pf-chip-count pf-num"><span class="${changed ? 'a3-roll-digit' : ''}">${c.count}</span></span>
+    </button>`;
+  }).join('');
+}
+
+function renderProjectCardHTML(p, idx) {
+  const m = p.indicadores || {};
+  const pct = m.avancoMedio == null ? 0 : Math.max(0, Math.min(100, Math.round(Number(m.avancoMedio))));
+  const isDone = p.situacao_ciclo === 'Concluído' || pct >= 100;
+  const canEditProj = p.permissao === 'EDICAO';
+
+  return `
+    <article class="project-card" data-pf-card="${esc(p.projeto_id)}" style="--card-i:${Math.min(idx || 0, 6)}">
+      <div class="project-card-surface">
+        <div class="card-top">
+          <span class="project-number" title="${esc(projectCodeLabel(p))}">${esc(projectCodeLabel(p))}</span>
+          <div class="card-top-right">
+            ${p.inconsistencia ? `<span class="badge late" title="${esc(p.erroValidacao || 'Registro inconsistente isolado')}">Inconsistência (${Number((p.indicadores && p.indicadores.invalidas) || 1)})</span>` : ''}
+            ${badge(p.situacao_ciclo)}
+            <span class="pf-perm-tag ${canEditProj ? 'edit' : ''}" title="${canEditProj ? 'Edição liberada' : 'Modo leitura'}">${canEditProj ? 'Edição' : 'Leitura'}</span>
+          </div>
+        </div>
+
+        <h2 title="${esc(p.nome)}">${esc(p.nome)}</h2>
+
+        <div class="leader-line">
+          <div class="leader-line-left">
+            <span class="avatar ${avatarTone(p.lider_nome)}" aria-hidden="true">${esc(initials(p.lider_nome))}</span>
+            <div class="leader-meta">
+              <strong class="leader-name" title="${esc(p.lider_nome || 'Líder a definir')}">${esc(p.lider_nome || 'Líder a definir')}</strong>
+              <small class="leader-sub">${p.data_inicio ? 'Início ' + esc(date(p.data_inicio, 'DIA')) : 'Líder responsável'}</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="pf-card-progress">
+          <div class="pf-card-progress-head">
+            <span>Avanço físico · <b>${m.concluidas || 0}/${m.ativas || 0}</b> entregas</span>
+            <strong class="pf-num ${isDone ? 'is-done' : ''}">${esc(fmtAvanco(m.avancoMedio))}</strong>
+          </div>
+          <div class="pf-progress-track" aria-hidden="true">
+            <div class="pf-progress-fill ${isDone ? 'done' : ''}" style="width:${pct}%"></div>
+          </div>
+        </div>
+
+        <div class="card-foot">
+          <button type="button" class="pf-btn-open" data-open="${esc(p.projeto_id)}">Acessar projeto ${ico('arrow-right')}</button>
+          <div class="card-foot-actions">
+            <button type="button" class="pf-btn-box6" data-pf-box6="${esc(p.projeto_id)}" title="Acessar Box 6 (Efetividade)">Box 6</button>
+            ${safeLink(p.fonte_url) ? `<a class="pf-btn-source" href="${esc(p.fonte_url)}" target="_blank" rel="noopener noreferrer" title="Abrir documento A3 original">A3 ${ico('external')}</a>` : ''}
+          </div>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function renderProjectTableHTML(projects) {
+  const pfSortTh = (col, label) => {
+    const active = state.sortBy === col;
+    const ariaSort = active ? (state.sortDir === 'desc' ? 'descending' : 'ascending') : 'none';
+    const iconName = active ? (state.sortDir === 'desc' ? 'sort-desc' : 'sort-asc') : 'sort';
+    return `<th data-pf-sort="${esc(col)}" aria-sort="${ariaSort}" class="${active ? 'is-sorted' : ''}"><button type="button" class="pf-th-btn" data-pf-sort-btn="${esc(col)}">${esc(label)}${ico(iconName)}</button></th>`;
+  };
+  return `
+    <div class="pf-table-wrap">
+      <table class="pf-table" aria-label="Diretório de projetos A3">
+        <thead>
+          <tr>
+            ${pfSortTh('code', 'Cód.')}
+            ${pfSortTh('title', 'Projeto A3')}
+            ${pfSortTh('leader', 'Líder responsável')}
+            ${pfSortTh('status', 'Situação')}
+            <th>Permissão</th>
+            ${pfSortTh('progress', 'Avanço')}
+            <th style="text-align:right">Acesso</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${projects.map(p => {
+            const m = p.indicadores || {};
+            const pct = m.avancoMedio == null ? 0 : Math.max(0, Math.min(100, Math.round(Number(m.avancoMedio))));
+            return `
+              <tr data-pf-row="${esc(p.projeto_id)}">
+                <td><span class="project-number" title="${esc(projectCodeLabel(p))}">${esc(projectCodeLabel(p))}</span></td>
+                <td>
+                  <span class="pf-tbl-title">${esc(p.nome)}</span>
+                  <span class="pf-tbl-sub">${p.data_inicio ? 'Início ' + esc(date(p.data_inicio, 'DIA')) : 'Ciclo operacional A3'}</span>
+                </td>
+                <td>
+                  <div class="pf-tbl-leader">
+                    <span class="avatar ${avatarTone(p.lider_nome)}" aria-hidden="true">${esc(initials(p.lider_nome))}</span>
+                    <span class="pf-tbl-title">${esc(p.lider_nome || 'A definir')}</span>
+                  </div>
+                </td>
+                <td>${badge(p.situacao_ciclo)}${p.inconsistencia ? ` <span class="badge late" title="${esc(p.erroValidacao || 'Registro inconsistente isolado')}">Inconsistência</span>` : ''}</td>
+                <td><span class="pf-perm-tag ${p.permissao === 'EDICAO' ? 'edit' : ''}">${p.permissao === 'EDICAO' ? 'Edição' : 'Leitura'}</span></td>
+                <td>
+                  <strong class="pf-num">${esc(fmtAvanco(m.avancoMedio))}</strong>
+                  <div class="pf-tbl-bar"><div class="${p.situacao_ciclo === 'Concluído' ? 'done' : ''}" style="width:${pct}%"></div></div>
+                </td>
+                <td>
+                  <div class="pf-tbl-actions">
+                    <button type="button" class="pf-btn-box6" data-pf-box6="${esc(p.projeto_id)}" title="Acessar Box 6 (Efetividade)">Box 6</button>
+                    ${safeLink(p.fonte_url) ? `<a class="pf-btn-source" href="${esc(p.fonte_url)}" target="_blank" rel="noopener noreferrer" title="Abrir documento A3 original">A3 ${ico('external')}</a>` : ''}
+                    <button type="button" class="pf-btn-open" data-open="${esc(p.projeto_id)}">Acessar ${ico('arrow-right')}</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function captureFlip(container) {
+  if (!container || prefersReducedMotion()) return null;
+  const map = new Map();
+  container.querySelectorAll('[data-flip-id], [data-pf-card], [data-pf-row]').forEach(el => {
+    const key = el.dataset.flipId || el.dataset.pfCard || el.dataset.pfRow;
+    if (key) map.set(key, el.getBoundingClientRect());
+  });
+  return map.size ? map : null;
+}
+
+function playFlip(container, prevMap) {
+  if (!container || !prevMap || prefersReducedMotion()) return;
+  container.querySelectorAll('[data-flip-id], [data-pf-card], [data-pf-row]').forEach(el => {
+    const key = el.dataset.flipId || el.dataset.pfCard || el.dataset.pfRow;
+    const prev = key ? prevMap.get(key) : null;
+    if (!prev) return;
+    const next = el.getBoundingClientRect();
+    const dx = prev.left - next.left;
+    const dy = prev.top - next.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    el.style.transition = 'none';
+    el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+    requestAnimationFrame(() => {
+      el.style.transition = 'transform 240ms cubic-bezier(0.16, 1, 0.3, 1)';
+      el.style.transform = '';
+      el.addEventListener('transitionend', () => {
+        el.style.transition = '';
+      }, { once: true });
+    });
+  });
+}
+
+function syncPortfolioKpis(filtered, animateRoll) {
+  const host = $('#pf-kpi-host');
+  if (!host) return;
+  const prevVals = {};
+  if (animateRoll) {
+    host.querySelectorAll('[data-kpi-val]').forEach(el => {
+      prevVals[el.dataset.kpiVal] = el.textContent;
+    });
+  }
+  const agg = aggregatePortfolioMetrics(filtered);
+  host.innerHTML = metrics(agg, true, filtered);
+  if (animateRoll && !prefersReducedMotion()) {
+    host.querySelectorAll('[data-kpi-val]').forEach(el => {
+      const k = el.dataset.kpiVal;
+      if (prevVals[k] && prevVals[k] !== el.textContent) {
+        el.classList.add('a3-roll-digit');
+      }
+    });
+  } else if (!animateRoll) {
+    A3Motion.tickKpis(host);
+  }
+}
+
+function updatePortfolioView(isInteractiveFilter = false) {
+  const filtered = getFilteredProjects();
+  const grid = $('#project-grid');
+  const flipMap = isInteractiveFilter ? captureFlip(grid) : null;
+
+  syncPortfolioKpis(filtered, isInteractiveFilter);
+
+  const chipsHost = $('#pf-chips');
+  if (chipsHost) {
+    const prevSlider = chipsHost.querySelector('.pf-chip-slider');
+    const prevX = prevSlider ? prevSlider.style.getPropertyValue('--chip-x') : '';
+    const prevY = prevSlider ? prevSlider.style.getPropertyValue('--chip-y') : '';
+    const prevW = prevSlider ? prevSlider.style.getPropertyValue('--chip-w') : '';
+    const prevH = prevSlider ? prevSlider.style.getPropertyValue('--chip-h') : '';
+    chipsHost.classList.add('has-chip-slider');
+    chipsHost.innerHTML = renderChipsHTML(isInteractiveFilter);
+    const newSlider = chipsHost.querySelector('.pf-chip-slider');
+    if (newSlider && prevW) {
+      newSlider.style.transition = 'none';
+      newSlider.style.setProperty('--chip-x', prevX);
+      newSlider.style.setProperty('--chip-y', prevY);
+      newSlider.style.setProperty('--chip-w', prevW);
+      newSlider.style.setProperty('--chip-h', prevH);
+      void newSlider.offsetWidth;
+      newSlider.style.transition = '';
+    }
+    const syncPfChipSlider = () => {
+      const activeBtn = chipsHost.querySelector('[data-pf-chip][aria-pressed="true"]');
+      const slider = chipsHost.querySelector('.pf-chip-slider');
+      if (activeBtn && slider) {
+        slider.style.setProperty('--chip-x', activeBtn.offsetLeft + 'px');
+        slider.style.setProperty('--chip-y', activeBtn.offsetTop + 'px');
+        slider.style.setProperty('--chip-w', activeBtn.offsetWidth + 'px');
+        slider.style.setProperty('--chip-h', activeBtn.offsetHeight + 'px');
+      }
+    };
+    requestAnimationFrame(syncPfChipSlider);
+    chipsHost.querySelectorAll('[data-pf-chip]').forEach(b => {
+      b.onclick = () => {
+        state.quickFilter = b.dataset.pfChip;
+        updatePortfolioView(true);
+      };
+    });
+  }
+
+  const clearBtn = $('#pf-clear-filters');
+  if (clearBtn) clearBtn.hidden = !hasActivePortfolioFilters();
+
+  const countEl = $('#project-count');
+  if (countEl) {
+    const txt = filtered.length === state.projects.length
+      ? `${filtered.length} projetos`
+      : `${filtered.length} de ${state.projects.length} projetos`;
+    if (isInteractiveFilter) A3Motion.rollText(countEl, txt);
+    else countEl.textContent = txt;
+  }
+
+  document.querySelectorAll('[data-pf-layout]').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.pfLayout === state.portfolioLayout));
+  });
+
+  if (grid) {
+    if (!filtered.length) {
+      grid.className = '';
+      grid.innerHTML = `<div class="empty full">
+        <h3>Nenhum projeto encontrado neste recorte</h3>
+        <p>Ajuste os filtros ativos ou limpe a busca para visualizar todo o catálogo de projetos A3.</p>
+        ${hasActivePortfolioFilters() ? '<button type="button" class="button primary" id="pf-empty-reset" style="margin-top:12px">Limpar filtros ativos</button>' : ''}
+      </div>`;
+      if ($('#pf-empty-reset')) $('#pf-empty-reset').onclick = clearPortfolioFilters;
+    } else if (state.portfolioLayout === 'table') {
+      grid.className = '';
+      grid.innerHTML = renderProjectTableHTML(filtered);
+    } else {
+      grid.className = 'cards';
+      grid.innerHTML = filtered.map(renderProjectCardHTML).join('');
+    }
+    if (flipMap) playFlip(grid, flipMap);
+
+    grid.querySelectorAll('[data-open]').forEach(b => {
+      b.onclick = e => {
+        e.stopPropagation();
+        enterProject(b.dataset.open);
+      };
+    });
+
+    grid.querySelectorAll('[data-pf-box6]').forEach(b => {
+      b.onclick = e => {
+        e.stopPropagation();
+        openProjectBox6(b.dataset.pfBox6);
+      };
+    });
+
+    grid.querySelectorAll('[data-pf-card]').forEach(card => {
+      card.onclick = e => {
+        if (e.target.closest('button,a')) return;
+        enterProject(card.dataset.pfCard);
+      };
+    });
+
+    grid.querySelectorAll('[data-pf-row]').forEach(row => {
+      row.onclick = e => {
+        if (e.target.closest('button,a')) return;
+        enterProject(row.dataset.pfRow);
+      };
+    });
+
+    grid.querySelectorAll('[data-pf-sort]').forEach(th => {
+      th.onclick = () => {
+        const col = th.dataset.pfSort;
+        const shouldFocus = document.activeElement && document.activeElement.closest('[data-pf-sort]') === th;
+        if (state.sortBy === col) {
+          state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+        } else {
+          state.sortBy = col;
+          state.sortDir = col === 'progress' ? 'desc' : 'asc';
+        }
+        const sortSel = $('#project-sort');
+        if (sortSel && [...sortSel.options].some(o => o.value === col)) {
+          sortSel.value = col;
+        }
+        updatePortfolioView(true);
+        if (shouldFocus) {
+          const btn = grid.querySelector(`[data-pf-sort-btn="${col}"]`);
+          if (btn && typeof btn.focus === 'function') btn.focus();
+        }
+      };
+    });
+  }
+}
+
+function renderProjects() {
+  syncTheme();
+  $('#breadcrumb').textContent = isManager() ? 'Portfólio de projetos' : 'Meus projetos';
+  const leaderMap = new Map();
+  state.projects.forEach(p => {
+    const key = projectLeaderKey(p);
+    if (!key || leaderMap.has(key)) return;
+    leaderMap.set(key, p.lider_nome || p.lider_email || key);
+  });
+  const leaders = [...leaderMap.entries()].map(([key, label]) => ({ key, label })).sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'));
+
+  $('#content').innerHTML = `
+    <section class="hero pf-hero" id="pf-hero">
+      <div class="hero-copy">
+        <div class="hero-title-row">
+          <h1>${isManager() ? 'Portfólio de projetos A3' : 'Meus projetos A3'}</h1>
+          <span class="hero-cycle-pill">Ciclo 2025/2026</span>
+          ${state.demo ? '<span class="demo-topbar-pill">Modo demonstração</span>' : ''}
+        </div>
+        <div class="hero-meta">
+          <span>Perfil: <b>${isManager() ? 'Gestão do portfólio' : 'Líder de projeto'}</b></span>
+          <span>Acesso direto ao Plano de Ação, Box 6 e Histórico</span>
+        </div>
+      </div>
+      ${isManager() ? `<div class="hero-side">
+        <button type="button" class="button primary" id="pf-open-gestao">${ico('chart')} Dashboard gerencial</button>
+      </div>` : ''}
+    </section>
+
+    <div id="pf-kpi-host"></div>
+
+    ${state.totaisIncompletos ? `<div class="action-origin-note" id="pf-integrity-banner" role="alert"><b>Atenção · Totais parciais:</b> ${state.avisosIntegridade.length} projeto(s) possuem registros inconsistentes isolados na base (${esc(state.avisosIntegridade.map(a => (a.codigo || projectCodeLabel(a.projeto_id) || '') + ': ' + (a.mensagem || '')).join(' · '))}).</div>` : ''}
+
+    <section class="pf-filter-panel" aria-label="Filtros e controles de visualização do portfólio">
+      <div class="toolbar">
+        <div class="pf-search-wrap">
+          <span class="pf-search-icon" aria-hidden="true">${ico('search')}</span>
+          <input id="project-search" type="search" aria-label="Buscar projeto" placeholder="Buscar por código A3, nome do projeto ou líder…" value="${esc(state.search)}">
+          <kbd class="pf-kbd" aria-hidden="true">/</kbd>
+        </div>
+
+        <select id="project-status" aria-label="Filtrar situação">
+          <option value="">Todas as situações</option>
+          ${['Em andamento', 'Concluído', 'Não iniciado', 'Suspenso', 'A confirmar'].map(s => `<option value="${esc(s)}"${state.projectStatus === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}
+        </select>
+
+        ${isManager() ? `<select id="leader-filter" aria-label="Filtrar líder">
+          <option value="">Todos os líderes</option>
+          ${leaders.map(l => `<option value="${esc(l.key)}"${state.leader === l.key ? ' selected' : ''}>${esc(l.label)}</option>`).join('')}
+        </select>` : ''}
+
+        <select id="project-sort" aria-label="Ordenar projetos">
+          <option value="code"${state.sortBy === 'code' ? ' selected' : ''}>Ordem A3 (01–99)</option>
+          <option value="title"${state.sortBy === 'title' ? ' selected' : ''}>Nome do projeto (A–Z)</option>
+          <option value="leader"${state.sortBy === 'leader' ? ' selected' : ''}>Líder (A–Z)</option>
+          <option value="status"${state.sortBy === 'status' ? ' selected' : ''}>Situação do ciclo</option>
+          <option value="progress"${state.sortBy === 'progress' ? ' selected' : ''}>Maior avanço</option>
+        </select>
+
+        <div class="view-switch" role="group" aria-label="Modo de exibição">
+          <button type="button" data-pf-layout="cards" aria-pressed="${state.portfolioLayout === 'cards'}">${ico('grid')} Cards</button>
+          <button type="button" data-pf-layout="table" aria-pressed="${state.portfolioLayout === 'table'}">${ico('rows')} Lista</button>
+        </div>
+      </div>
+
+      <div class="pf-chips-bar">
+        <div class="pf-chips-list" id="pf-chips"></div>
+        <div class="pf-chips-meta">
+          <button type="button" class="text-button" id="pf-clear-filters" ${hasActivePortfolioFilters() ? '' : 'hidden'}>${ico('x')} Limpar filtros</button>
+          <span id="project-count" class="pf-num"></span>
+        </div>
+      </div>
+    </section>
+
+    <div id="project-grid" class="cards"></div>
+  `;
+
+  $('#project-search').oninput = e => {
+    state.search = e.target.value;
+    updatePortfolioView(true);
+  };
+  $('#project-status').onchange = e => {
+    state.projectStatus = e.target.value;
+    updatePortfolioView(true);
+  };
+  if ($('#leader-filter')) {
+    $('#leader-filter').onchange = e => {
+      state.leader = e.target.value;
+      updatePortfolioView(true);
+    };
+  }
+  $('#project-sort').onchange = e => {
+    state.sortBy = e.target.value;
+    state.sortDir = state.sortBy === 'progress' ? 'desc' : 'asc';
+    updatePortfolioView(true);
+  };
+  document.querySelectorAll('[data-pf-layout]').forEach(b => {
+    b.onclick = () => {
+      state.portfolioLayout = b.dataset.pfLayout;
+      updatePortfolioView(true);
+    };
+  });
+  $('#pf-clear-filters').onclick = clearPortfolioFilters;
+  if ($('#pf-open-gestao')) {
+    $('#pf-open-gestao').onclick = () => {
+      if (window.A3Gestao?.open) window.A3Gestao.open();
+      else if ($('#ger-nav')) $('#ger-nav').click();
+    };
+  }
+
+  updatePortfolioView(false);
+}
+
+function projectGrid() {
+  updatePortfolioView(true);
+}
+
+/* ==========================================================================
+   PLANO DE AÇÃO (BOX 5), HISTÓRICO E MODAIS
+   ========================================================================== */
+function heading(p, modulo) {
+  const m = p.indicadores || {};
+  const avancoVal = m.avancoMedio !== undefined ? m.avancoMedio : (p.resumo && p.resumo.avanco_medio !== undefined ? p.resumo.avanco_medio : (p.stats && p.stats.avanco_medio !== undefined ? p.stats.avanco_medio : null));
+  const avancoTexto = fmtAvanco(avancoVal, 'Não medido');
+  const labelModulo = String(modulo || (state.view === 'finance' ? 'Financeiro' : state.view === 'history' ? 'Histórico' : 'Plano de ação')).trim();
+  return `<section class="hero project-hero">
+    <div class="hero-copy">
+      <h1>${esc(p.nome)}</h1>
+      <div class="hero-meta">
+        <span class="hero-code-chip">${esc(projectCodeLabel(p))}</span>
+        <span>${esc(labelModulo)}</span>
+        <span>Líder: <b>${esc(p.lider_nome)}</b></span>
+        <span>${badge(p.situacao_ciclo)}</span>
+        <span>Avanço: <b class="mono-val">${esc(avancoTexto)}</b></span>
+        ${p.data_inicio ? `<span>Início: <b class="mono-val">${esc(date(p.data_inicio, 'DIA'))}</b></span>` : ''}
+      </div>
+    </div>
+    <div class="hero-side">
+      ${state.view === 'actions' && canModifyStructure() ? `<button type="button" class="button primary" id="add-action">${ico('plus')} Nova ação</button>` : ''}
+      ${state.view === 'actions' && p.permissao === 'EDICAO' ? `<button type="button" class="button secondary friday-send-button" data-friday-projeto="${esc(p.projeto_id)}">${ico('external')} Friday</button>` : ''}
+      ${state.view === 'actions' && isManager() ? `<button type="button" class="button secondary" id="edit-project">${p.situacao_ciclo === 'Concluído' ? 'Reabrir projeto' : 'Situação'}</button>` : ''}
+      <button type="button" class="button secondary" data-b6-open="true">${ico('box')} Box 6</button>
+      ${safeLink(p.fonte_url) ? `<a class="button secondary" href="${esc(p.fonte_url)}" target="_blank" rel="noopener noreferrer">A3 original ${ico('external')}</a>` : ''}
+    </div>
+  </section>`;
+}
+
+function renderActions() {
+  syncTheme();
+  const p = state.detail.projeto;
+  const concludedNotice = canEdit() && isConcludedProject(p)
+    ? `<div class="action-origin-note" id="concluded-project-banner" role="status">Projeto com ciclo <b>Concluído</b>: inclusão, remoção, restauração e alterações de status, percentual, responsáveis ou prazo estão bloqueadas até eventual reabertura pela gestão. Comentários, links de evidência e correção da data efetiva de ações já concluídas continuam disponíveis.</div>`
+    : '';
+  const hasInc = Boolean(p.inconsistencia || state.detail.totaisIncompletos);
+  const inconsistencyNotice = hasInc
+    ? `<div class="action-origin-note" id="project-inconsistency-banner" role="alert"><b>Inconsistência de dados isolada · Totais parciais:</b> ${esc(p.erroValidacao || 'Registros inconsistentes foram isolados dos cálculos.')}</div>`
+    : '';
+  $('#breadcrumb').textContent = 'Plano de ação / ' + projectCodeLabel(p);
+  $('#content').innerHTML = heading(p, 'Plano de ação') + metrics(p.indicadores, false) + `<section class="panel"><div class="section-head"><div><h2>Entregas do plano</h2><p>Responsáveis, prazos e evolução das ações cadastradas.</p></div><span id="action-count" class="pf-num"></span></div>${inconsistencyNotice}${concludedNotice}<div class="toolbar"><div class="pf-search-wrap"><span class="pf-search-icon" aria-hidden="true">${ico('search')}</span><input id="action-search" type="search" aria-label="Buscar ação" placeholder="Buscar ação, código ou responsável…" value="${esc(state.actionSearch)}"></div><select id="action-status" aria-label="Filtrar ações"><option value="">Todos os status</option>${['A confirmar', 'Não iniciada', 'Em andamento', 'Pausada', 'Concluída', 'Descartada'].map(s => `<option${state.actionStatus === s ? ' selected' : ''}>${s}</option>`).join('')}<option value="ATRASADA"${state.actionStatus === 'ATRASADA' ? ' selected' : ''}>Prazo vencido</option></select><div class="view-switch" role="group" aria-label="Layout do plano"><button type="button" data-layout="list" aria-pressed="${state.layout === 'list'}">${ico('rows')} Lista</button><button type="button" data-layout="board" aria-pressed="${state.layout === 'board'}">${ico('columns')} Kanban</button></div>${canEdit() ? `<button type="button" class="button secondary" id="archived-toggle">${state.archived ? 'Voltar ao plano' : 'Removidas'}</button>` : ''}</div><div id="action-grid"></div></section>`;
+  $('#action-search').oninput = e => { state.actionSearch = e.target.value; actionGrid(true); };
+  $('#action-status').onchange = e => { state.actionStatus = e.target.value; actionGrid(true); };
+  document.querySelectorAll('[data-layout]').forEach(b => b.onclick = () => {
+    state.layout = b.dataset.layout;
+    document.querySelectorAll('[data-layout]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.layout === state.layout)));
+    actionGrid(true);
+  });
+  if ($('#add-action')) $('#add-action').onclick = openNew;
+  if ($('#add-action-panel')) $('#add-action-panel').onclick = openNew;
+  if ($('#edit-project')) $('#edit-project').onclick = openProject;
+  if ($('#archived-toggle')) $('#archived-toggle').onclick = toggleArchived;
+  A3Motion.tickKpis($('#act-kpi-strip'));
+  actionGrid(false);
+}
+
+function controls(a) {
+  if (state.archived) {
+    return `<div class="edit-cell">${canModifyStructure() ? `<button type="button" class="button secondary" data-restore="${esc(a.acao_id)}">Restaurar</button>` : `<button type="button" class="button secondary" disabled title="A gestão precisa reabrir o projeto antes de restaurar ações.">Restaurar</button>`}</div>`;
+  }
+  const actionLabel = canModifyExecution() ? 'Atualizar' : canEdit() ? 'Comentar' : 'Detalhes';
+  return `<div class="edit-cell"><button type="button" class="button secondary" data-action="${esc(a.acao_id)}">${actionLabel}</button>${canModifyStructure() ? `<button type="button" class="icon-remove" data-remove="${esc(a.acao_id)}" aria-label="Remover ${esc(a.codigo_original)}" title="Remover ação">${ico('x')}</button>` : ''}</div>`;
+}
+
+function progress(a) {
+  const pct = a.percentual || 0;
+  return `<div class="pct">${fmt(a.percentual)}${a.percentual == null ? '' : '%'}<div class="track"><div class="${pct >= 100 ? 'is-good' : ''}" style="width:${pct}%"></div></div></div>`;
+}
+
+function actionGrid(isInteractive = false) {
+  const gridEl = $('#action-grid');
+  const flipBefore = isInteractive ? captureFlip(gridEl) : null;
+  const all = state.archived ? state.removed : state.detail.acoes;
+  const rows = all.filter(a => (!state.actionStatus || (state.actionStatus === 'ATRASADA' ? a.atrasada : a.status === state.actionStatus)) && normalize(a.titulo + ' ' + a.descricao + ' ' + a.responsaveis_texto + ' ' + a.codigo_original).includes(normalize(state.actionSearch)));
+  const countEl = $('#action-count');
+  const nextCountText = rows.length + (rows.length === 1 ? ' ação' : ' ações') + (state.archived ? ' removidas' : '');
+  if (countEl) {
+    if (isInteractive) A3Motion.rollText(countEl, nextCountText);
+    else countEl.textContent = nextCountText;
+  }
+  if (!rows.length) {
+    gridEl.innerHTML = '<div class="empty">' + (state.archived ? 'Nenhuma ação removida.' : 'Nenhuma ação encontrada com esses filtros.') + '</div>';
+    return;
+  }
+  const pendingDeadlineTag = a => a && a.solicitacao_prazo_pendente
+    ? `<span class="deadline-pending-pill" title="Novo prazo solicitado: ${esc(date(a.solicitacao_prazo_pendente.prazo_solicitado_valor, a.solicitacao_prazo_pendente.precisao_prazo_solicitado))} (aguardando gestão)">${ico('clock')} Prazo solicitado</span>`
+    : '';
+  if (state.layout === 'board' && !state.archived) {
+    gridEl.innerHTML = `<div class="kanban">${['Não iniciada', 'Em andamento', 'Pausada', 'Concluída', 'A confirmar', 'Descartada'].map(s => `<div class="kanban-column"><h3>${esc(s)}<span>${rows.filter(a => a.status === s).length}</span></h3>${rows.filter(a => a.status === s).map(a => `<article class="kanban-card" data-flip-id="${esc(a.acao_id)}"><span class="code">${esc(a.codigo_original)}</span><strong>${esc(a.titulo)}</strong><span class="person">${esc(a.responsaveis_texto)}</span><div class="due">${esc(date(a.prazo_atual_valor, a.precisao_prazo_atual))}${a.atrasada ? ' <span class="badge late">Vencida</span>' : ''}${pendingDeadlineTag(a)}</div>${progress(a)}${controls(a)}</article>`).join('')}</div>`).join('')}</div>`;
+  } else {
+    gridEl.innerHTML = `<div class="action-table"><div class="table-head"><span>Cód.</span><span>Ação e responsáveis</span><span>Prazo</span><span>Status</span><span style="text-align:right">Avanço</span><span></span></div>${rows.map(a => `<article class="action-row" data-flip-id="${esc(a.acao_id)}"><span class="code">${esc(a.codigo_original)}</span><div><div class="action-name">${esc(a.titulo)}</div><span class="person">${esc(a.responsaveis_texto)}</span></div><div class="due">${esc(date(a.prazo_atual_valor, a.precisao_prazo_atual))}<small class="${a.atrasada ? 'late' : ''}">${a.atrasada ? (a.precisao_prazo_atual === 'MES' ? 'Prazo mensal vencido' : 'Prazo vencido') : a.status === 'Pausada' ? 'Ação pausada' : a.precisao_prazo_atual === 'MES' ? 'Prazo mensal' : a.precisao_prazo_atual === 'TEXTO' ? 'Confirmar prazo' : 'Data definida'}</small>${pendingDeadlineTag(a)}</div><div>${badge(a.status)}</div>${progress(a)}${controls(a)}</article>`).join('')}</div>`;
+  }
+  document.querySelectorAll('[data-action]').forEach(b => b.onclick = () => openAction(b.dataset.action));
+  document.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => openRemoval(b.dataset.remove, false));
+  document.querySelectorAll('[data-restore]').forEach(b => b.onclick = () => openRemoval(b.dataset.restore, true));
+  if (flipBefore) playFlip(gridEl, flipBefore);
+}
+
+async function toggleArchived() {
+  if (state.saving) return;
+  if (state.archived) {
+    state.archived = false;
+    renderActions();
+    return;
+  }
+  const seq = state.sequence;
+  const b = $('#archived-toggle');
+  b.disabled = true;
+  try {
+    const data = await rpc('getAcoesRemovidas', state.selected);
+    if (seq !== state.sequence) return;
+    state.removed = (data.acoes || []).map(normAction);
+    state.archived = true;
+    renderActions();
+  } catch (e) {
+    if (seq === state.sequence) {
+      notify(e.message, true);
+      b.disabled = false;
+    }
+  }
+}
+
+function describeChange(e) {
+  try {
+    const a = JSON.parse(e.valores_antes || '{}') || {}, b = JSON.parse(e.valores_depois || '{}') || {};
+    const tipo = String(e.tipo || '');
+    if (tipo === 'FIN_PREMISSAS') return 'Premissas financeiras: versão ' + b.versao + ' · ' + (b.situacao === 'LIBERADA' ? 'liberada' : 'pendente');
+    if (['FIN_APURACAO', 'FIN_REVISAO', 'FIN_VALIDACAO'].includes(tipo)) return 'Financeiro: ' + b.mes + ' · revisão ' + b.versao + ' · ' + b.situacao;
+    if (tipo.startsWith('FIN_')) return 'Financeiro: ' + (b.mes ? b.mes + ' · ' : '') + (b.situacao || 'atualização registrada');
+    if (tipo.startsWith('BOX6_')) {
+      const b6Colors = { neutral: 'Sem avaliação', good: 'Meta atingida', warn: 'Atenção', bad: 'Fora da meta' };
+      const alvo = b.alvo || a.alvo || '';
+      if (tipo === 'BOX6_EXECUTION') {
+        const label = e => !e ? 'Não informada' : e.done ? 'Executada em ' + date(e.date, 'DIA') : 'Não executada';
+        return 'Box 6 · Execução preditiva' + (alvo ? ' (' + alvo + ')' : '') + ' · ' + label(a.execution) + ' → ' + label(b.execution);
+      }
+      if (tipo === 'BOX6_CELL') {
+        const valA = (a && a.value) ? a.value : 'Em branco';
+        const valB = (b && b.value) ? b.value : 'Em branco';
+        const colA = b6Colors[(a && a.color) || 'neutral'] || 'Sem avaliação';
+        const colB = b6Colors[(b && b.color) || 'neutral'] || 'Sem avaliação';
+        const parts = ['Box 6' + (alvo ? ' (' + alvo + ')' : '')];
+        if (valA !== valB) parts.push('Valor: ' + valA + ' → ' + valB);
+        else parts.push('Valor: ' + valB);
+        if (colA !== colB) parts.push('Avaliação: ' + colA + ' → ' + colB);
+        else parts.push('Avaliação: ' + colB);
+        if (Boolean(a && a.sustained) !== Boolean(b && b.sustained)) {
+          parts.push((b && b.sustained) ? 'Meta mantida p/ próximos meses' : 'Meta contínua desativada');
+        }
+        return parts.join(' · ');
+      }
+      if (tipo === 'BOX6_ROW') {
+        const rowName = b.name || a.name || alvo || 'Indicador';
+        const rowDiffs = [];
+        if (a.name !== b.name && b.name) rowDiffs.push('Nome: ' + (a.name || '—') + ' → ' + b.name);
+        if (a.goal !== b.goal) rowDiffs.push('Objetivo: ' + (a.goal || '—') + ' → ' + (b.goal || '—'));
+        if (a.base !== b.base) rowDiffs.push('Baseline: ' + (a.base || '—') + ' → ' + (b.base || '—'));
+        if (a.status !== b.status) rowDiffs.push('Status: ' + (a.status || '—') + ' → ' + (b.status || '—'));
+        return 'Box 6 (' + rowName + ')' + (rowDiffs.length ? ' · ' + rowDiffs.join(' · ') : ' · Indicador atualizado');
+      }
+      if (tipo === 'BOX6_ADD_ROW') return 'Box 6 · Novo indicador: ' + (b.name || alvo || 'cadastrado');
+      if (tipo === 'BOX6_HEADER') {
+        const hDiffs = [];
+        if (a.status !== b.status) hDiffs.push('Status: ' + (a.status || '—') + ' → ' + (b.status || '—'));
+        if (a.date !== b.date) hDiffs.push('Data inicial: ' + (a.date || '—') + ' → ' + (b.date || '—'));
+        return 'Box 6 · Cabeçalho' + (hDiffs.length ? ' · ' + hDiffs.join(' · ') : ' atualizado');
+      }
+      if (tipo === 'BOX6_PERIOD') {
+        const rangeA = (a && a.start && a.end) ? (a.start + ' a ' + a.end) : 'anterior';
+        const rangeB = (b && b.start && b.end) ? (b.start + ' a ' + b.end) : 'novo';
+        return 'Box 6 · Período de medição: ' + rangeA + ' → ' + rangeB;
+      }
+      if (tipo === 'BOX6_CALENDAR') return 'Box 6 · Padronização do calendário' + (b.start && b.end ? ' (' + b.start + ' a ' + b.end + ')' : '');
+      if (tipo === 'BOX6_IMPORTACAO') return 'Box 6 · Quadro inicial importado' + (b.indicadores != null ? ' (' + b.indicadores + ' indicadores)' : '') + '.';
+      return 'Box 6 · Atualização registrada.';
+    }
+    if (tipo === 'CATALOGO_IMPORTADO') return 'Catálogo integrado: ' + b.novas_acoes + ' novas ações.';
+    if (tipo === 'CARGA_INICIAL') return 'Carga inicial do projeto.';
+    if (tipo === 'PROJETO_ATUALIZADO') return a.situacao_ciclo + ' → ' + b.situacao_ciclo;
+    if (tipo === 'ACAO_ADICIONADA') return 'Nova ação: ' + b.titulo;
+    if (tipo === 'ACAO_REMOVIDA') return 'Ação retirada do plano; conteúdo preservado.';
+    if (tipo === 'ACAO_RESTAURADA') return 'Ação restaurada no plano.';
+    if (tipo === 'PRAZO_SOLICITADO') return 'Alteração de prazo solicitada: ' + date(a.prazo_atual_valor, a.precisao_prazo_atual) + ' → ' + date(b.prazo_solicitado_valor, b.precisao_prazo_solicitado) + ' (aguardando gestão).';
+    if (tipo === 'PRAZO_APROVADO') return 'Novo prazo aprovado pela gestão: ' + date(a.prazo_atual_valor, a.precisao_prazo_atual) + ' → ' + date(b.prazo_atual_valor, b.precisao_prazo_atual);
+    if (tipo === 'PRAZO_REJEITADO') return 'Solicitação de prazo (' + date(b.prazo_solicitado_valor, b.precisao_prazo_solicitado) + ') recusada pela gestão; mantido ' + date(a.prazo_atual_valor, a.precisao_prazo_atual) + '.';
+    if (tipo === 'PRAZO_CANCELADO') return 'Solicitação de novo prazo (' + date(a.prazo_solicitado_valor, a.precisao_prazo_solicitado) + ') cancelada.';
+    const hasBox5Fields = ['status', 'percentual', 'prazo_atual_valor', 'precisao_prazo_atual', 'evidencia_url', 'responsaveis_texto'].some(k => Object.prototype.hasOwnProperty.call(a, k) || Object.prototype.hasOwnProperty.call(b, k));
+    if (!e.acao_id && !hasBox5Fields) return 'Registro de histórico atualizado.';
+    const changes = [], pct = v => v == null ? 'Não informado' : fmt(v) + '%';
+    if (a.status !== b.status) changes.push('Status: ' + (a.status || 'Não informado') + ' → ' + (b.status || 'Não informado'));
+    if (a.percentual !== b.percentual) changes.push('Avanço: ' + pct(a.percentual) + ' → ' + pct(b.percentual));
+    if ((a.data_conclusao || '') !== (b.data_conclusao || '')) changes.push('Data efetiva de conclusão: ' + (a.data_conclusao ? date(a.data_conclusao, 'DIA') : 'Não informada') + ' → ' + (b.data_conclusao ? date(b.data_conclusao, 'DIA') : 'Não informada'));
+    if (a.prazo_atual_valor !== b.prazo_atual_valor || a.precisao_prazo_atual !== b.precisao_prazo_atual) changes.push('Prazo: ' + date(a.prazo_atual_valor, a.precisao_prazo_atual) + ' → ' + date(b.prazo_atual_valor, b.precisao_prazo_atual));
+    if ((a.responsaveis_texto || '') !== (b.responsaveis_texto || '')) changes.push('Responsáveis: ' + (a.responsaveis_texto || 'Não informado') + ' → ' + (b.responsaveis_texto || 'Não informado'));
+    if (a.evidencia_url !== b.evidencia_url) changes.push('Evidência alterada');
+    return changes.length ? changes.join(' · ') : 'Comentário registrado. Os valores da ação foram mantidos.';
+  } catch (_) {
+    return 'Alteração registrada';
+  }
+}
+
+function renderHistory() {
+  syncTheme();
+  $('#breadcrumb').textContent = 'Histórico / ' + projectCodeLabel(state.detail.projeto);
+  $('#content').innerHTML = heading(state.detail.projeto, 'Histórico') + `<section class="panel"><div class="section-head"><div><h2>Linha do tempo</h2><p>Registro cronológico de atualizações, decisões e evidências do projeto.</p></div></div>${state.history.length ? state.history.map(e => `<article class="log-row"><strong>${esc(e.autor_nome)}${e.acao_id ? ' · ' + esc(e.acao_id) : ''}</strong><small>${esc(time(e.data_hora))} · ${esc(e.autor_email)}</small><div class="log-diff">${esc(describeChange(e))}</div><p>${esc(e.comentario)}</p></article>`).join('') : '<div class="empty">Nenhuma atualização registrada.</div>'}${state.cursor ? '<button type="button" id="more-history" class="button secondary">Carregar registros anteriores</button>' : ''}</section>`;
+  if ($('#more-history')) $('#more-history').onclick = moreHistory;
+}
+
+function syncDemoChrome() {
+  const envEl = $('#sidebar-env-badge');
+  if (envEl) {
+    envEl.innerHTML = `<span class="env-dot" aria-hidden="true"></span>${state.demo ? 'Sandbox · Dados fictícios' : 'Ambiente corporativo'}`;
+    envEl.classList.toggle('is-demo-sandbox', Boolean(state.demo));
+  }
+
+  const oldTopWrap = $('#demo-topbar-controls');
+  if (oldTopWrap) oldTopWrap.remove();
+
+  const mainEl = $('#main');
+  const topbarEl = document.querySelector('#main > .topbar');
+  let banner = $('#demo-env-banner');
+  if (state.demo && mainEl && topbarEl) {
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'demo-env-banner';
+      banner.className = 'demo-env-banner';
+      banner.setAttribute('role', 'status');
+      mainEl.insertBefore(banner, topbarEl);
+    }
+    banner.innerHTML =
+      '<div class="demo-env-banner-left">' +
+        '<span class="demo-topbar-pill">Modo demonstração · Dados fictícios</span>' +
+        '<span class="demo-env-banner-note">Vitrine isolada com projetos simulados — alterações feitas aqui não afetam a base oficial.</span>' +
+      '</div>' +
+      (state.previewTecnico
+        ? '<button type="button" id="demo-toggle-preview-btn" class="button secondary demo-switch-btn">Voltar para Produção</button>'
+        : '');
+  } else if (banner) {
+    banner.remove();
+  }
+
+  const btn = $('#demo-toggle-preview-btn');
+  if (btn) {
+    btn.onclick = async () => {
+      if (state.saving) return;
+      btn.disabled = true;
+      const ativar = !state.previewTecnico;
+      try {
+        await rpc('alternarPreviewDemo', ativar);
+        state.selected = null;
+        state.detail = null;
+        state.projectCache = {};
+        await bootstrap('projects', false);
+        showToast(
+          ativar ? 'Preview Demo ativado' : 'Retorno à Produção',
+          ativar ? 'Exibindo vitrine com dados fictícios.' : 'Exibindo base oficial de produção.'
+        );
+      } catch (err) {
+        btn.disabled = false;
+        notify(err && err.message ? err.message : 'Não foi possível alternar o ambiente.', true);
+      }
+    };
+  }
+}
+
+async function bootstrap(view, isManualRefresh = false) {
+  if (state.saving) return;
+  const seq = ++state.sequence;
+  const reloadBtn = $('#reload');
+  if (reloadBtn) {
+    reloadBtn.classList.add('is-reloading');
+    reloadBtn.querySelector('.a3-reload-ico')?.classList.add('is-spinning');
+  }
+  pending();
+  notify('');
+  syncTheme();
+  try {
+    const d = await rpc('getBootstrap');
+    if (seq !== state.sequence) return;
+    state.user = d.usuario;
+    state.podeControlarPrazos = Boolean(d.podeControlarPrazos);
+    state.demo = Boolean(d.demo);
+    state.previewTecnico = Boolean(d.previewTecnico);
+    state.podeAlternarPreviewDemo = Boolean(d.podeAlternarPreviewDemo);
+    state.referenceDateRaw = d.hoje || d.dataReferencia || '';
+    state.totaisIncompletos = Boolean(d.totaisIncompletos);
+    state.avisosIntegridade = Array.isArray(d.avisosIntegridade) ? d.avisosIntegridade : [];
+    state.projects = (d.projetos || []).map(p => normProject(p)).sort((a, b) => (Number(a.numero) || 999) - (Number(b.numero) || 999));
+    state.chatbotDisponivel = Boolean(
+      typeof d.chatbotDisponivel === 'boolean'
+        ? d.chatbotDisponivel
+        : (state.user && (state.user.perfil === 'GESTAO' || state.projects.length > 0))
+    );
+    window.A3Chatbot?.syncAccess?.({ fromBootstrap: true });
+    state.projectCache = {};
+    if (!state.projects.some(p => p.projeto_id === state.selected)) state.selected = null;
+    $('#user-name').textContent = state.user.nome;
+    $('#user-role').textContent = state.demo ? 'Gestão (Demonstração)' : (isManager() ? 'Gestão do portfólio' : 'Líder de projeto');
+    $('#user-avatar').textContent = initials(state.user.nome);
+    syncDemoChrome();
+    const refEl = $('#reference-date');
+    if (refEl) {
+      refEl.textContent = date(state.referenceDateRaw, 'DIA');
+      if (isManualRefresh) {
+        const todayWrap = refEl.closest('.today');
+        if (todayWrap) {
+          todayWrap.classList.add('is-updated');
+          setTimeout(() => todayWrap.classList.remove('is-updated'), 800);
+        }
+      }
+    }
+    $('#app-version').textContent = 'v' + (d.versao || '1.0');
+    state.pendenciasPrazo = d.pendenciasPrazo || null;
+    window.A3AprovacaoPrazo?.syncFromBootstrap?.(d);
+    await navigate(view && state.selected ? view : 'projects');
+    if (isManualRefresh) {
+      const nowStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      showToast('Dados atualizados', `Sincronizado às ${nowStr} · Posição ${date(state.referenceDateRaw, 'DIA')}`);
+    }
+  } catch (e) {
+    if (seq !== state.sequence) return;
+    state.user = null;
+    state.podeControlarPrazos = false;
+    state.projects = [];
+    state.chatbotDisponivel = false;
+    window.A3Chatbot?.syncAccess?.({ fromBootstrap: true });
+    state.selected = null;
+    state.detail = null;
+    nav();
+    $('#user-name').textContent = 'Acesso indisponível';
+    $('#user-role').textContent = 'Validação corporativa';
+    $('#content').innerHTML = `<div class="empty"><h2>Acesso indisponível</h2><p>${esc(e.message)}</p></div>`;
+    done();
+  } finally {
+    requestAnimationFrame(() => {
+      document.querySelector('.sidebar nav')?.setAttribute('aria-busy', 'false');
+      syncSidebarNavSlider();
+    });
+    if (reloadBtn) {
+      reloadBtn.classList.remove('is-reloading');
+      reloadBtn.querySelector('.a3-reload-ico')?.classList.remove('is-spinning');
+    }
+  }
+}
+
+async function navigate(view, forceReload = false) {
+  if (state.saving) return;
+  if (window.A3Governanca && typeof window.A3Governanca.close === 'function') {
+    window.A3Governanca.close(false);
+  }
+  if (window.A3Gestao && typeof window.A3Gestao.leave === 'function') {
+    window.A3Gestao.leave();
+  }
+  if (window.A3Box6 && typeof window.A3Box6.leave === 'function') {
+    window.A3Box6.leave();
+  }
+  const contentEl = $('#content');
+  if (contentEl) contentEl.hidden = false;
+  if (view === 'finance' && !isManager()) {
+    view = state.selected ? 'actions' : 'projects';
+  }
+  const prevView = state.view;
+  state.view = view;
+  state.archived = false;
+  nav();
+  notify('');
+  if (view === 'projects' || (!state.selected && view !== 'gestao')) {
+    ++state.sequence;
+    state.view = 'projects';
+    nav();
+    const doRender = () => {
+      renderProjects();
+      done();
+    };
+    if (prevView !== 'projects') A3Motion.viewTransition(doRender);
+    else doRender();
+    return;
+  }
+  window.A3Box6?.selectProject?.(state.selected);
+  const seq = ++state.sequence;
+  const cachedDetail = !forceReload && state.projectCache[state.selected];
+  if (cachedDetail && view === 'actions') {
+    state.detail = cachedDetail;
+    A3Motion.viewTransition(() => {
+      renderActions();
+      done();
+    });
+    rpc('getProjeto', state.selected).then(rawDetail => {
+      if (seq !== state.sequence || state.saving) return;
+      const d = normDetail(rawDetail);
+      const prevVer = state.detail?.projeto?.versao;
+      const prevAcoesKey = (state.detail?.acoes || []).map(a => `${a.acao_id}:${a.versao}`).join(',');
+      const nextAcoesKey = (d.acoes || []).map(a => `${a.acao_id}:${a.versao}`).join(',');
+      state.detail = d;
+      state.projectCache[d.projeto.projeto_id] = d;
+      const idx = state.projects.findIndex(p => p.projeto_id === d.projeto.projeto_id);
+      if (idx >= 0) state.projects[idx] = d.projeto;
+      if ((prevVer !== d.projeto.versao || prevAcoesKey !== nextAcoesKey) && !$('#action-dialog')?.open && !$('#project-dialog')?.open && !$('#new-dialog')?.open && !$('#remove-dialog')?.open) {
+        const winY = window.scrollY;
+        renderActions();
+        window.scrollTo(0, winY);
+      }
+    }).catch(() => {});
+    return;
+  }
+  pending();
+  try {
+    const rawDetail = await rpc('getProjeto', state.selected);
+    if (seq !== state.sequence) return;
+    const d = normDetail(rawDetail);
+    state.detail = d;
+    state.projectCache[d.projeto.projeto_id] = d;
+    const i = state.projects.findIndex(p => p.projeto_id === d.projeto.projeto_id);
+    if (i >= 0) state.projects[i] = d.projeto;
+    if (view === 'finance') {
+      if (!window.A3Finance) throw { message: 'Inclua FinanceClient no Index para abrir o módulo financeiro.' };
+      await window.A3Finance.load(seq);
+      if (seq !== state.sequence) return;
+      done();
+    } else if (view === 'history') {
+      const h = await rpc('getHistorico', state.selected, null);
+      if (seq !== state.sequence) return;
+      state.history = h.eventos || [];
+      state.cursor = h.proximoCursor || null;
+      A3Motion.viewTransition(() => {
+        renderHistory();
+        done();
+      });
+    } else {
+      A3Motion.viewTransition(() => {
+        renderActions();
+        done();
+      });
+    }
+  } catch (e) {
+    if (seq !== state.sequence) return;
+    state.detail = null;
+    $('#content').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+    done();
+  }
+}
+
+async function moreHistory() {
+  const seq = state.sequence, b = $('#more-history');
+  b.disabled = true;
+  try {
+    const d = await rpc('getHistorico', state.selected, state.cursor);
+    if (seq !== state.sequence) return;
+    state.history.push(...(d.eventos || []));
+    state.cursor = d.proximoCursor;
+    renderHistory();
+  } catch (e) {
+    if (seq === state.sequence) {
+      notify(e.message, true);
+      b.disabled = false;
+    }
+  }
+}
+
+function actionPercent() {
+  const f = $('#action-form'), s = f.elements.status.value, i = f.elements.percentual, exec = canModifyExecution();
+  const concluida = s === 'Concluída';
+  $('#completion-date-field').hidden = !concluida;
+  f.elements.data_conclusao.disabled = !concluida;
+  f.elements.data_conclusao.max = state.referenceDateRaw || '';
+  f.elements.data_conclusao.required = concluida && state.editing?.status !== 'Concluída';
+  if (concluida && state.editing?.status !== 'Concluída' && !f.elements.data_conclusao.value) f.elements.data_conclusao.value = state.referenceDateRaw || '';
+  if (!exec && state.editing) {
+    i.value = state.editing.percentual == null ? '' : state.editing.percentual;
+    i.readOnly = true;
+    i.disabled = true;
+    f.elements.status.disabled = true;
+    if (f.elements.responsaveis) {
+      f.elements.responsaveis.value = state.editing.responsaveis_texto || '';
+      f.elements.responsaveis.disabled = true;
+    }
+    return;
+  }
+  const hasPendingReq = !canControlDeadlines() && Boolean(state.editing && state.editing.solicitacao_prazo_pendente);
+  const blockLeaderDeadline = !canControlDeadlines() && (hasPendingReq || s === 'Concluída' || s === 'Descartada');
+  if (blockLeaderDeadline) {
+    f.elements.replanejar.checked = false;
+    f.elements.replanejar.disabled = true;
+    $('#deadline-fields').hidden = true;
+    f.elements.prazo.required = false;
+    $('#deadline-fieldset').hidden = true;
+  } else if (exec) {
+    $('#deadline-fieldset').hidden = false;
+    f.elements.replanejar.disabled = false;
+  }
+  f.elements.status.disabled = false;
+  if (f.elements.responsaveis) f.elements.responsaveis.disabled = false;
+  i.disabled = false;
+  if (s === 'Não iniciada') i.value = 0;
+  if (s === 'Concluída') i.value = 100;
+  if (s === 'Descartada' || s === 'Pausada') i.value = state.editing.percentual == null ? '' : state.editing.percentual;
+  i.readOnly = ['Não iniciada', 'Concluída', 'Descartada', 'Pausada'].includes(s);
+  i.min = s === 'Em andamento' ? '1' : '0';
+  i.max = s === 'Em andamento' ? '99' : '100';
+  i.required = ['Não iniciada', 'Concluída'].includes(s);
+}
+
+function deadlineFields() {
+  const f = $('#action-form'), enabled = f.elements.replanejar.checked;
+  $('#deadline-fields').hidden = !enabled;
+  f.elements.prazo.required = enabled;
+  f.elements.prazo.type = f.elements.precisao.value === 'MES' ? 'month' : 'date';
+}
+
+function selectActionTab(tab) {
+  ['description', 'history'].forEach(name => {
+    const selected = name === tab, b = $('#action-tab-' + name);
+    b.setAttribute('aria-selected', String(selected));
+    b.tabIndex = selected ? 0 : -1;
+    $('#action-' + name + '-panel').hidden = !selected;
+  });
+}
+
+function renderActionActivity() {
+  const s = state.actionActivity, count = $('#action-history-count');
+  count.textContent = String(s.events.length) + (s.cursor ? '+' : '');
+  count.hidden = !s.events.length;
+  $('#action-history-list').setAttribute('aria-busy', String(s.loading));
+  $('#action-history-refresh').disabled = s.loading;
+  const more = $('#action-history-more');
+  more.hidden = s.cursor == null;
+  more.disabled = s.loading;
+  const status = $('#action-history-status');
+  status.innerHTML = s.error ? `<div class="activity-error"><span>${esc(s.error)}</span><button type="button" id="action-history-retry" class="button secondary">Tentar novamente</button></div>` : s.loading ? '<p class="activity-loading">Carregando os registros desta ação…</p>' : '';
+  if ($('#action-history-retry')) $('#action-history-retry').onclick = () => loadActionActivity(s.retryMore);
+  const labels = {
+    ACAO_ATUALIZADA: 'Atualização registrada',
+    ACAO_ADICIONADA: 'Ação adicionada',
+    ACAO_REMOVIDA: 'Ação removida',
+    ACAO_RESTAURADA: 'Ação restaurada',
+    PRAZO_SOLICITADO: 'Alteração de prazo solicitada',
+    PRAZO_APROVADO: 'Novo prazo aprovado',
+    PRAZO_REJEITADO: 'Alteração de prazo recusada',
+    PRAZO_CANCELADO: 'Solicitação de prazo cancelada'
+  };
+  $('#action-history-list').innerHTML = s.events.length ? s.events.map(e => `<article class="activity-entry"><div class="activity-avatar" aria-hidden="true">${esc(initials(e.autor_nome || e.autor_email))}</div><div class="activity-body"><div class="activity-meta"><div><strong>${esc(e.autor_nome || e.autor_email)}</strong><small>${esc(e.autor_email)}</small></div><time>${esc(time(e.data_hora))}</time></div><div class="activity-bubble"><span class="activity-kind">${esc(labels[e.tipo] || 'Registro da ação')}</span><p class="activity-comment">${esc(e.comentario || 'Sem comentário informado.')}</p><div class="activity-change">${esc(describeChange(e))}</div></div></div></article>`).join('') : s.loading || s.error ? '' : `<div class="empty activity-empty">${ico('history')}<h3>A história começa no próximo avanço</h3><p>Ainda não há comentários ou mudanças registrados para esta ação. As próximas atualizações aparecerão aqui e no histórico do projeto.</p></div>`;
+}
+
+async function loadActionActivity(more = false) {
+  const s = state.actionActivity;
+  if (!state.editing || s.loading || (more && s.cursor == null)) return;
+  const seq = ++s.sequence, id = state.editing.acao_id, cursor = more ? s.cursor : null;
+  s.loading = true;
+  s.error = null;
+  s.retryMore = more;
+  renderActionActivity();
+  const current = () => seq === s.sequence && state.editing && state.editing.acao_id === id && $('#action-dialog').open;
+  try {
+    const d = await rpc('getHistoricoAcao', id, cursor);
+    if (!current()) return;
+    const evs = (d && d.eventos) || [];
+    s.events = more ? s.events.concat(evs) : evs;
+    s.cursor = d ? d.proximoCursor : null;
+  } catch (e) {
+    if (!current()) return;
+    s.error = e.message;
+  } finally {
+    if (current()) {
+      s.loading = false;
+      renderActionActivity();
+    }
+  }
+}
+
+function syncOverlayRecede() {
+  const hasDialog = Boolean(document.querySelector('dialog[open]'));
+  const hasDrawer = Boolean(document.querySelector('#pulso-drawer:not([hidden]), #aprov-drawer:not([hidden]), .ger-drawer-bg'));
+  const hasCmdk = Boolean(document.querySelector('#a3-cmdk-backdrop.is-open'));
+  document.body.classList.toggle('a3-overlay-open', hasDialog || hasDrawer || hasCmdk);
+}
+
+function openAction(id) {
+  const a = state.detail.acoes.find(a => a.acao_id === id);
+  if (!a || state.saving) return;
+  state.editing = a;
+  const s = state.actionActivity;
+  s.sequence++;
+  s.events = [];
+  s.cursor = null;
+  s.loading = false;
+  s.error = null;
+  const f = $('#action-form');
+  f.reset();
+  const canExec = canModifyExecution();
+  $('#action-title').textContent = a.codigo_original + ' · ' + a.titulo;
+  $('#action-summary').innerHTML = badge(a.status) + `<span>Avanço <b>${fmt(a.percentual)}${a.percentual == null ? '' : '%'}</b></span><span>Prazo <b>${esc(date(a.prazo_atual_valor, a.precisao_prazo_atual))}</b></span>`;
+  $('#action-description').innerHTML = `<h3>Descrição da entrega</h3><p class="delivery-description">${esc(a.descricao || a.titulo)}</p><dl><dt>Responsáveis</dt><dd>${esc(a.responsaveis_texto)}</dd><dt>Status na origem</dt><dd>${esc(a.status_original_texto || a.status)}</dd><dt>Prazo original</dt><dd>${esc(a.prazo_original_texto)}</dd><dt>Último registro</dt><dd>${esc(time(a.atualizado_em))}</dd></dl>${safeLink(a.evidencia_url) ? `<p><a href="${esc(a.evidencia_url)}" target="_blank" rel="noopener noreferrer">Abrir evidência ${ico('external')}</a></p>` : ''}`;
+  f.elements.status.value = a.status;
+  if (f.elements.responsaveis) f.elements.responsaveis.value = a.responsaveis_texto || '';
+  f.elements.data_conclusao.value = a.data_conclusao || '';
+  if (a.status === 'Concluída') $('#action-summary').insertAdjacentHTML('beforeend', `<span>Conclusão efetiva <b>${a.data_conclusao ? esc(date(a.data_conclusao, 'DIA')) : 'Não informada'}</b></span>`);
+  f.elements.percentual.value = a.percentual == null ? '' : a.percentual;
+  f.elements.evidencia.value = a.evidencia_url || '';
+  f.elements.precisao.value = a.precisao_prazo_atual === 'MES' ? 'MES' : 'DIA';
+  deadlineFields();
+  f.elements.prazo.value = a.precisao_prazo_atual === 'TEXTO' ? '' : (a.prazo_atual_valor || '');
+  const canDeadline = canControlDeadlines();
+  const legendEl = $('#deadline-legend');
+  const chkLblEl = $('#deadline-checkbox-label');
+  const hintEl = $('#deadline-role-hint');
+  if (legendEl) legendEl.textContent = canDeadline ? 'Replanejamento de prazo' : 'Solicitar alteração de prazo';
+  if (chkLblEl) chkLblEl.textContent = canDeadline ? 'Definir ou alterar o prazo' : 'Solicitar novo prazo à gestão';
+  if (hintEl) {
+    hintEl.hidden = canDeadline || !canExec;
+    hintEl.textContent = 'O prazo atual permanece vigente até aprovação do controle de prazos. Use o comentário acima como justificativa.';
+  }
+  const hasPendingForLeader = !canDeadline && Boolean(a.solicitacao_prazo_pendente);
+  $('#deadline-fieldset').hidden = !canExec || hasPendingForLeader;
+  f.elements.replanejar.disabled = !canExec || hasPendingForLeader;
+  window.A3AprovacaoPrazo?.renderActionBanner?.(a);
+  const concludedNote = $('#action-concluded-note');
+  if (concludedNote) {
+    concludedNote.hidden = !canEdit() || canExec;
+    concludedNote.textContent = 'Projeto concluído: comentários, evidências e correção da data efetiva de ações já concluídas estão disponíveis. Status, avanço, responsáveis e prazo permanecem bloqueados.';
+  }
+  $('#action-error').hidden = true;
+  $('#action-conflict-reload').hidden = true;
+  f.hidden = !canEdit();
+  $('#action-detail-grid').classList.toggle('read-only', !canEdit());
+  $('#action-tab-description').textContent = canEdit() ? (canExec ? 'Descrição e atualização' : 'Descrição e evidência') : 'Descrição';
+  actionPercent();
+  selectActionTab('description');
+  $('#action-dialog').showModal();
+  syncOverlayRecede();
+  loadActionActivity();
+}
+
+function openProject() {
+  if (!isManager() || state.saving) return;
+  const f = $('#project-form');
+  f.reset();
+  f.elements.situacao.value = state.detail.projeto.situacao_ciclo;
+  $('#project-error').hidden = true;
+  $('#project-dialog').showModal();
+  syncOverlayRecede();
+}
+
+function newDeadline() {
+  const f = $('#new-form'), p = f.elements.precisao.value;
+  f.elements.prazo.value = '';
+  f.elements.prazo.type = p === 'MES' ? 'month' : p === 'TEXTO' ? 'text' : 'date';
+  f.elements.prazo.required = p !== 'TEXTO';
+  f.elements.prazo.placeholder = p === 'TEXTO' ? 'A definir' : '';
+}
+
+function openNew() {
+  if (!canModifyStructure() || state.saving) return;
+  $('#new-form').reset();
+  newDeadline();
+  state.newKey = window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+  $('#new-error').hidden = true;
+  $('#new-dialog').showModal();
+  syncOverlayRecede();
+}
+
+function openRemoval(id, restore) {
+  if (!canModifyStructure() || state.saving) return;
+  const a = (restore ? state.removed : state.detail.acoes).find(a => a.acao_id === id);
+  if (!a) return;
+  state.removal = { acao: a, restore };
+  $('#remove-form').reset();
+  $('#remove-title').textContent = restore ? 'Restaurar ação no plano' : 'Remover ação do plano';
+  $('#remove-description').textContent = a.codigo_original + ' · ' + a.titulo + '. ' + (restore ? 'A ação voltará ao plano e aos indicadores.' : 'A ação sairá do plano e dos indicadores. Seu conteúdo e histórico serão preservados para restauração.');
+  $('#remove-submit').textContent = restore ? 'Restaurar ação' : 'Remover ação';
+  $('#remove-submit').classList.toggle('danger', !restore);
+  $('#remove-submit').classList.toggle('primary', restore);
+  $('#remove-error').hidden = true;
+  $('#remove-dialog').showModal();
+  syncOverlayRecede();
+}
+
+function saving(v, f) {
+  state.saving = v;
+  f.querySelectorAll('input,select,textarea,button').forEach(e => e.disabled = v);
+  document.querySelectorAll('[data-close]').forEach(b => b.disabled = v);
+  nav();
+}
+
+function error(id, e) {
+  $(id).textContent = e.message;
+  $(id).hidden = false;
+}
+
+async function afterSave(message, res) {
+  window.A3Gestao?.invalidate?.();
+  if (res && res.detail) {
+    const d = normDetail(res.detail);
+    state.detail = d;
+    state.projectCache[d.projeto.projeto_id] = d;
+    const i = state.projects.findIndex(p => p.projeto_id === d.projeto.projeto_id);
+    if (i >= 0) state.projects[i] = d.projeto;
+    state.view = 'actions';
+    state.archived = false;
+    nav();
+    const winY = window.scrollY;
+    renderActions();
+    window.scrollTo(0, winY);
+    done();
+  } else {
+    await navigate('actions', true);
+  }
+  const fullMsg = message + (state.detail ? '' : ' Atualize os dados para conferir o plano.');
+  notify(fullMsg);
+  showToast('Plano de ação atualizado', fullMsg);
+}
+
+$('#action-form').onsubmit = async e => {
+  e.preventDefault();
+  if (state.saving || !state.editing) return;
+  const f = e.currentTarget, a = state.editing, canExec = canModifyExecution();
+  const payload = {
+    status: canExec ? f.elements.status.value : a.status,
+    percentual: canExec ? (f.elements.percentual.value === '' ? null : Number(f.elements.percentual.value)) : (a.percentual == null ? null : Number(a.percentual)),
+    evidencia_url: f.elements.evidencia.value.trim(),
+    comentario: f.elements.comentario.value.trim()
+  };
+  if (canExec && f.elements.responsaveis) payload.responsaveis_texto = f.elements.responsaveis.value.trim();
+  if (canExec && f.elements.replanejar.checked) payload.prazo = { precisao: f.elements.precisao.value, valor: f.elements.prazo.value };
+  if (payload.status === 'Concluída' && (f.elements.data_conclusao.value !== (a.data_conclusao || '') || a.status !== 'Concluída')) payload.data_conclusao = f.elements.data_conclusao.value;
+  $('#action-error').hidden = true;
+  saving(true, f);
+  try {
+    const res = await rpc('atualizarAcao', a.acao_id, payload, a.versao);
+    saving(false, f);
+    $('#action-dialog').close();
+    state.editing = null;
+    const msgSalvo = (res && res.solicitacaoPrazo)
+      ? (res.acaoAtualizada ? 'Avanço salvo e solicitação de prazo enviada à gestão.' : 'Solicitação de alteração de prazo enviada à gestão.')
+      : 'Avanço salvo com histórico.';
+    await afterSave(msgSalvo, res);
+    window.A3AprovacaoPrazo?.refreshBadge?.();
+  } catch (e) {
+    saving(false, f);
+    f.elements.replanejar.disabled = !canExec;
+    actionPercent();
+    error('#action-error', e);
+    $('#action-conflict-reload').hidden = e.code !== 'CONFLITO';
+  }
+};
+
+$('#project-form').onsubmit = async e => {
+  e.preventDefault();
+  if (state.saving) return;
+  const f = e.currentTarget, p = state.detail.projeto;
+  $('#project-error').hidden = true;
+  saving(true, f);
+  try {
+    const res = await rpc('atualizarProjeto', p.projeto_id, { situacao_ciclo: f.elements.situacao.value, comentario: f.elements.comentario.value.trim() }, p.versao);
+    saving(false, f);
+    $('#project-dialog').close();
+    await afterSave('Situação do projeto atualizada.', res);
+  } catch (e) {
+    saving(false, f);
+    error('#project-error', e);
+  }
+};
+
+$('#new-form').onsubmit = async e => {
+  e.preventDefault();
+  if (state.saving) return;
+  const f = e.currentTarget;
+  const payload = {
+    titulo: f.elements.titulo.value.trim(),
+    descricao: f.elements.descricao.value.trim(),
+    responsaveis_texto: f.elements.responsaveis.value.trim(),
+    prazo: { precisao: f.elements.precisao.value, valor: f.elements.prazo.value || 'A definir' },
+    comentario: f.elements.comentario.value.trim(),
+    chave: state.newKey
+  };
+  $('#new-error').hidden = true;
+  saving(true, f);
+  try {
+    const res = await rpc('adicionarAcao', state.selected, payload);
+    saving(false, f);
+    $('#new-dialog').close();
+    await afterSave(res && res.repetida ? 'Ação já havia sido registrada anteriormente (recuperada sem duplicação).' : 'Nova ação adicionada ao plano.', res);
+  } catch (e) {
+    saving(false, f);
+    error('#new-error', e);
+  }
+};
+
+$('#remove-form').onsubmit = async e => {
+  e.preventDefault();
+  if (state.saving || !state.removal) return;
+  const f = e.currentTarget, r = state.removal;
+  $('#remove-error').hidden = true;
+  saving(true, f);
+  try {
+    const res = await rpc(r.restore ? 'restaurarAcao' : 'removerAcao', r.acao.acao_id, f.elements.comentario.value.trim(), r.acao.versao);
+    saving(false, f);
+    $('#remove-dialog').close();
+    state.removal = null;
+    await afterSave(r.restore ? 'Ação restaurada no plano.' : 'Ação removida do plano. Você pode restaurá-la em Removidas.', res);
+  } catch (e) {
+    saving(false, f);
+    error('#remove-error', e);
+  }
+};
+
+$('#action-conflict-reload').onclick = async () => {
+  if (state.saving) return;
+  const id = state.editing.acao_id;
+  $('#action-dialog').close();
+  await navigate('actions', true);
+  if (state.detail) openAction(id);
+};
+
+['description', 'history'].forEach(name => {
+  const b = $('#action-tab-' + name);
+  b.onclick = () => selectActionTab(name);
+  b.onkeydown = e => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const next = e.key === 'Home' ? 'description' : e.key === 'End' ? 'history' : name === 'description' ? 'history' : 'description';
+    selectActionTab(next);
+    $('#action-tab-' + next).focus();
+  };
+});
+
+$('#action-history-refresh').onclick = () => loadActionActivity();
+$('#action-history-more').onclick = () => loadActionActivity(true);
+$('#action-dialog').addEventListener('close', () => {
+  if ($('#action-dialog').open) return;
+  state.actionActivity.sequence++;
+  state.editing = null;
+  syncOverlayRecede();
+});
+
+$('#action-form').elements.status.onchange = actionPercent;
+$('#action-form').elements.replanejar.onchange = deadlineFields;
+$('#action-form').elements.precisao.onchange = () => {
+  $('#action-form').elements.prazo.value = '';
+  deadlineFields();
+};
+$('#new-form').elements.precisao.onchange = newDeadline;
+
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => {
+  if (!state.saving) document.getElementById(b.dataset.close).close();
+});
+document.querySelectorAll('dialog').forEach(d => {
+  d.addEventListener('cancel', e => {
+    if (state.saving) e.preventDefault();
+  });
+  d.addEventListener('close', syncOverlayRecede);
+});
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => navigate(b.dataset.view));
+if ($('#reload')) {
+  $('#reload').onclick = () => bootstrap(state.view, true);
+}
+$('.brand').onclick = e => {
+  e.preventDefault();
+  navigate('projects');
+};
+
+/* Indicador deslizante da sidebar (mede X, Y, W e H — compatível com grid 2 colunas no mobile) */
+let sidebarSliderFrame = 0;
+function syncSidebarNavSlider() {
+  if (sidebarSliderFrame) return;
+  sidebarSliderFrame = requestAnimationFrame(() => {
+    sidebarSliderFrame = 0;
+    const navEl = document.querySelector('.sidebar nav');
+    if (!navEl) return;
+    let slider = navEl.querySelector('.sidebar-nav-slider');
+    if (!slider) {
+      slider = document.createElement('span');
+      slider.className = 'sidebar-nav-slider';
+      slider.setAttribute('aria-hidden', 'true');
+      navEl.insertBefore(slider, navEl.firstChild);
+      navEl.classList.add('has-nav-slider');
+    }
+    const activeBtn = [...navEl.querySelectorAll('button[aria-pressed="true"]')].find(b => !b.hidden && b.getClientRects().length);
+    if (navEl.getAttribute('aria-busy') !== 'true' && activeBtn) {
+      slider.style.setProperty('--nav-slider-x', activeBtn.offsetLeft + 'px');
+      slider.style.setProperty('--nav-slider-y', activeBtn.offsetTop + 'px');
+      slider.style.setProperty('--nav-slider-w', activeBtn.offsetWidth + 'px');
+      slider.style.setProperty('--nav-slider-h', activeBtn.offsetHeight + 'px');
+      slider.style.opacity = '1';
+    } else {
+      slider.style.opacity = '0';
+    }
+  });
+}
+
+/* Padroniza ícones dos botões de navegação injetados por módulos legados até Ondas 2–4 */
+function upgradeModuleNavIcons(navEl) {
+  if (!navEl) return;
+  const iconMap = {
+    'ger-nav': 'chart',
+    'gov-nav': 'sliders',
+    'b6-nav': 'box'
+  };
+  const collapsed = !!document.querySelector('.shell.sidebar-collapsed');
+  navEl.querySelectorAll('button').forEach(btn => {
+    const labelText = (btn.querySelector('.nav-label')?.textContent || '').trim();
+    if (labelText) {
+      if (collapsed) btn.title = labelText;
+      else if (btn.title === labelText) btn.removeAttribute('title');
+    }
+    const iconSpan = btn.querySelector('.nav-icon');
+    if (!iconSpan || iconSpan.querySelector('svg')) return;
+    const id = btn.id;
+    const view = btn.dataset.view;
+    const targetIcon = iconMap[id] || (view === 'finance' ? 'dollar' : null);
+    if (targetIcon) iconSpan.innerHTML = ico(targetIcon);
+  });
+}
+
+const sidebarNavHost = document.querySelector('.sidebar nav');
+if (sidebarNavHost) {
+  new MutationObserver(records => {
+    if (records.some(r => r.type === 'attributes' ? r.target.tagName === 'BUTTON' || r.target === sidebarNavHost : [...r.addedNodes, ...r.removedNodes].some(n => n.nodeType === 1 && n.tagName === 'BUTTON'))) {
+      upgradeModuleNavIcons(sidebarNavHost);
+      syncSidebarNavSlider();
+    }
+  }).observe(sidebarNavHost, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'aria-pressed', 'aria-busy', 'disabled', 'style'] });
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncSidebarNavSlider).observe(sidebarNavHost);
+  window.addEventListener('resize', syncSidebarNavSlider, { passive: true });
+}
+
+if ($('.sidebar') && !$('#sidebar-collapse-btn')) {
+  const colBtn = document.createElement('button');
+  colBtn.type = 'button';
+  colBtn.id = 'sidebar-collapse-btn';
+  colBtn.className = 'sidebar-collapse-btn';
+  colBtn.title = 'Colapsar ou expandir barra lateral';
+  colBtn.setAttribute('aria-label', 'Colapsar ou expandir barra lateral');
+  colBtn.innerHTML = ico('panel-left');
+  try {
+    if (localStorage.getItem('a3_sidebar_collapsed') === '1') {
+      $('.shell')?.classList.add('sidebar-collapsed');
+    }
+  } catch (_) {}
+  upgradeModuleNavIcons(sidebarNavHost);
+  $('.shell')?.addEventListener('transitionend', e => {
+    if (e.target === $('.shell') && e.propertyName === 'grid-template-columns') {
+      syncSidebarNavSlider();
+    }
+  });
+  colBtn.onclick = () => {
+    const shell = $('.shell');
+    if (!shell) return;
+    const collapsed = shell.classList.toggle('sidebar-collapsed');
+    try { localStorage.setItem('a3_sidebar_collapsed', collapsed ? '1' : '0'); } catch (_) {}
+    upgradeModuleNavIcons(sidebarNavHost);
+    syncSidebarNavSlider();
+    setTimeout(syncSidebarNavSlider, 270);
+  };
+  $('.sidebar').appendChild(colBtn);
+}
+
+/* Toasts unificados */
+function showToast(title, subtitle = '') {
+  let stack = document.getElementById('a3-toast-stack');
+  if (!stack) {
+    stack = document.createElement('div');
+    stack.id = 'a3-toast-stack';
+    stack.className = 'a3-toast-stack';
+    stack.setAttribute('aria-live', 'polite');
+    document.body.appendChild(stack);
+  }
+  const toast = document.createElement('div');
+  toast.className = 'a3-toast';
+  toast.innerHTML = `<span class="a3-toast-ico" aria-hidden="true">${ico('check')}</span><div class="a3-toast-body"><strong>${esc(title)}</strong>${subtitle ? `<span>${esc(subtitle)}</span>` : ''}</div>`;
+  stack.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('is-leaving');
+    setTimeout(() => toast.remove(), 180);
+  }, 3600);
+}
+
+/* Command Palette (Ctrl+K) */
+let openCommandPalette = () => {};
+function initCommandPalette() {
+  if (document.getElementById('a3-cmdk-backdrop')) return;
+  const backdrop = document.createElement('div');
+  backdrop.id = 'a3-cmdk-backdrop';
+  backdrop.className = 'a3-cmdk-backdrop';
+  backdrop.setAttribute('role', 'dialog');
+  backdrop.setAttribute('aria-modal', 'true');
+  backdrop.setAttribute('aria-label', 'Navegação rápida do portfólio');
+  backdrop.innerHTML = `
+    <div class="a3-cmdk-modal">
+      <div class="a3-cmdk-head">
+        ${ico('search')}
+        <input type="search" id="a3-cmdk-input" placeholder="Ir para seção ou buscar projeto…" autocomplete="off">
+        <kbd>Esc</kbd>
+      </div>
+      <div class="a3-cmdk-list" id="a3-cmdk-list" role="listbox"></div>
+      <div class="a3-cmdk-foot">
+        <span>↑↓ navegar · Enter abrir</span>
+        <span>Ctrl+K</span>
+      </div>
+    </div>`;
+  document.body.appendChild(backdrop);
+
+  const input = backdrop.querySelector('#a3-cmdk-input');
+  const list = backdrop.querySelector('#a3-cmdk-list');
+  let activeIdx = 0;
+  let currentItems = [];
+
+  function closeCmdk() {
+    backdrop.classList.remove('is-open');
+    syncOverlayRecede();
+  }
+
+  openCommandPalette = () => {
+    input.value = '';
+    activeIdx = 0;
+    renderCmdkList();
+    backdrop.classList.add('is-open');
+    syncOverlayRecede();
+    requestAnimationFrame(() => input.focus());
+  };
+
+  function buildItems(query) {
+    const q = normalize(query);
+    const items = [];
+    if (isManager()) {
+      items.push({ label: 'Dashboard gerencial (Executivo)', tag: 'Seção', icon: 'chart', action: () => { window.A3Governanca?.close?.(false); window.A3Box6?.leave?.(); window.A3Gestao?.open?.(); } });
+    }
+    if (canControlDeadlines()) {
+      items.push({ label: 'Aprovações de prazo pendentes', tag: 'Prazos', icon: 'clock', action: () => window.A3AprovacaoPrazo?.open?.() });
+    }
+    items.push({ label: isManager() ? 'Portfólio de projetos' : 'Meus projetos', tag: 'Seção', icon: 'grid', action: () => { window.A3Governanca?.close?.(false); window.A3Gestao?.leave?.(); window.A3Box6?.leave?.(); navigate('projects'); } });
+    if (state.selected) {
+      items.push({ label: 'Plano de ação (Box 5) do projeto atual', tag: 'Módulo', icon: 'list-check', action: () => { window.A3Governanca?.close?.(false); window.A3Gestao?.leave?.(); window.A3Box6?.leave?.(); navigate('actions'); } });
+      items.push({ label: 'Efetividade (Box 6) do projeto atual', tag: 'Módulo', icon: 'box', action: () => { window.A3Governanca?.close?.(false); window.A3Gestao?.leave?.(); window.A3Box6?.open?.(); } });
+      if (isManager()) {
+        items.push({ label: 'Financeiro do projeto atual', tag: 'Módulo', icon: 'dollar', action: () => { window.A3Governanca?.close?.(false); window.A3Gestao?.leave?.(); window.A3Box6?.leave?.(); navigate('finance'); } });
+      }
+      items.push({ label: 'Histórico do projeto atual', tag: 'Módulo', icon: 'history', action: () => { window.A3Governanca?.close?.(false); window.A3Gestao?.leave?.(); window.A3Box6?.leave?.(); navigate('history'); } });
+    }
+    items.push({ label: 'Alternar tema claro / escuro', tag: 'Preferência', icon: state.darkMode ? 'sun' : 'moon', action: toggleTheme });
+    items.push({ label: 'Atualizar dados da planilha', tag: 'Ação', icon: 'refresh', action: () => $('#reload')?.click() });
+    (state.projects || []).forEach(p => {
+      const code = projectCodeLabel(p);
+      items.push({
+        label: p.nome && p.nome.startsWith(code) ? p.nome : `${code} · ${p.nome}`,
+        tag: p.lider_nome || 'Projeto',
+        icon: 'arrow-right',
+        action: () => { window.A3Governanca?.close?.(false); window.A3Gestao?.leave?.(); window.A3Box6?.leave?.(); enterProject(p.projeto_id); }
+      });
+    });
+    return q ? items.filter(it => normalize(it.label + ' ' + it.tag).includes(q)) : items.slice(0, 14);
+  }
+
+  function renderCmdkList() {
+    currentItems = buildItems(input.value);
+    if (activeIdx >= currentItems.length) activeIdx = 0;
+    if (!currentItems.length) {
+      list.innerHTML = `<div style="padding:18px;text-align:center;color:var(--ink-muted);font-size:0.8125rem">Nenhum resultado para "${esc(input.value)}"</div>`;
+      return;
+    }
+    list.innerHTML = currentItems.map((it, i) => `
+      <button type="button" class="a3-cmdk-item ${i === activeIdx ? 'is-active' : ''}" data-cmdk-idx="${i}" role="option" aria-selected="${i === activeIdx}">
+        <span class="a3-cmdk-item-left">${ico(it.icon)}<span>${esc(it.label)}</span></span>
+        <span class="a3-cmdk-item-tag">${esc(it.tag)}</span>
+      </button>`).join('');
+    list.querySelectorAll('[data-cmdk-idx]').forEach(btn => {
+      btn.onclick = () => {
+        const item = currentItems[Number(btn.dataset.cmdkIdx)];
+        closeCmdk();
+        if (item) item.action();
+      };
+    });
+    const activeEl = list.querySelector('.a3-cmdk-item.is-active');
+    if (activeEl && activeEl.scrollIntoView) activeEl.scrollIntoView({ block: 'nearest' });
+  }
+
+  input.addEventListener('input', () => { activeIdx = 0; renderCmdkList(); });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); activeIdx = (activeIdx + 1) % Math.max(1, currentItems.length); renderCmdkList(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); activeIdx = (activeIdx - 1 + Math.max(1, currentItems.length)) % Math.max(1, currentItems.length); renderCmdkList(); }
+    else if (e.key === 'Enter' && currentItems[activeIdx]) { e.preventDefault(); const item = currentItems[activeIdx]; closeCmdk(); item.action(); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeCmdk(); }
+  });
+  backdrop.addEventListener('click', e => { if (e.target === backdrop) closeCmdk(); });
+
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (backdrop.classList.contains('is-open')) closeCmdk();
+      else openCommandPalette();
+    }
+  });
+}
+initCommandPalette();
+
+/* Controles enxutos da Topbar: gatilho Ctrl+K + alternância de tema (ícone único) */
+if ($('.top-actions')) {
+  const actionsHost = $('.top-actions');
+  if (!$('#top-cmdk-btn')) {
+    const cmdBtn = document.createElement('button');
+    cmdBtn.type = 'button';
+    cmdBtn.id = 'top-cmdk-btn';
+    cmdBtn.className = 'a3-cmdk-trigger';
+    cmdBtn.title = 'Busca rápida e comandos (Ctrl+K)';
+    cmdBtn.setAttribute('aria-label', 'Abrir busca rápida (Ctrl+K)');
+    cmdBtn.innerHTML = `${ico('search')}<span>Buscar…</span><kbd>Ctrl K</kbd>`;
+    cmdBtn.onclick = () => openCommandPalette();
+    actionsHost.insertBefore(cmdBtn, $('#reload'));
+  }
+  if (!$('#top-theme-toggle')) {
+    const themeBtn = document.createElement('button');
+    themeBtn.type = 'button';
+    themeBtn.id = 'top-theme-toggle';
+    themeBtn.className = 'button secondary';
+    themeBtn.onclick = toggleTheme;
+    actionsHost.insertBefore(themeBtn, $('#reload'));
+    syncTheme();
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  document.body.classList.toggle('a3-tab-hidden', document.hidden);
+});
+
+/* Observa abertura/fechamento de drawers externos (Pulso, Aprovações, Gestão) para recuo espacial sutil */
+new MutationObserver(() => syncOverlayRecede()).observe(document.body, {
+  childList: true,
+  subtree: false
+});
+
+/* Borda hairline reativa de 1px apenas no perímetro de cards navegáveis (zero tilt 3D, zero spotlight no fundo) */
+(function initHairlineBorder() {
+  const SELECTOR = '.project-card, .kanban-card';
+  let activeCard = null;
+  let rafId = 0;
+  let pendingPoint = null;
+
+  function clearCard(el) {
+    if (!el) return;
+    el.style.setProperty('--h-op', '0');
+    el.classList.remove('is-hairline-active');
+  }
+
+  function flush() {
+    rafId = 0;
+    const pt = pendingPoint;
+    pendingPoint = null;
+    if (!pt || document.hidden || prefersReducedMotion()) {
+      clearCard(activeCard);
+      activeCard = null;
+      return;
+    }
+    const card = pt.target.isConnected ? pt.target.closest(SELECTOR) : null;
+    if (activeCard && activeCard !== card) clearCard(activeCard);
+    activeCard = card;
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    card.classList.add('is-hairline-active');
+    card.style.setProperty('--hx', (pt.x - rect.left).toFixed(0) + 'px');
+    card.style.setProperty('--hy', (pt.y - rect.top).toFixed(0) + 'px');
+    card.style.setProperty('--h-op', '1');
+  }
+
+  document.addEventListener('pointermove', e => {
+    if (document.hidden || e.pointerType === 'touch' || prefersReducedMotion()) return;
+    if (!(e.target instanceof Element)) return;
+    pendingPoint = { x: e.clientX, y: e.clientY, target: e.target };
+    if (!rafId) rafId = requestAnimationFrame(flush);
+  }, { passive: true });
+
+  document.addEventListener('pointerout', e => {
+    if (!e.relatedTarget) {
+      clearCard(activeCard);
+      activeCard = null;
+    } else if (activeCard && e.relatedTarget instanceof Element && !activeCard.contains(e.relatedTarget)) {
+      clearCard(activeCard);
+      activeCard = null;
+    }
+  }, { passive: true });
+
+  window.addEventListener('blur', () => { clearCard(activeCard); activeCard = null; });
+})();
+
+/* Atalho global / para focar busca do Portfólio */
+document.addEventListener('keydown', e => {
+  if (state.view !== 'projects') return;
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+  const isInput = ['input', 'textarea', 'select'].includes(tag) || (e.target && e.target.isContentEditable);
+  if (e.key === '/' && !isInput && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const searchInput = $('#project-search');
+    if (searchInput) {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    }
+  }
+});
+
+window.A3App = {
+  state,
+  $,
+  esc,
+  fmt,
+  fmtAvanco,
+  date,
+  time,
+  initials,
+  normalize,
+  safeLink,
+  badge,
+  projectCodeLabel,
+  rpc,
+  notify,
+  pending,
+  done,
+  isManager,
+  canControlDeadlines,
+  canEdit,
+  isConcludedProject,
+  canModifyStructure,
+  canModifyExecution,
+  nav,
+  navigate,
+  heading,
+  bootstrap,
+  syncTheme,
+  toggleTheme,
+  showToast,
+  animateA3Counters,
+  observeScrollReveal,
+  syncSidebarNavSlider,
+  A3Motion
+};
+
+bootstrap('projects');
+})();
+</script>

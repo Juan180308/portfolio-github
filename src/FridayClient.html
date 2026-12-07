@@ -1,0 +1,987 @@
+<style>
+@layer components {
+  .button.secondary.friday-send-button {
+    border-color: color-mix(in srgb, var(--accent) 44%, transparent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg-elevated));
+    color: var(--ink-primary);
+  }
+  .button.secondary.friday-send-button:hover {
+    border-color: color-mix(in srgb, var(--accent) 68%, transparent);
+    background: color-mix(in srgb, var(--accent) 18%, var(--bg-elevated));
+  }
+  html[data-theme="light"] .button.secondary.friday-send-button {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  html[data-theme="light"] .button.secondary.friday-send-button:hover {
+    background: rgba(255, 79, 0, 0.16);
+    border-color: rgba(201, 62, 0, 0.50);
+  }
+
+  #friday-dialog {
+    width: min(960px, 96vw);
+    max-height: 92dvh;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    box-shadow: var(--shadow-overlay);
+    isolation: isolate;
+  }
+  #friday-dialog::backdrop {
+    background: rgba(8, 7, 6, 0.74);
+    backdrop-filter: blur(7px);
+  }
+  #friday-dialog .frd-head {
+    position: relative;
+    padding: 24px 28px 20px;
+    border-bottom: 1px solid var(--border-default);
+    background: var(--hero-bg);
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    justify-content: space-between;
+  }
+  html[data-theme="light"] #friday-dialog .frd-head {
+    background: var(--hero-bg);
+  }
+  #friday-dialog h2 {
+    font-size: 1.5rem;
+    letter-spacing: -0.025em;
+    font-weight: 750;
+    margin: 0 0 6px;
+    color: var(--ink-primary);
+    text-wrap: balance;
+  }
+  #friday-dialog .frd-sub {
+    color: var(--ink-secondary);
+    font-size: 0.84rem;
+    margin: 0;
+    max-width: 710px;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  #friday-dialog .frd-close {
+    flex: 0 0 auto;
+    margin: 0;
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-default);
+  }
+  #friday-dialog .frd-close:hover {
+    border-color: var(--border-strong);
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg-elevated));
+  }
+
+  #friday-dialog .frd-body {
+    padding: 20px 28px 24px;
+  }
+  .frd-steps {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 18px;
+  }
+  .frd-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-muted);
+    font-size: 0.78rem;
+    font-weight: 650;
+  }
+  .frd-step i {
+    font-style: normal;
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    font-size: 0.75rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .frd-step.is-ready {
+    color: var(--ink-primary);
+  }
+  .frd-step.is-ready i {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent-ink);
+  }
+  html[data-theme="light"] .frd-step.is-ready i {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent-ink);
+  }
+  .frd-step-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border-default);
+  }
+
+  #friday-dialog .frd-card {
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--bg-inset);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .frd-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .frd-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    color: var(--ink-muted);
+    font-weight: 700;
+  }
+  .frd-account {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+    margin: 4px 0 0;
+    overflow-wrap: anywhere;
+  }
+  .frd-mini {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    line-height: 1.5;
+    margin: 7px 0 0;
+    text-wrap: pretty;
+  }
+  .frd-tiny-button {
+    border: 0;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    padding: 4px 2px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .frd-tiny-button:hover {
+    color: var(--ink-primary);
+  }
+
+  #friday-dialog .frd-connect-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  #friday-dialog input,
+  #friday-dialog select {
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    min-width: 0;
+    padding: 9px 12px;
+    font-size: 0.84rem;
+  }
+  #friday-dialog input::placeholder {
+    color: var(--ink-muted);
+  }
+  #friday-dialog .frd-connect-row input {
+    flex: 1;
+  }
+  #friday-dialog .frd-connect-row .button {
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  #friday-dialog .frd-tutorial-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 8px 13px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    color: var(--accent-ink);
+    background: var(--bg-surface);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  }
+  #friday-dialog .frd-tutorial-trigger:hover {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+  }
+  html[data-theme="light"] #friday-dialog .frd-tutorial-trigger {
+    color: var(--accent-ink);
+    border-color: var(--accent-border);
+  }
+
+  #friday-tutorial {
+    width: min(920px, 96vw);
+    max-height: 92dvh;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    box-shadow: var(--shadow-overlay);
+  }
+  #friday-tutorial::backdrop {
+    background: rgba(8, 7, 6, 0.80);
+    backdrop-filter: blur(8px);
+  }
+  #friday-tutorial .frt-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 22px 26px 18px;
+    border-bottom: 1px solid var(--border-default);
+    background: var(--hero-bg);
+  }
+  html[data-theme="light"] #friday-tutorial .frt-head {
+    background: var(--hero-bg);
+  }
+  #friday-tutorial h2 {
+    font-size: 1.38rem;
+    letter-spacing: -0.02em;
+    font-weight: 750;
+    margin: 0 0 6px;
+  }
+  #friday-tutorial .frt-sub {
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: 0.84rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  #friday-tutorial .frt-close {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    display: inline-grid;
+    place-items: center;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    color: var(--ink-primary);
+  }
+  #friday-tutorial .frt-body {
+    padding: 20px 26px 24px;
+  }
+  #friday-tutorial video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 8 / 5;
+    max-height: 54dvh;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-inset);
+  }
+  #friday-tutorial .frt-status {
+    padding: 12px 14px;
+    background: var(--bg-inset);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    color: var(--ink-secondary);
+    margin-bottom: 12px;
+  }
+  #friday-tutorial .frt-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0 18px;
+    flex-wrap: wrap;
+  }
+  #friday-tutorial .button {
+    margin: 0;
+    font-size: 0.82rem;
+    min-height: 36px;
+    padding: 8px 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  #friday-tutorial .frt-link {
+    color: var(--accent-ink);
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  html[data-theme="light"] #friday-tutorial .frt-link {
+    color: var(--accent-ink);
+  }
+  #friday-tutorial .frt-steps {
+    margin: 0;
+    padding-left: 22px;
+    display: grid;
+    gap: 9px;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+  #friday-tutorial .frt-steps li::marker {
+    color: var(--accent-ink);
+    font-weight: 800;
+  }
+  html[data-theme="light"] #friday-tutorial .frt-steps li::marker {
+    color: var(--accent-ink);
+  }
+  #friday-tutorial .frt-note {
+    margin: 16px 0 0;
+    border: none;
+    padding: 11px 14px;
+    background: color-mix(in srgb, var(--accent) 10%, var(--bg-inset));
+    border-radius: var(--radius-sm);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+    text-wrap: pretty;
+  }
+
+  #friday-dialog .frd-destination {
+    display: grid;
+    grid-template-columns: minmax(190px, 0.78fr) minmax(0, 1.4fr);
+    gap: 16px;
+  }
+  #friday-dialog .frd-destination label {
+    display: grid;
+    gap: 7px;
+    font-size: 0.78rem;
+    font-weight: 650;
+    color: var(--ink-secondary);
+  }
+  #friday-dialog .frd-board-name {
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    margin: 6px 0 0;
+    color: var(--ink-primary);
+  }
+  #friday-dialog .frd-create-toggle {
+    margin: 10px 0 0;
+    color: var(--accent-ink);
+    text-align: left;
+    text-decoration: none;
+    white-space: normal;
+    font-weight: 700;
+    font-size: 0.78rem;
+  }
+  html[data-theme="light"] #friday-dialog .frd-create-toggle {
+    color: var(--accent-ink);
+  }
+  #friday-dialog .frd-workspace-form {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--border-default);
+    padding-top: 15px;
+    display: grid;
+    gap: 12px;
+    animation: fridayEnter var(--dur-base) var(--ease-out);
+  }
+  #friday-dialog .frd-workspace-form label {
+    display: grid;
+    gap: 6px;
+  }
+  #friday-dialog .frd-workspace-form textarea {
+    resize: vertical;
+    min-height: 68px;
+    max-height: 180px;
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 0.84rem;
+  }
+  #friday-dialog .frd-workspace-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+  }
+  #friday-dialog .frd-workspace-buttons .button {
+    margin: 0;
+    font-size: 0.78rem;
+    padding: 9px 14px;
+    min-height: 36px;
+  }
+  #friday-dialog button:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+  @keyframes fridayEnter {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  #friday-dialog .frd-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0 12px;
+  }
+  #friday-dialog .frd-toolbar input {
+    flex: 1;
+  }
+  #friday-dialog .frd-toolbar select {
+    max-width: 200px;
+  }
+  .frd-selection {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .frd-count {
+    font-size: 0.82rem;
+    font-weight: 750;
+    color: var(--accent-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  html[data-theme="light"] .frd-count {
+    color: var(--accent-ink);
+  }
+  .frd-selection-actions {
+    display: flex;
+    gap: 14px;
+  }
+  .frd-list {
+    display: grid;
+    gap: 8px;
+    max-height: 360px;
+    overflow: auto;
+    padding: 2px 4px 4px 2px;
+    overscroll-behavior: contain;
+  }
+  #friday-dialog .frd-action {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--bg-inset);
+    padding: 13px 15px;
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+  #friday-dialog .frd-action:hover {
+    background: color-mix(in srgb, var(--bg-elevated) 85%, var(--accent) 15%);
+    transform: translateX(2px);
+  }
+  #friday-dialog .frd-action:has(input:checked) {
+    background: color-mix(in srgb, var(--accent) 11%, var(--bg-elevated));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 36%, transparent);
+  }
+  html[data-theme="light"] #friday-dialog .frd-action:has(input:checked) {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--accent-border);
+  }
+  #friday-dialog .frd-action input {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 auto;
+    padding: 0;
+    margin: 3px 0 0;
+    accent-color: var(--accent);
+  }
+  .frd-action-copy {
+    min-width: 0;
+    flex: 1;
+  }
+  .frd-action-title {
+    font-size: 0.84rem;
+    line-height: 1.45;
+    font-weight: 650;
+    color: var(--ink-primary);
+    display: block;
+  }
+  .frd-action-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 7px;
+    font-size: 0.75rem;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .frd-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--ink-muted);
+  }
+  #friday-dialog .frd-action-meta .badge {
+    font-size: 0.75rem;
+    padding: 3px 9px;
+    line-height: 1.25;
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+  }
+  #friday-dialog .frd-action-meta .badge.done {
+    background: var(--status-good-soft);
+    color: var(--status-good);
+  }
+  #friday-dialog .frd-action-meta .badge.doing {
+    background: var(--status-info-soft);
+    color: var(--status-info);
+  }
+  #friday-dialog .frd-action-meta .badge.paused {
+    background: var(--status-warn-soft);
+    color: var(--status-warn);
+  }
+  #friday-dialog .frd-action-meta .badge.pending {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  #friday-dialog .frd-action-meta .badge.discard {
+    background: var(--status-bad-soft);
+    color: var(--status-bad);
+  }
+  html[data-theme="light"] #friday-dialog .frd-action-meta .badge {
+    background: rgba(24, 18, 14, 0.08);
+    color: #000000;
+  }
+  html[data-theme="light"] #friday-dialog .frd-action-meta .badge.done {
+    background: var(--status-good-soft);
+    color: var(--status-good);
+  }
+  html[data-theme="light"] #friday-dialog .frd-action-meta .badge.doing {
+    background: var(--status-info-soft);
+    color: var(--status-info);
+  }
+  html[data-theme="light"] #friday-dialog .frd-action-meta .badge.paused {
+    background: var(--status-warn-soft);
+    color: var(--status-warn);
+  }
+  html[data-theme="light"] #friday-dialog .frd-action-meta .badge.pending {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  html[data-theme="light"] #friday-dialog .frd-action-meta .badge.discard {
+    background: var(--status-bad-soft);
+    color: var(--status-bad);
+  }
+
+  #friday-dialog .frd-status {
+    margin: 0 0 16px;
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--bg-inset);
+    padding: 13px 16px;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+    white-space: pre-line;
+  }
+  #friday-dialog .frd-status[data-kind="error"] {
+    background: var(--status-bad-soft);
+    color: var(--status-bad);
+  }
+  #friday-dialog .frd-status[data-kind="success"] {
+    background: var(--status-good-soft);
+    color: var(--status-good);
+  }
+  html[data-theme="light"] #friday-dialog .frd-status[data-kind="error"] {
+    color: var(--status-bad);
+    background: var(--status-bad-soft);
+  }
+  html[data-theme="light"] #friday-dialog .frd-status[data-kind="success"] {
+    color: var(--status-good);
+    background: var(--status-good-soft);
+  }
+
+  .frd-progress {
+    margin-bottom: 16px;
+    border: none;
+    background: var(--bg-inset);
+    padding: 16px 18px;
+    border-radius: var(--radius-md);
+  }
+  .frd-progress-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .frd-track {
+    height: 7px;
+    background: var(--border-default);
+    border-radius: 999px;
+    margin: 12px 0 9px;
+    overflow: hidden;
+  }
+  .frd-track i {
+    display: block;
+    position: relative;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #ff4f00, #ff8c42);
+    border-radius: inherit;
+    transition: width 0.45s var(--ease-out);
+  }
+  #friday-dialog #frd-progress-detail {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .frd-job-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .frd-job-actions .button {
+    font-size: 0.78rem;
+    padding: 8px 13px;
+    min-height: 34px;
+  }
+
+  #friday-dialog .frd-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-top: 1px solid var(--border-default);
+    padding: 15px 28px;
+    background: var(--bg-surface);
+  }
+  .frd-foot-note {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    max-width: 490px;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  #friday-dialog .frd-foot .button {
+    margin: 0;
+    white-space: nowrap;
+    min-width: 185px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  #friday-dialog #frd-send {
+    background: var(--accent-solid-grad);
+    border-color: rgba(255, 138, 82, 0.56);
+    color: var(--accent-on-solid);
+    font-weight: 700;
+  }
+  #friday-dialog #frd-send:hover:not(:disabled) {
+    background: var(--accent-solid-grad-hover);
+    border-color: rgba(255, 164, 120, 0.72);
+  }
+  #friday-dialog .frd-loader {
+    min-height: 170px;
+    padding: 24px;
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--bg-inset);
+    display: grid;
+    place-items: center;
+    color: var(--ink-muted);
+    font-size: 0.84rem;
+  }
+  .frd-empty {
+    padding: 24px;
+    color: var(--ink-muted);
+    text-align: center;
+    font-size: 0.84rem;
+  }
+
+  @media (max-width: 680px) {
+    #friday-tutorial .frt-head { padding: 18px 20px; }
+    #friday-tutorial .frt-body { padding: 16px 20px 20px; }
+    #friday-tutorial h2 { font-size: 1.25rem; }
+    #friday-tutorial video { max-height: none; }
+    #friday-dialog .frd-head { padding: 18px 20px; }
+    #friday-dialog h2 { font-size: 1.32rem; }
+    #friday-dialog .frd-body { padding: 16px 20px; }
+    #friday-dialog .frd-foot { padding: 14px 20px; flex-wrap: wrap; }
+    .frd-foot-note { width: 100%; max-width: none; }
+    #friday-dialog .frd-foot .button { width: 100%; }
+    #friday-dialog .frd-destination { grid-template-columns: 1fr; }
+    #friday-dialog .frd-connect-row { flex-direction: column; }
+    #friday-dialog .frd-toolbar { flex-wrap: wrap; }
+    #friday-dialog .frd-toolbar input { min-width: 100%; }
+    #friday-dialog .frd-toolbar select { max-width: none; flex: 1; }
+    .frd-steps { gap: 6px; }
+    .frd-card-top { align-items: flex-start; }
+  }
+}
+
+@layer utilities {
+  #friday-dialog [hidden],
+  #friday-tutorial [hidden] {
+    display: none;
+  }
+  body[data-a3-motion="reduced"] #friday-dialog .frd-workspace-form,
+  body[data-a3-motion="off"] #friday-dialog .frd-workspace-form {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #friday-dialog .frd-workspace-form {
+      animation: none;
+    }
+  }
+}
+</style>
+<dialog id="friday-dialog" aria-labelledby="frd-title" aria-describedby="frd-subtitle">
+  <header class="frd-head"><div><h2 id="frd-title">Seu projeto, conectado ao PulseBoard.</h2><p class="frd-sub" id="frd-subtitle">Um quadro para o projeto. Todas as ações que você escolher.</p></div><button class="frd-close" type="button" id="frd-close" aria-label="Fechar integração Friday"><svg class="a3-ico" aria-hidden="true"><use href="#ico-x"/></svg></button></header>
+  <div class="frd-body">
+    <div class="frd-steps" aria-label="Etapas da integração"><span class="frd-step" id="frd-step-account"><i>1</i>Conexão</span><span class="frd-step-line"></span><span class="frd-step" id="frd-step-workspace"><i>2</i>Workspace</span><span class="frd-step-line"></span><span class="frd-step" id="frd-step-actions"><i>3</i>Ações</span></div>
+    <div class="frd-status" id="frd-status" role="status" aria-live="polite" hidden></div>
+    <div class="frd-loader" id="frd-loader">Preparando seu projeto e os workspaces disponíveis…</div>
+    <section class="frd-progress" id="frd-progress" aria-label="Progresso do envio" hidden><div class="frd-progress-top"><span id="frd-progress-title">Envio em andamento</span><span id="frd-progress-count"></span></div><div class="frd-track" id="frd-progress-bar" role="progressbar" aria-label="Ações processadas" aria-valuemin="0"><i id="frd-progress-fill"></i></div><p class="frd-mini" id="frd-progress-detail"></p><div class="frd-job-actions"><button class="button secondary" type="button" id="frd-resume">Retomar envio</button><button class="button secondary" type="button" id="frd-pause" hidden>Pausar após esta etapa</button><button class="button secondary" type="button" id="frd-end">Encerrar envio pendente</button></div></section>
+    <div id="frd-content" hidden>
+      <section class="frd-card"><div class="frd-card-top"><div><div class="frd-label" id="frd-connection-label">Sua conexão</div><p class="frd-account" id="frd-account"></p></div><button class="frd-tiny-button" type="button" id="frd-disconnect" hidden>Desconectar</button></div><div id="frd-connect"><label class="frd-mini" for="frd-token">Sua chave de API PulseBoard · mesmo e-mail da conta Google</label><div class="frd-connect-row"><input type="password" id="frd-token" autocomplete="off" maxlength="300" spellcheck="false" placeholder="Cole somente sua chave PulseBoard"><button type="button" class="button secondary" id="frd-connect-button">Conectar meu PulseBoard</button></div></div><button type="button" id="frd-tutorial-open" class="frd-tutorial-trigger" aria-haspopup="dialog" aria-controls="friday-tutorial"><svg class="a3-ico" viewBox="0 0 20 20" aria-hidden="true"><polygon points="6,4 16,10 6,16" fill="currentColor" stroke="none"/></svg> Como obter minha chave</button></section>
+      <section class="frd-card frd-destination"><div><label for="frd-workspace">Workspace de destino<select id="frd-workspace" aria-label="Workspace de destino"><option value="">Conecte sua conta primeiro</option></select></label><button type="button" class="frd-tiny-button frd-create-toggle" id="frd-workspace-new" aria-expanded="false" aria-controls="frd-workspace-form"><svg class="a3-ico" aria-hidden="true"><use href="#ico-plus"/></svg> Criar novo workspace</button></div><div><div class="frd-label">Quadro deste projeto</div><p class="frd-board-name" id="frd-board"></p><p class="frd-mini">O primeiro envio cria o quadro. Os próximos reutilizam os cartões vinculados.</p></div><div class="frd-workspace-form" id="frd-workspace-form" hidden><label for="frd-workspace-name">Nome do workspace<input type="text" id="frd-workspace-name" maxlength="150" placeholder="Ex.: Projetos da equipe" autocomplete="off"></label><label for="frd-workspace-description">Descrição <span class="frd-mini">Opcional</span><textarea id="frd-workspace-description" maxlength="1000" placeholder="Qual é o objetivo deste workspace?"></textarea></label><p class="frd-mini" id="frd-workspace-hint">O workspace será criado na sua conta PulseBoard e ficará selecionado como destino.</p><div class="frd-workspace-buttons"><button type="button" class="button primary" id="frd-workspace-create">Criar workspace</button><button type="button" class="button secondary" id="frd-workspace-cancel">Cancelar</button></div></div></section>
+      <div class="frd-toolbar"><input type="search" id="frd-search" aria-label="Buscar ações para enviar" placeholder="Buscar pelo código ou nome da ação…"><select id="frd-filter" aria-label="Filtrar ações para enviar"><option value="">Todos os status</option></select></div>
+      <div class="frd-selection"><span class="frd-count" id="frd-count"></span><div class="frd-selection-actions"><button type="button" class="frd-tiny-button" id="frd-all">Selecionar todas</button><button type="button" class="frd-tiny-button" id="frd-clear">Limpar seleção</button></div></div>
+      <div class="frd-list" id="frd-list" aria-label="Ações do projeto"></div>
+    </div>
+  </div>
+  <footer class="frd-foot"><span class="frd-foot-note">Os grupos seguem o status do A3. Responsáveis, prazos, avanço e evidências acompanham cada ação.</span><button type="button" class="button primary" id="frd-send" disabled>Enviar ao PulseBoard <svg class="a3-ico" aria-hidden="true"><use href="#ico-external"/></svg></button></footer>
+</dialog>
+<dialog id="friday-tutorial" aria-labelledby="frt-title" aria-describedby="frt-subtitle">
+  <header class="frt-head"><div><h2 id="frt-title">Como obter sua chave PulseBoard</h2><p id="frt-subtitle" class="frt-sub">Quatro passos para encontrar sua chave e conectar sua conta ao A3.</p></div><button type="button" class="frt-close" id="frt-close" aria-label="Fechar tutorial da chave PulseBoard"><svg class="a3-ico" aria-hidden="true"><use href="#ico-x"/></svg></button></header>
+  <div class="frt-body"><div class="frt-status" id="frt-status" role="status" aria-live="polite">Preparando o vídeo do tutorial…</div><video id="frt-video" controls playsinline preload="metadata" aria-label="Vídeo: como obter a chave pessoal do PulseBoard" aria-describedby="frt-steps" hidden></video><div class="frt-controls"><button type="button" class="button primary" id="frt-play" disabled><svg class="a3-ico" viewBox="0 0 20 20" aria-hidden="true"><polygon points="6,4 16,10 6,16" fill="currentColor" stroke="none"/></svg> Reproduzir tutorial</button><a class="frt-link" href="https://pulseboard.verticeooh.example/" target="_blank" rel="noopener noreferrer">Abrir o PulseBoard <svg class="a3-ico" aria-hidden="true"><use href="#ico-external"/></svg></a></div><ol id="frt-steps" class="frt-steps"><li>No PulseBoard, abra os <strong>três pontos</strong> ao lado do seu perfil, no canto inferior esquerdo.</li><li>Selecione <strong>MCP Client</strong> para abrir a janela de acesso MCP e token de API.</li><li>Clique em <strong>Copiar</strong> ao lado da sua chave pessoal.</li><li>Volte ao A3, cole no campo <strong>Sua chave de API PulseBoard</strong> e clique em <strong>Conectar meu PulseBoard</strong>.</li></ol><p class="frt-note">Use a conta PulseBoard com o <strong>mesmo e-mail da sua conta Google no A3</strong>. Cole somente a chave, sem a configuração JSON. A chave do exemplo foi ocultada no vídeo.</p></div>
+</dialog>
+<script>
+(() => {
+  'use strict';
+  const $ = suffix => document.getElementById('frd-' + suffix), dialog = document.getElementById('friday-dialog');
+  const frdIco = id => '<svg class="a3-ico" aria-hidden="true"><use href="#ico-' + id + '"/></svg>';
+  const frdPlayIco = '<svg class="a3-ico" viewBox="0 0 20 20" aria-hidden="true"><polygon points="6,4 16,10 6,16" fill="currentColor" stroke="none"/></svg>';
+  let projectId = '', preview = null, selection = new Set(), job = null, busy = false, pauseRequested = false, opener = null;
+  let workspaceRequest = null;
+  const tutorial = document.getElementById('friday-tutorial'), tutorialVideo = document.getElementById('frt-video'), tutorialPlay = document.getElementById('frt-play'), tutorialStatus = document.getElementById('frt-status');
+  let tutorialObjectUrl = null, tutorialRequest = null;
+  function syncOverlay() {
+    if (window.A3App && typeof window.A3App.syncOverlayClass === 'function') {
+      window.A3App.syncOverlayClass();
+    } else {
+      document.body.classList.toggle('a3-overlay-open', Boolean(dialog.open || tutorial.open));
+    }
+  }
+  const normalized = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const rpc = (method, ...args) => new Promise((resolve, reject) => {
+    google.script.run.withSuccessHandler(r => { if (r && r.ok) resolve(r.data); else { const e = new Error(r && r.error && r.error.message || 'Não foi possível concluir a operação.'); e.serverResponse = true; reject(e); } })
+      .withFailureHandler(() => reject(new Error('A resposta do servidor não foi confirmada. Aguarde e retome o envio; os vínculos já registrados serão preservados.')))[method](...args);
+  });
+  const pending = () => job && !['CONCLUIDO', 'ENCERRADO'].includes(job.status);
+  function notice(text, kind = 'info') {
+    $('status').textContent = text; $('status').dataset.kind = kind; $('status').hidden = !text;
+    $('status').setAttribute('role', kind === 'error' ? 'alert' : 'status');
+  }
+  function scrollTop() { dialog.scrollTop = 0; }
+  function controls() {
+    dialog.setAttribute('aria-busy', String(busy));
+    ['close', 'connect-button', 'disconnect', 'workspace', 'search', 'filter', 'all', 'clear', 'token', 'end', 'resume', 'tutorial-open'].forEach(id => { $(id).disabled = busy; });
+    ['workspace', 'all', 'clear'].forEach(id => { $(id).disabled = busy || !!pending(); });
+    const canCreate = !!(preview && preview.conexaoValida) && !pending();
+    ['workspace-new', 'workspace-cancel'].forEach(id => { $(id).disabled = busy || !canCreate; });
+    ['workspace-name', 'workspace-description'].forEach(id => { $(id).disabled = busy || !canCreate || !!workspaceRequest; });
+    $('workspace-create').disabled = busy || !canCreate || !$('workspace-name').value.trim();
+    $('workspace-create').textContent = workspaceRequest ? 'Verificar criação' : 'Criar workspace';
+    $('workspace-new').innerHTML = workspaceRequest ? 'Verificar criação do workspace' : (frdIco('plus') + ' Criar novo workspace');
+    $('list').querySelectorAll('input').forEach(input => input.disabled = busy || !!pending());
+    $('send').disabled = busy || !!pending() || !$('workspace-form').hidden || !preview || !preview.conexaoValida || !$('workspace').value || !selection.size;
+    $('send').innerHTML = busy ? (pending() ? 'Enviando…' : 'Aguarde…') : ('Enviar ' + selection.size + (selection.size === 1 ? ' ação' : ' ações') + ' ' + frdIco('external'));
+    $('count').textContent = selection.size + (selection.size === 1 ? ' ação selecionada' : ' ações selecionadas') + ' de ' + (preview ? preview.acoes.length : 0);
+    $('pause').hidden = !busy || !pending(); $('pause').disabled = pauseRequested;
+    $('resume').hidden = busy || !pending(); $('end').hidden = busy || !pending();
+    $('step-account').classList.toggle('is-ready', !!(preview && preview.conexaoValida));
+    $('step-workspace').classList.toggle('is-ready', !!$('workspace').value);
+    $('step-actions').classList.toggle('is-ready', selection.size > 0);
+  }
+  function progress(data) {
+    job = data; $('progress').hidden = !data;
+    if (!data) { controls(); return; }
+    const n = data.processadas, total = data.total, done = data.status === 'CONCLUIDO';
+    $('progress-title').textContent = done ? 'Envio concluído' : data.status === 'ENCERRADO' ? 'Envio encerrado' : busy ? 'Conectando seu plano ao PulseBoard…' : 'Seu envio pode continuar';
+    $('progress-count').textContent = n + ' / ' + total;
+    $('progress-fill').style.width = (total ? Math.round(n / total * 100) : 0) + '%';
+    $('progress-bar').setAttribute('aria-valuemax', String(total)); $('progress-bar').setAttribute('aria-valuenow', String(n));
+    $('progress-detail').textContent = data.workspace + ' · ' + data.quadro + '\n' + data.criados + ' criados · ' + data.reutilizados + ' reutilizados · ' + data.camposAtualizados + ' campos atualizados';
+    controls();
+  }
+  function renderActions() {
+    $('list').replaceChildren(); if (!preview) return;
+    const search = normalized($('search').value), status = $('filter').value;
+    const visible = preview.acoes.filter(a => (!status || a.status === status) && (!search || normalized(a.nome).includes(search)));
+    visible.forEach(a => {
+      const row = document.createElement('label'); row.className = 'frd-action';
+      const input = document.createElement('input'); input.type = 'checkbox'; input.value = a.id; input.checked = selection.has(a.id);
+      const copy = document.createElement('span'); copy.className = 'frd-action-copy';
+      const title = document.createElement('span'); title.className = 'frd-action-title'; title.textContent = a.nome;
+      const meta = document.createElement('span'); meta.className = 'frd-action-meta';
+      if (/^#[0-9a-f]{6}$/i.test(a.cor || '')) {
+        const dot = document.createElement('span'); dot.className = 'frd-status-dot'; dot.setAttribute('aria-hidden', 'true'); dot.style.backgroundColor = a.cor;
+        meta.append(dot);
+      }
+      const badge = document.createElement('span'); badge.className = 'badge ' + ({'Concluída':'done','Em andamento':'doing','Pausada':'paused','A confirmar':'pending','Descartada':'discard'}[a.status] || ''); badge.textContent = a.status;
+      const due = document.createElement('span'); due.textContent = 'Prazo: ' + a.prazo;
+      const percent = document.createElement('span'); percent.textContent = a.percentual == null ? 'Avanço não informado' : a.percentual + '% de avanço';
+      meta.append(badge, due, percent); copy.append(title, meta); row.append(input, copy); $('list').append(row);
+    });
+    if (!visible.length) { const empty = document.createElement('p'); empty.className = 'frd-empty'; empty.textContent = 'Nenhuma ação encontrada com esses filtros.'; $('list').append(empty); }
+    controls();
+  }
+  function render(data, keepSelection = false) {
+    preview = data; if (!keepSelection) selection = new Set(data.acoes.map(a => a.id));
+    $('account').textContent = data.email;
+    $('connection-label').textContent = data.conexaoValida ? 'Friday conectado à sua conta' : 'Sua conexão';
+    $('disconnect').hidden = !data.conectado; $('connect').hidden = data.conectado && data.conexaoValida;
+    $('board').textContent = data.quadro; $('workspace').replaceChildren();
+    const placeholder = document.createElement('option'); placeholder.value = '';
+    placeholder.textContent = !data.conexaoValida ? 'Conecte sua conta PulseBoard' : data.workspaces.length ? 'Escolha o workspace' : 'Nenhum workspace compartilhado disponível'; $('workspace').append(placeholder);
+    data.workspaces.forEach(w => { const o = document.createElement('option'); o.value = String(w.id); o.textContent = w.nome; $('workspace').append(o); });
+    if (data.workspaceId) $('workspace').value = String(data.workspaceId);
+    workspaceRequest = data.criacaoWorkspacePendente || null;
+    workspaceForm(!!workspaceRequest);
+    if (workspaceRequest) { $('workspace-name').value = workspaceRequest.nome; $('workspace-description').value = workspaceRequest.descricao; }
+    $('filter').replaceChildren(); const all = document.createElement('option'); all.value = ''; all.textContent = 'Todos os status'; $('filter').append(all);
+    [...new Set(data.acoes.map(a => a.status))].forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; $('filter').append(o); });
+    $('loader').hidden = true; $('content').hidden = false;
+    progress(data.envio); renderActions();
+    if (data.aviso) notice(data.aviso, 'error');
+    else if (workspaceRequest) notice('Há uma criação de workspace sem confirmação. Use Verificar criação para consultar o resultado.');
+    else if (data.conexaoValida && !data.workspaces.length) notice('Escolha Criar novo workspace para preparar seu destino no PulseBoard.');
+    else notice('');
+  }
+  async function load(keepSelection = false) { render(await rpc('fridayPreparar', projectId), keepSelection); }
+  async function prepareTutorial() {
+    if (tutorialObjectUrl) return;
+    if (tutorialRequest) return tutorialRequest;
+    tutorialPlay.disabled = true; tutorialStatus.hidden = false; tutorialStatus.textContent = 'Preparando o vídeo do tutorial…';
+    tutorialRequest = (async () => {
+      try {
+        const data = await rpc('fridayObterTutorial', projectId);
+        if (!data || data.mime !== 'video/mp4' || typeof data.base64 !== 'string' || !data.base64.length || data.base64.length > 3000000) throw new Error('Vídeo indisponível.');
+        const bytes = Uint8Array.from(atob(data.base64), c => c.charCodeAt(0));
+        tutorialObjectUrl = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
+        tutorialVideo.src = tutorialObjectUrl; tutorialVideo.hidden = false; tutorialVideo.load();
+        tutorialStatus.hidden = true; tutorialPlay.innerHTML = frdPlayIco + ' Reproduzir tutorial';
+      } catch (_) {
+        tutorialStatus.hidden = false; tutorialStatus.textContent = 'Não foi possível carregar o vídeo. Use Tentar novamente ou siga os quatro passos abaixo.'; tutorialPlay.textContent = 'Tentar novamente'; throw new Error('Vídeo indisponível.');
+      } finally { tutorialPlay.disabled = false; tutorialRequest = null; }
+    })();
+    return tutorialRequest;
+  }
+  $('tutorial-open').addEventListener('click', async () => { if (busy) return; if (!tutorial.open) tutorial.showModal(); syncOverlay(); tutorial.scrollTop = 0; try { await prepareTutorial(); } catch (_) {} });
+  tutorialPlay.addEventListener('click', async () => {
+    try { await prepareTutorial(); if (!tutorial.open) return; tutorialVideo.currentTime = 0; await tutorialVideo.play(); tutorialPlay.innerHTML = frdIco('refresh') + ' Reproduzir do início'; }
+    catch (_) { if (tutorialObjectUrl) { tutorialStatus.hidden = false; tutorialStatus.textContent = 'Use o botão de reprodução no vídeo para começar.'; } }
+  });
+  document.getElementById('frt-close').addEventListener('click', () => tutorial.close());
+  tutorial.addEventListener('close', () => { tutorialVideo.pause(); tutorialVideo.currentTime = 0; syncOverlay(); $('tutorial-open').focus(); });
+  tutorialVideo.addEventListener('error', () => { tutorialStatus.hidden = false; tutorialStatus.textContent = 'Seu navegador não conseguiu reproduzir o vídeo. Você também pode seguir o passo a passo abaixo.'; });
+  window.addEventListener('pagehide', () => { if (tutorialObjectUrl) URL.revokeObjectURL(tutorialObjectUrl); });
+  function workspaceForm(open) {
+    $('workspace-form').hidden = !open; $('workspace-new').setAttribute('aria-expanded', String(open));
+    $('workspace-hint').textContent = workspaceRequest ? 'Aguardando confirmação. A verificação consulta o Friday sem repetir a criação.' : 'O workspace será criado na sua conta PulseBoard e ficará selecionado como destino.';
+  }
+  async function simpleOperation(text, fn) {
+    if (busy) return; busy = true; notice(text); controls();
+    try { await fn(); } catch (e) { notice(e.message, 'error'); scrollTop(); }
+    finally { busy = false; controls(); }
+  }
+  async function run(data) {
+    job = data; busy = true; pauseRequested = false; notice('Enviando as ações selecionadas. Você pode pausar e continuar depois.'); progress(job); scrollTop();
+    try {
+      while (!pauseRequested && !['CONCLUIDO', 'ENCERRADO'].includes(job.status)) {
+        const next = await rpc('fridayContinuarEnvio', projectId, job.id); progress(next);
+        if (next.status === 'ERRO') { notice(next.erro, 'error'); break; }
+      }
+      if (job.status === 'CONCLUIDO') {
+        notice('Projeto enviado ao PulseBoard.\n' + job.criados + ' cartões criados e ' + job.reutilizados + ' reutilizados.\nQuadro: ' + job.quadro + '\nWorkspace: ' + job.workspace + (job.nomesDiferentes ? '\nAlguns nomes mudaram no A3. Confira os títulos desses cartões no PulseBoard.' : ''), 'success');
+      } else if (pauseRequested) notice('Envio pausado. ' + job.processadas + ' de ' + job.total + ' ações processadas. Use Retomar envio para continuar.');
+    } catch (e) { notice(e.message, 'error'); }
+    finally { busy = false; progress(job); controls(); scrollTop(); }
+  }
+  document.addEventListener('click', async event => {
+    const button = event.target.closest('[data-friday-projeto]'); if (!button || busy) return;
+    opener = button; projectId = button.dataset.fridayProjeto; preview = null; job = null; selection = new Set();
+    workspaceRequest = null; workspaceForm(false); $('workspace-name').value = ''; $('workspace-description').value = '';
+    $('content').hidden = true; $('loader').hidden = false; $('progress').hidden = true; $('list').replaceChildren(); $('token').value = ''; $('search').value = ''; notice('');
+    if (!dialog.open) dialog.showModal(); syncOverlay(); scrollTop();
+    await simpleOperation('', async () => { await load(); });
+  });
+  $('close').addEventListener('click', () => { if (!busy) dialog.close(); });
+  dialog.addEventListener('cancel', e => { if (busy) e.preventDefault(); });
+  dialog.addEventListener('close', () => { $('token').value = ''; syncOverlay(); if (opener && opener.isConnected) opener.focus(); });
+  $('connect-button').addEventListener('click', () => simpleOperation('Conferindo sua conta e os workspaces disponíveis…', async () => {
+    const token = $('token').value.trim(); $('token').value = ''; render(await rpc('fridayConectar', projectId, token), true); if (preview.conexaoValida) notice('Friday conectado. Escolha o workspace de destino.', 'success'); scrollTop();
+  }));
+  $('disconnect').addEventListener('click', () => simpleOperation('Desconectando sua conta…', async () => { render(await rpc('fridayDesconectar', projectId), true); notice('Sua conexão foi removida. Os cartões e vínculos já criados foram preservados.'); }));
+  $('workspace').addEventListener('change', controls);
+  $('workspace-new').addEventListener('click', () => { workspaceForm($('workspace-form').hidden); controls(); if (!$('workspace-form').hidden && !workspaceRequest) $('workspace-name').focus(); });
+  $('workspace-cancel').addEventListener('click', () => { workspaceForm(false); controls(); $('workspace-new').focus(); });
+  $('workspace-name').addEventListener('input', controls);
+  $('workspace-create').addEventListener('click', () => simpleOperation(workspaceRequest ? 'Verificando a criação no PulseBoard…' : 'Criando seu workspace no PulseBoard…', async () => {
+    const previous = workspaceRequest;
+    workspaceRequest = workspaceRequest || { id: (window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : 'ws_' + Date.now() + '_' + Math.random().toString(36).slice(2)), nome: $('workspace-name').value.trim(), descricao: $('workspace-description').value.trim() };
+    controls();
+    let result;
+    try { result = await rpc('fridayCriarWorkspace', projectId, workspaceRequest.nome, workspaceRequest.descricao, workspaceRequest.id); }
+    catch (e) { if (e.serverResponse && !previous) workspaceRequest = null; workspaceForm(true); controls(); throw e; }
+    if (result.pendente) {
+      workspaceRequest = result.solicitacao; preview.criacaoWorkspacePendente = workspaceRequest;
+      $('workspace-name').value = workspaceRequest.nome; $('workspace-description').value = workspaceRequest.descricao;
+      workspaceForm(true); notice(result.mensagem); scrollTop(); return;
+    }
+    workspaceRequest = null; preview.criacaoWorkspacePendente = null; preview.workspaceId = result.workspace.id;
+    preview.workspaces = preview.workspaces.filter(w => w.id !== result.workspace.id).concat([result.workspace]); preview.envio = job;
+    render(preview, true); $('workspace-name').value = ''; $('workspace-description').value = '';
+    notice('Workspace “' + result.workspace.nome + '” criado e selecionado. Agora você pode enviar as ações do projeto.', 'success'); scrollTop();
+  }));
+  $('search').addEventListener('input', renderActions); $('filter').addEventListener('change', renderActions);
+  $('list').addEventListener('change', e => { if (e.target.type !== 'checkbox') return; e.target.checked ? selection.add(e.target.value) : selection.delete(e.target.value); controls(); });
+  $('all').addEventListener('click', () => { selection = new Set(preview.acoes.map(a => a.id)); renderActions(); });
+  $('clear').addEventListener('click', () => { selection.clear(); renderActions(); });
+  $('send').addEventListener('click', async () => {
+    if (busy || pending()) return;
+    busy = true; notice('Preparando o envio das ações selecionadas…'); controls(); scrollTop();
+    try { const data = await rpc('fridayIniciarEnvio', projectId, $('workspace').value, [...selection]); await run(data); }
+    catch (e) {
+      try { render(await rpc('fridayPreparar', projectId), true); } catch (_) {}
+      notice(e.message, 'error');
+    }
+    finally { busy = false; controls(); }
+  });
+  $('pause').addEventListener('click', () => { pauseRequested = true; notice('A etapa atual será concluída e o envio ficará pausado.'); controls(); scrollTop(); });
+  $('resume').addEventListener('click', () => { if (!busy && job) run(job); });
+  $('end').addEventListener('click', () => simpleOperation('Encerrando o envio pendente…', async () => { progress(await rpc('fridayEncerrarEnvio', projectId, job.id)); notice('Envio encerrado. Os cartões já criados foram preservados. Você pode iniciar uma nova seleção.'); }));
+})();
+</script>

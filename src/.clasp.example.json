@@ -1,0 +1,16 @@
+{
+  "scriptId": "SEU_GOOGLE_APPS_SCRIPT_ID_AQUI",
+  "rootDir": "",
+  "scriptExtensions": [
+    ".js",
+    ".gs"
+  ],
+  "htmlExtensions": [
+    ".html"
+  ],
+  "jsonExtensions": [
+    ".json"
+  ],
+  "filePushOrder": [],
+  "skipSubdirectories": false
+}

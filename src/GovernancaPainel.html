@@ -1,0 +1,2966 @@
+<style>
+@layer components {
+  #gov-page {
+    --ger-orange: var(--accent-ink);
+    --ger-orange-solid: var(--accent-solid);
+    --ger-orange-light: var(--accent-hover);
+    --ger-orange-soft: var(--accent-soft);
+    --ger-orange-border: var(--accent-border);
+    --ger-surface: var(--bg-surface);
+    --ger-surface-2: var(--bg-inset);
+    --ger-surface-3: var(--bg-elevated);
+    --ger-border: var(--border-default);
+    --ger-border-subtle: var(--border-subtle);
+    --ger-ink: var(--ink-primary);
+    --ger-ink-2: var(--ink-secondary);
+    --ger-muted: var(--ink-muted);
+    --ger-good: var(--status-good);
+    --ger-warn: var(--status-warn);
+    --ger-bad: var(--status-bad);
+
+    color: var(--ink-primary);
+    min-width: 0;
+    padding-bottom: 44px;
+    font-family: var(--font-sans);
+  }
+
+  #gov-page[hidden],
+  #gov-nav[hidden] {
+    display: none;
+  }
+
+  #gov-page .gov-hero-grid {
+    grid-template-columns: minmax(0, 1.6fr) auto;
+  }
+
+  #gov-page .gov-hero-links .button {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  #gov-page .gov-hero-meta .gov-meta-warn {
+    border-color: rgba(255, 196, 0, 0.36);
+    background: var(--status-warn-soft);
+    color: var(--status-warn);
+  }
+
+  #gov-page .gov-hero-meta .gov-meta-dirty {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+
+  html[data-theme="light"] #gov-page .gov-hero-meta .gov-meta-warn {
+    color: var(--status-warn);
+  }
+
+  html[data-theme="light"] #gov-page .gov-hero-meta .gov-meta-dirty {
+    color: var(--accent-ink);
+  }
+
+  #gov-page .gov-notice {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    font-size: 0.8125rem;
+    line-height: 1.48;
+    margin-bottom: 16px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    color: var(--ink-secondary);
+  }
+
+  #gov-page .gov-notice.good {
+    border-color: rgba(66, 214, 106, 0.34);
+    background: var(--status-good-soft);
+    color: var(--status-good);
+  }
+
+  html[data-theme="light"] #gov-page .gov-notice.good {
+    border-color: rgba(0, 120, 0, 0.28);
+    color: var(--status-good);
+  }
+
+  #gov-page .gov-notice.bad {
+    border-color: rgba(255, 107, 107, 0.38);
+    background: var(--status-bad-soft);
+    color: var(--status-bad);
+  }
+
+  html[data-theme="light"] #gov-page .gov-notice.bad {
+    border-color: rgba(185, 28, 28, 0.30);
+    color: var(--status-bad);
+  }
+
+  #gov-page .gov-notice.info {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--ink-primary);
+  }
+
+  /* Estúdio de Fórmulas — equilíbrio visual dentro da primeira dobra */
+  #gov-page .gov-studio {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  #gov-page .gov-ind-sidebar {
+    margin-bottom: 0;
+  }
+
+  #gov-page .gov-editor-panel {
+    margin-bottom: 0;
+    background: linear-gradient(160deg, rgba(69, 30, 255, 0.09) 0%, var(--bg-surface) 40%);
+    border-color: rgba(120, 150, 255, 0.24);
+  }
+
+  html[data-theme="light"] #gov-page .gov-editor-panel {
+    background: linear-gradient(160deg, rgba(69, 30, 255, 0.05) 0%, var(--bg-surface) 40%);
+    border-color: rgba(69, 30, 255, 0.20);
+  }
+
+  #gov-page .gov-ind-group-lbl {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: var(--ink-muted);
+    margin: 12px 0 6px;
+    display: block;
+  }
+
+  #gov-page .gov-ind-group-lbl:first-child {
+    margin-top: 2px;
+  }
+
+  #gov-page .gov-ind-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 540px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  /* Itens internos da lista sem borda externa (evita nested-cards e side-tab) */
+  #gov-page .gov-ind-item {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 0;
+    background: var(--bg-inset);
+    color: var(--ink-primary);
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  }
+
+  #gov-page .gov-ind-item:hover {
+    background: var(--bg-elevated);
+  }
+
+  #gov-page .gov-ind-item.active {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--accent-border);
+  }
+
+  #gov-page .gov-ind-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+
+  #gov-page .gov-ind-item-top strong {
+    font-size: 0.8125rem;
+    font-weight: 650;
+    color: var(--ink-primary);
+    line-height: 1.3;
+  }
+
+  #gov-page .gov-ind-item small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #gov-page .gov-editor-tags {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+
+  #gov-page .gov-editor-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  #gov-page .gov-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  #gov-page .gov-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  #gov-page .gov-field label {
+    font-size: 0.75rem;
+    font-weight: 650;
+    color: var(--ink-secondary);
+  }
+
+  #gov-page .gov-field input,
+  #gov-page .gov-field select,
+  #gov-page .gov-field textarea {
+    width: 100%;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-inset);
+    color: var(--ink-primary);
+    padding: 8px 11px;
+    font-size: 0.8125rem;
+    transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+  }
+
+  #gov-page .gov-field input:focus,
+  #gov-page .gov-field select:focus,
+  #gov-page .gov-field textarea:focus {
+    border-color: var(--accent-solid);
+    background: var(--bg-surface);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  #gov-page .gov-field input[readonly] {
+    opacity: 0.74;
+    cursor: default;
+  }
+
+  #gov-page .gov-field textarea.gov-formula-editor {
+    font-family: var(--font-mono);
+    font-size: 0.84375rem;
+    line-height: 1.55;
+    min-height: 82px;
+    resize: vertical;
+  }
+
+  #gov-page .gov-human-reading {
+    margin-top: 10px;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-inset);
+    border: 0;
+    font-size: 0.8125rem;
+    color: var(--ink-secondary);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  #gov-page .gov-human-reading strong {
+    color: var(--ink-primary);
+    font-weight: 700;
+  }
+
+  #gov-page .gov-palette-section {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  #gov-page .gov-palette-head {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    letter-spacing: 0.02em;
+    margin-bottom: 7px;
+    display: block;
+  }
+
+  #gov-page .gov-tokens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  #gov-page .gov-token {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--ink-secondary);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+
+  #gov-page .gov-token:hover {
+    border-color: var(--accent-border);
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+  }
+
+  #gov-page .gov-token code {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  #gov-page .gov-token.op {
+    font-family: var(--font-mono);
+    font-weight: 650;
+  }
+
+  #gov-page .gov-tech-details {
+    margin-top: 12px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--bg-inset);
+    padding: 10px 14px;
+  }
+
+  #gov-page .gov-tech-details summary {
+    cursor: pointer;
+    font-size: 0.8125rem;
+    font-weight: 650;
+    color: var(--ink-secondary);
+    user-select: none;
+  }
+
+  #gov-page .gov-tech-details summary:hover {
+    color: var(--ink-primary);
+  }
+
+  #gov-page .gov-tech-code {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-secondary);
+    word-break: break-all;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  #gov-page .gov-tech-cols {
+    margin-top: 8px;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    line-height: 1.65;
+  }
+
+  #gov-page .gov-tech-cols strong {
+    color: var(--ink-primary);
+  }
+
+  #gov-page .gov-sim-block {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-default);
+  }
+
+  #gov-page .gov-action-bar {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-default);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  #gov-page .gov-action-bar input[type="text"] {
+    flex: 1 1 260px;
+    min-width: 220px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-inset);
+    color: var(--ink-primary);
+    padding: 8px 12px;
+    font-size: 0.8125rem;
+  }
+
+  #gov-page .gov-action-bar input[type="text"]:focus {
+    border-color: var(--accent-solid);
+    background: var(--bg-surface);
+    outline: none;
+  }
+
+  #gov-page .gov-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    min-height: 36px;
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    font-weight: 650;
+    border: 1px solid var(--border-default);
+    background: var(--bg-inset);
+    color: var(--ink-primary);
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  }
+
+  #gov-page .gov-btn:hover:not(:disabled) {
+    background: var(--bg-elevated);
+    border-color: var(--border-strong);
+  }
+
+  #gov-page .gov-btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  #gov-page .gov-btn.primary {
+    background: var(--accent-solid-grad);
+    border-color: rgba(255, 138, 82, 0.56);
+    color: var(--accent-on-solid);
+    font-weight: 700;
+  }
+
+  #gov-page .gov-btn.primary:hover:not(:disabled) {
+    background: var(--accent-solid-grad-hover);
+    border-color: rgba(255, 164, 120, 0.72);
+  }
+
+  #gov-page .gov-btn.danger {
+    border-color: rgba(255, 107, 107, 0.42);
+    color: var(--status-bad);
+    background: transparent;
+  }
+
+  html[data-theme="light"] #gov-page .gov-btn.danger {
+    border-color: rgba(185, 28, 28, 0.34);
+    color: var(--status-bad);
+  }
+
+  #gov-page .gov-btn.sm {
+    padding: 5px 11px;
+    min-height: 32px;
+    font-size: 0.75rem;
+    border-radius: 7px;
+  }
+
+  #gov-page .gov-table-input {
+    width: 100%;
+    border: 1px solid var(--border-default);
+    border-radius: 7px;
+    background: var(--bg-inset);
+    color: var(--ink-primary);
+    padding: 6px 8px;
+    font-size: 0.75rem;
+  }
+
+  #gov-page .gov-table-input:focus {
+    border-color: var(--accent-solid);
+    background: var(--bg-surface);
+    outline: none;
+  }
+
+  #gov-page .gov-param-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+  }
+
+  /* Param cards dentro de .ger-panel sem borda dupla (zero nested-cards) */
+  #gov-page .gov-param-card {
+    padding: 13px 15px;
+    border-radius: var(--radius-sm);
+    border: 0;
+    background: var(--bg-inset);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  #gov-page .gov-param-card strong {
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    color: var(--ink-primary);
+    overflow-wrap: anywhere;
+  }
+
+  #gov-page .gov-param-val {
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    font-weight: 800;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #gov-page .gov-param-card small {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    line-height: 1.42;
+  }
+
+  #gov-page .gov-draft-item {
+    border: 1px solid var(--line-soft, rgba(148,163,184,.25));
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    background: var(--surface-alt, rgba(15,23,42,.03));
+  }
+
+  #gov-page .gov-draft-item summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  #gov-page .gov-draft-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  #gov-page .gov-draft-body {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line-soft, rgba(148,163,184,.2));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #gov-page .gov-draft-textarea {
+    width: 100%;
+    min-height: 175px;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.78rem;
+    line-height: 1.45;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line-soft, rgba(148,163,184,.3));
+    background: var(--surface-card, transparent);
+    color: var(--ink-primary, inherit);
+    resize: vertical;
+    box-sizing: border-box;
+  }
+
+  #gov-page .gov-param-link {
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  #gov-page .gov-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  #gov-page .gov-kpi-row .ger-stat .ger-stat-val-sm {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    margin-top: 8px;
+  }
+
+  #gov-page .gov-two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  #gov-page .gov-check-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-inset);
+    color: var(--ink-secondary);
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+
+  #gov-page .gov-filter-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0 0 12px;
+  }
+
+  #gov-page .gov-filter-count {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    margin-left: auto;
+  }
+
+  #gov-page .gov-cell-div {
+    background: var(--status-bad-soft);
+  }
+
+  #gov-page .gov-cell-sep {
+    color: var(--ink-muted);
+  }
+
+  #gov-page .gov-muted-note {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  /* Light contrast hardening for ger-tag inside governanca */
+  html[data-theme="light"] #gov-page .ger-tag.good {
+    color: var(--status-good);
+  }
+
+  html[data-theme="light"] #gov-page .ger-tag.warn {
+    color: var(--status-warn);
+  }
+}
+
+@layer utilities {
+  @media (max-width: 1180px) {
+    #gov-page .gov-studio {
+      grid-template-columns: 280px minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 1040px) {
+    #gov-page .gov-studio {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 960px) {
+    #gov-page .gov-two-col {
+      grid-template-columns: 1fr;
+    }
+    #gov-page .gov-kpi-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 920px) {
+    #gov-page .gov-hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 580px) {
+    #gov-page .gov-kpi-row {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+</style>
+
+<script>
+(() => {
+  'use strict';
+  const M = window.A3MotorGovernanca;
+  const app = window.A3App || window.app;
+  if (!M || !app) return;
+
+  function currentUser() {
+    return (app.state && app.state.user) || (app.state && app.state.bootstrap && app.state.bootstrap.usuario) || null;
+  }
+
+  const root = document.createElement('section');
+  root.id = 'gov-page';
+  root.className = 'ger-ui ger-dark';
+  root.hidden = true;
+  document.getElementById('main').insertBefore(root, document.getElementById('content'));
+
+  const govIco = (id, sz = 14) => `<svg class="a3-ico" width="${sz}" height="${sz}" aria-hidden="true"><use href="#ico-${id}"/></svg>`;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtNum = (v, d = 1) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v))) ? '—' : Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: d });
+  const fmtVal = (v, u = '%', d = 1) => {
+    const s = fmtNum(v, d);
+    if (s === '—') return s;
+    return u === '%' ? s + '%' : u ? (s + ' ' + u) : s;
+  };
+  const fmtTime = iso => {
+    if (!iso) return '—';
+    const dt = new Date(iso);
+    return Number.isNaN(dt.getTime()) ? String(iso) : dt.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  };
+  const fmtMonth = s => {
+    if (!s || s === 'TODOS') return 'Todos os meses';
+    if (!/^\d{4}-\d{2}$/.test(s)) return s;
+    return ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][Number(s.slice(5)) - 1] + '/' + s.slice(2, 4);
+  };
+
+  function defaultDraft() {
+    return JSON.parse(JSON.stringify({
+      variaveis: M.DEFAULT_VARIABLES || [],
+      formulas: M.DEFAULT_FORMULAS || [],
+      parametros: M.DEFAULT_PARAMS || [],
+      metadadosBox6: [],
+      triggers: {
+        MUDANCAS_ATIVO: 'SIM',
+        MUDANCAS_PERIODICIDADE_TIPO: 'MINUTOS',
+        MUDANCAS_PERIODICIDADE_VALOR: '1',
+        MUDANCAS_TIPOS_EVENTOS: 'ACAO_ADICIONADA,ACAO_ATUALIZADA,ACAO_REMOVIDA,ACAO_RESTAURADA,PROJETO_ATUALIZADO,BOX6_CELL,BOX6_ROW,BOX6_HEADER,BOX6_ADD_ROW,BOX6_PERIOD,BOX6_IMPORTACAO',
+        VENCIMENTO_ATIVO: 'SIM',
+        VENCIMENTO_HORA_DIARIA: '8',
+        VENCIMENTO_MARCOS_DIAS: '30,21,14,7,5,3,1',
+        SYNC_ON_EDIT_ATIVO: 'SIM',
+        GOV_ATIVA_DIARIO_ATIVO: 'NAO',
+        GOV_ATIVA_HORA_DIARIA: '8'
+      },
+      carteiras: []
+    }));
+  }
+
+  const ST = {
+    active: false,
+    loading: false,
+    busy: false,
+    syncingConc: false,
+    loadingTriggers: false,
+    loadingCatalogoB6: false,
+    loadingAtiva: false,
+    dirtyDraft: false,
+    tab: 'formulas',
+    competencia: 'TODOS',
+    data: null,
+    draft: defaultDraft(),
+    selectedFormulaIdx: 0,
+    b6Filter: '',
+    b6OnlyOverrides: false,
+    b6QuickFilter: 'ALL',
+    simulation: null,
+    ativaStatus: null,
+    ativaSim: null,
+    ativaNivelFilter: 'ALL',
+    ativaBriefing: null,
+    flash: null
+  };
+
+  function ensureDraft() {
+    if (!ST.draft || !Array.isArray(ST.draft.formulas) || !ST.draft.formulas.length) {
+      ST.draft = defaultDraft();
+    }
+    return ST.draft;
+  }
+
+  function syncTheme() {
+    const isDark = app.state && typeof app.state.darkMode === 'boolean'
+      ? app.state.darkMode
+      : document.documentElement.getAttribute('data-theme') !== 'light';
+    if (root.classList.contains('ger-dark') !== !!isDark) {
+      root.classList.toggle('ger-dark', !!isDark);
+    }
+  }
+
+  function rpc(fnName, ...args) {
+    return new Promise((resolve, reject) => {
+      if (!window.google || !google.script || !google.script.run) {
+        reject(new Error('Ambiente Google Apps Script indisponível.'));
+        return;
+      }
+      let settled = false;
+      const longOps = [
+        'govAtivaExecutarCicloManual',
+        'govAtivaLimparQuadroFriday',
+        'govAtivaProvisionarQuadroFriday',
+        'govAtivaEnviarBriefingSemanal',
+        'govAtivaRegerarRascunhoDescricao',
+        'aplicarGovernanca',
+        'conciliarPlanilhaGovernanca',
+        'restaurarVersaoGovernanca'
+      ];
+      const timeoutMs = longOps.includes(fnName) ? 180000 : 45000;
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        reject(new Error('Tempo limite excedido ao comunicar com a planilha Google Sheets (' + fnName + '). Tente atualizar novamente.'));
+      }, timeoutMs);
+
+      google.script.run
+        .withSuccessHandler(res => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          if (res && res.ok) resolve(res.data);
+          else reject(new Error((res && res.error && res.error.message) || ('Não foi possível concluir ' + fnName + '.')));
+        })
+        .withFailureHandler(err => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          reject(new Error(err && err.message ? err.message : String(err)));
+        })[fnName](...args);
+    });
+  }
+
+  function cloneConfig(cfg) {
+    const base = defaultDraft();
+    if (!cfg) return base;
+    return JSON.parse(JSON.stringify({
+      variaveis: Array.isArray(cfg.variaveis) && cfg.variaveis.length ? cfg.variaveis : base.variaveis,
+      formulas: Array.isArray(cfg.formulas) && cfg.formulas.length ? cfg.formulas : base.formulas,
+      parametros: Array.isArray(cfg.parametros) && cfg.parametros.length ? cfg.parametros : base.parametros,
+      metadadosBox6: Array.isArray(cfg.metadadosBox6) ? cfg.metadadosBox6 : [],
+      triggers: cfg.triggers ? Object.assign({}, base.triggers, cfg.triggers) : base.triggers,
+      carteiras: Array.isArray(cfg.carteiras) ? cfg.carteiras : []
+    }));
+  }
+
+  function ensureSidebarButton() {
+    const nav = document.querySelector('.sidebar nav');
+    const user = currentUser();
+    let btn = document.getElementById('gov-nav');
+    if (!nav || !user || user.perfil !== 'GESTAO') {
+      if (btn) btn.hidden = true;
+      return;
+    }
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'gov-nav';
+      btn.innerHTML = `<span class="nav-icon">${govIco('sliders', 16)}</span><span class="nav-label">Regras e governança</span>`;
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        openPanel();
+      });
+      const gerBtn = document.getElementById('ger-nav');
+      if (gerBtn && gerBtn.nextSibling) nav.insertBefore(btn, gerBtn.nextSibling);
+      else nav.appendChild(btn);
+    }
+    btn.hidden = false;
+    btn.disabled = false;
+    const pressed = ST.active ? 'true' : 'false';
+    if (btn.getAttribute('aria-pressed') !== pressed) {
+      btn.setAttribute('aria-pressed', pressed);
+    }
+  }
+
+  async function openPanel(initialTab, compOpt) {
+    const user = currentUser();
+    if (user && user.perfil !== 'GESTAO') return;
+    if (initialTab && typeof initialTab === 'string') ST.tab = initialTab;
+    if (compOpt && typeof compOpt === 'string') ST.competencia = compOpt;
+
+    if (window.A3Gestao && typeof window.A3Gestao.leave === 'function') {
+      try { window.A3Gestao.leave(); } catch (_) {}
+    }
+    if (window.A3Box6 && typeof window.A3Box6.leave === 'function') {
+      try { window.A3Box6.leave(); } catch (_) {}
+    }
+
+    const gerPage = document.getElementById('ger-page');
+    if (gerPage) gerPage.hidden = true;
+    const b6Page = document.getElementById('b6-page');
+    if (b6Page) b6Page.hidden = true;
+    const content = document.getElementById('content');
+    if (content) content.hidden = true;
+    const notice = document.getElementById('notice');
+    if (notice) notice.hidden = true;
+
+    ST.active = true;
+    root.hidden = false;
+    document.body.classList.add('gov-view');
+    syncTheme();
+    window.scrollTo(0, 0);
+
+    ensureSidebarButton();
+    document.querySelectorAll('.sidebar nav button').forEach(b => b.setAttribute('aria-pressed', b.id === 'gov-nav' ? 'true' : 'false'));
+    if (typeof app.syncSidebarNavSlider === 'function') app.syncSidebarNavSlider();
+    const bc = document.getElementById('breadcrumb');
+    if (bc) bc.textContent = 'Visão gerencial / governança e fórmulas';
+
+    ensureDraft();
+    render();
+
+    if (!ST.data) {
+      await loadFullGovernance(ST.competencia, false);
+    } else {
+      ensureBackgroundHydration();
+    }
+  }
+
+  function closePanel(returnToDashboard = false) {
+    if (!ST.active && root.hidden) return;
+    ST.active = false;
+    root.hidden = true;
+    document.body.classList.remove('gov-view');
+    ensureSidebarButton();
+    if (returnToDashboard && window.A3Gestao && typeof window.A3Gestao.open === 'function') {
+      window.A3Gestao.open();
+    } else {
+      const content = document.getElementById('content');
+      if (content) content.hidden = false;
+    }
+  }
+
+  async function loadFullGovernance(comp, forceOverwriteDraft = true) {
+    ST.loading = true;
+    ST.flash = null;
+    ensureDraft();
+    render();
+    try {
+      const data = await rpc('getGovernancaCompleta', comp || ST.competencia);
+      if (!data) throw new Error('A planilha vinculada retornou resposta vazia.');
+      ST.data = data;
+      ST.competencia = data.competencia || 'TODOS';
+      if (forceOverwriteDraft || !ST.dirtyDraft) {
+        ST.draft = cloneConfig(data.config);
+        ST.dirtyDraft = false;
+      }
+      if (ST.selectedFormulaIdx >= ST.draft.formulas.length) ST.selectedFormulaIdx = 0;
+      ST.simulation = null;
+      ST.loading = false;
+      render();
+      ensureBackgroundHydration();
+    } catch (err) {
+      ST.loading = false;
+      ST.flash = { type: 'bad', text: err.message };
+      render();
+    }
+  }
+
+  function ensureBackgroundHydration() {
+    if (!ST.data) return;
+
+    if ((ST.data.conciliacaoPendente || !ST.data.conciliacao) && !ST.syncingConc) {
+      ST.syncingConc = true;
+      render();
+      rpc('sincronizarConciliacaoSheets', ST.competencia)
+        .then(conc => {
+          if (!ST.data || !conc) return;
+          ST.data.conciliacao = conc;
+          ST.data.conciliacaoPendente = false;
+          ST.data.ultimaSincronizacao = conc.sincronizadoEm || ST.data.ultimaSincronizacao;
+          if (Array.isArray(conc.mesesDisponiveis) && conc.mesesDisponiveis.length) {
+            ST.data.meses = conc.mesesDisponiveis;
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          ST.syncingConc = false;
+          if (ST.active) render();
+        });
+    }
+
+    if (!ST.data.alertasTriggers && !ST.loadingTriggers) {
+      ST.loadingTriggers = true;
+      rpc('getDiagnosticoTriggers')
+        .then(diag => {
+          if (ST.data && diag) ST.data.alertasTriggers = diag;
+        })
+        .catch(() => {})
+        .finally(() => {
+          ST.loadingTriggers = false;
+          if (ST.active && ST.tab === 'triggers') render();
+          else if (ST.active) updateHeroBadgesOnly();
+        });
+    }
+
+    if (ST.data.catalogoBox6Pendente && !ST.loadingCatalogoB6) {
+      ST.loadingCatalogoB6 = true;
+      rpc('sincronizarCatalogoBox6')
+        .then(lista => {
+          if (!ST.data || !Array.isArray(lista)) return;
+          ST.data.catalogoBox6Pendente = false;
+          ST.data.config.metadadosBox6 = lista;
+          if (!ST.dirtyDraft) ST.draft.metadadosBox6 = JSON.parse(JSON.stringify(lista));
+        })
+        .catch(() => {})
+        .finally(() => {
+          ST.loadingCatalogoB6 = false;
+          if (ST.active && ST.tab === 'variaveis') render();
+        });
+    }
+
+    if (ST.tab === 'automacao' && !ST.ativaStatus && !ST.loadingAtiva) {
+      ST.loadingAtiva = true;
+      rpc('govAtivaObterStatus')
+        .then(st => { if (ST.data && st) ST.ativaStatus = st; })
+        .catch(() => {})
+        .finally(() => {
+          ST.loadingAtiva = false;
+          if (ST.active && ST.tab === 'automacao') render();
+        });
+    }
+  }
+
+  function updateHeroBadgesOnly() {
+    const pill = root.querySelector('#gov-hero-status-pill');
+    if (!pill || !ST.data) return;
+    const conc = ST.data.conciliacao;
+    if (ST.syncingConc) {
+      pill.className = 'ger-period-pill';
+      pill.innerHTML = '<i style="background:var(--status-warn)"></i>Auditando planilha vinculada…';
+    } else if (conc && conc.ok) {
+      pill.className = 'ger-period-pill';
+      pill.innerHTML = '<i></i>Conciliado com a planilha · Delta = 0';
+    } else if (conc && !conc.ok) {
+      pill.className = 'ger-period-pill';
+      pill.innerHTML = '<i style="background:var(--status-bad)"></i>' + conc.divergencias + ' divergência(s) na planilha';
+    }
+  }
+
+  function translateFormulaHuman(formulaStr, draft) {
+    if (!formulaStr) return '—';
+    const nameMap = Object.create(null);
+    (draft.variaveis || []).forEach(v => { nameMap[v.codigo] = v.nome || v.codigo; });
+    (draft.formulas || []).forEach(f => { nameMap[f.codigo] = f.nome || f.codigo; });
+    (draft.parametros || []).forEach(p => { nameMap[p.chave] = p.chave; });
+
+    let readable = String(formulaStr);
+    const codes = Object.keys(nameMap).sort((a, b) => b.length - a.length);
+    codes.forEach(code => {
+      const escaped = code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      readable = readable.replace(new RegExp('\\b' + escaped + '\\b', 'g'), '[' + nameMap[code] + ']');
+    });
+    readable = readable
+      .replace(/\bARRED\s*\(/gi, 'Arredondar(')
+      .replace(/\bSE\s*\(/gi, 'Se(')
+      .replace(/\bSEERRO\s*\(/gi, 'SeErro(')
+      .replace(/\bEVAZIO\s*\(/gi, 'Vazio(')
+      .replace(/\bNULO\b/gi, 'Vazio')
+      .replace(/\s*\*\s*/g, ' × ')
+      .replace(/\s*\/\s*/g, ' ÷ ');
+    return readable;
+  }
+
+  function renderHero() {
+    const d = ST.data;
+    const draft = ensureDraft();
+    const conc = d && d.conciliacao;
+    const meses = (d && Array.isArray(d.meses) && d.meses.length) ? d.meses : ['TODOS'];
+    const orfaos = (d && d.alertasTriggers && d.alertasTriggers.triggersOrfaos) || [];
+    const defaultSheetUrl = 'https://docs.google.com/spreadsheets/d/EXEMPLO_SPREADSHEET_ID_PORTFOLIO/edit';
+    const concUrl = (d && d.conciliacaoUrl) || defaultSheetUrl;
+    const formUrl = (d && d.formulasSheetUrl) || defaultSheetUrl;
+
+    let pillTxt = 'Conectando à planilha oficial…';
+    let dotStyle = 'background:var(--ink-muted)';
+    if (ST.syncingConc) {
+      pillTxt = 'Auditando fórmulas na planilha…';
+      dotStyle = 'background:var(--status-warn)';
+    } else if (conc && conc.ok) {
+      pillTxt = 'Conciliado com a planilha · Delta = 0';
+      dotStyle = '';
+    } else if (conc && !conc.ok) {
+      pillTxt = conc.divergencias + ' divergência(s) detectada(s)';
+      dotStyle = 'background:var(--status-bad)';
+    } else if (d) {
+      pillTxt = 'Regras carregadas · ' + fmtMonth(ST.competencia);
+      dotStyle = '';
+    }
+
+    return `
+      <section class="ger-hero gov-hero-grid">
+        <div class="ger-hero-main">
+          <div class="ger-hero-top">
+            <h1>Regras de cálculo, parâmetros e alertas</h1>
+            <span class="ger-period-pill" id="gov-hero-status-pill"><i style="${dotStyle}"></i>${esc(pillTxt)}</span>
+          </div>
+          <p>Critérios oficiais dos indicadores do Box 5 e Box 6, vínculo auditável com a planilha Google Sheets e agendamento de comunicados automáticos.</p>
+          <div class="ger-hero-meta">
+            <span>Versão vigente: <b>${esc((d && d.versaoAtivaId) || 'V0001')}</b></span>
+            <span>Indicadores ativos: <b>${draft.formulas.filter(f => f.ativo !== false).length}</b></span>
+            <span>Variáveis da base: <b>${draft.variaveis.filter(v => v.ativo !== false).length}</b></span>
+            ${orfaos.length ? `<span class="gov-meta-warn">Gatilhos legados: <b>${orfaos.length}</b></span>` : ''}
+            ${ST.dirtyDraft ? `<span class="gov-meta-dirty">Alterações não salvas</span>` : ''}
+          </div>
+        </div>
+        <div class="ger-hero-side ger-no-print">
+          <label class="ger-hero-month">
+            <span>Competência de referência · Box 6</span>
+            <select id="gov-comp-select">
+              ${meses.map(m => `<option value="${esc(m)}"${m === ST.competencia ? ' selected' : ''}>${esc(fmtMonth(m))}</option>`).join('')}
+            </select>
+          </label>
+          <div class="ger-hero-btns">
+            <button type="button" class="button secondary" data-gov-action="back-dashboard">${govIco('arrow-left')}<span>Painel gerencial</span></button>
+            <button type="button" class="button secondary" data-gov-action="reload" ${ST.busy || ST.loading ? 'disabled' : ''}>${govIco('refresh')}<span>Atualizar</span></button>
+          </div>
+          <div class="ger-hero-btns gov-hero-links">
+            <a class="button secondary" href="${esc(concUrl)}" target="_blank" rel="noopener"><span>Conciliação</span>${govIco('external')}</a>
+            <a class="button secondary" href="${esc(formUrl)}" target="_blank" rel="noopener"><span>Aba Fórmulas</span>${govIco('external')}</a>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderFormulasTab() {
+    const draft = ensureDraft();
+    const formulas = draft.formulas || [];
+    const variaveis = draft.variaveis || [];
+    const sel = formulas[ST.selectedFormulaIdx] || formulas[0];
+    const validCheck = M.validateGovernanceConfig({
+      variaveis: draft.variaveis,
+      formulas: draft.formulas,
+      parametros: draft.parametros
+    });
+    const parsedSel = sel ? M.parseFormula(sel.formula) : { ok: false, error: 'Nenhum indicador selecionado.' };
+
+    let sheetsFormulaPreview = '=""';
+    if (sel && parsedSel.ok) {
+      const symCols = {};
+      let cIdx = 3;
+      variaveis.filter(v => v.ativo !== false).forEach(v => { symCols[v.codigo] = M.colIndexToLetter(cIdx++); });
+      formulas.filter(f => f.ativo !== false).forEach(f => { symCols[f.codigo] = M.colIndexToLetter(cIdx++); });
+      sheetsFormulaPreview = M.compileIndicatorSheetsFormula(sel, {
+        sep: ';',
+        rowNumber: 6,
+        symbolColMap: symCols,
+        paramMap: M.paramsToMap(draft.parametros)
+      });
+    }
+
+    const oficiais = formulas.map((f, idx) => ({ f, idx })).filter(x => x.f.categoria === 'OFICIAL');
+    const extras = formulas.map((f, idx) => ({ f, idx })).filter(x => x.f.categoria !== 'OFICIAL');
+    const b5Vars = variaveis.filter(v => v.fonte === 'BOX5' && v.ativo !== false);
+    const b6Vars = variaveis.filter(v => v.fonte === 'BOX6' && v.ativo !== false);
+    const otherInds = formulas.filter(f => sel && f.codigo !== sel.codigo && f.ativo !== false);
+
+    const renderIndBtn = ({ f, idx }) => {
+      const p = M.parseFormula(f.formula);
+      return `<button type="button" class="gov-ind-item ${idx === ST.selectedFormulaIdx ? 'active' : ''}" data-gov-select-formula="${idx}">
+        <div class="gov-ind-item-top">
+          <strong>${esc(f.nome || f.codigo)}</strong>
+          <span class="ger-tag ${p.ok ? 'neutral' : 'bad'}">${esc(p.ok ? (f.unidade || 'num') : 'erro')}</span>
+        </div>
+        <small>${esc(f.formula)}</small>
+      </button>`;
+    };
+
+    return `
+      <div class="gov-studio">
+        <aside class="ger-panel gov-ind-sidebar">
+          <div class="ger-section-head">
+            <div>
+              <h2>Indicadores (${formulas.length})</h2>
+              <p class="ger-sub">Selecione um indicador para inspecionar ou editar sua regra.</p>
+            </div>
+            <button type="button" class="gov-btn sm primary" data-gov-action="add-formula">${govIco('plus')}<span>Criar</span></button>
+          </div>
+          <div class="gov-ind-list">
+            <span class="gov-ind-group-lbl">Indicadores principais do painel (${oficiais.length})</span>
+            ${oficiais.map(renderIndBtn).join('')}
+            ${extras.length ? `<span class="gov-ind-group-lbl">Indicadores complementares (${extras.length})</span>${extras.map(renderIndBtn).join('')}` : ''}
+          </div>
+        </aside>
+
+        <div class="ger-panel gov-editor-panel">
+          ${sel ? `
+            <div class="ger-section-head">
+              <div>
+                <div class="gov-editor-tags">
+                  <span class="ger-tag ${sel.categoria === 'OFICIAL' ? 'doing' : 'neutral'}">${sel.categoria === 'OFICIAL' ? 'Indicador principal' : 'Indicador complementar'}</span>
+                  <span class="ger-tag ${parsedSel.ok && validCheck.ok ? 'good' : 'bad'}">${parsedSel.ok && validCheck.ok ? 'Regra válida' : 'Revisar expressão'}</span>
+                </div>
+                <h2>${esc(sel.nome || sel.codigo)}</h2>
+                <p class="ger-sub">Código técnico na planilha: <code>${esc(sel.codigo)}</code></p>
+              </div>
+              <div class="gov-editor-actions">
+                ${sel.categoria === 'OFICIAL'
+                  ? `<button type="button" class="gov-btn sm" data-gov-action="reset-single-formula" title="Restaurar fórmula original da versão @138">Restaurar padrão</button>`
+                  : `<button type="button" class="gov-btn sm danger" data-gov-action="delete-extra-formula">Remover indicador</button>`}
+                <button type="button" class="gov-btn sm" data-gov-action="simulate" ${ST.busy ? 'disabled' : ''}>Simular impacto</button>
+              </div>
+            </div>
+
+            <div class="gov-form-grid">
+              <div class="gov-field">
+                <label>Nome exibido</label>
+                <input type="text" data-gov-f-prop="nome" value="${esc(sel.nome)}">
+              </div>
+              <div class="gov-field">
+                <label>Código na planilha</label>
+                <input type="text" data-gov-f-prop="codigo" value="${esc(sel.codigo)}" ${sel.categoria === 'OFICIAL' ? 'readonly title="O código dos indicadores principais é preservado para manter o vínculo com os cards do painel"' : ''}>
+              </div>
+              <div class="gov-field">
+                <label>Unidade</label>
+                <input type="text" data-gov-f-prop="unidade" value="${esc(sel.unidade)}" placeholder="%, pts, dias">
+              </div>
+              <div class="gov-field">
+                <label>Casas decimais</label>
+                <select data-gov-f-prop="casas_decimais">
+                  ${[0, 1, 2, 3].map(n => `<option value="${n}"${Number(sel.casas_decimais) === n ? ' selected' : ''}>${n} ${n === 1 ? 'casa' : 'casas'}</option>`).join('')}
+                </select>
+              </div>
+              <div class="gov-field">
+                <label>Sentido de melhoria</label>
+                <select data-gov-f-prop="direcao">
+                  <option value="MAIOR_MELHOR"${sel.direcao !== 'MENOR_MELHOR' ? ' selected' : ''}>Maior é melhor</option>
+                  <option value="MENOR_MELHOR"${sel.direcao === 'MENOR_MELHOR' ? ' selected' : ''}>Menor é melhor</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="gov-field" style="margin-bottom:12px">
+              <label>Nota metodológica (documentação para gestores e auditoria)</label>
+              <input type="text" data-gov-f-prop="descricao" value="${esc(sel.descricao)}">
+            </div>
+
+            <div class="gov-field">
+              <label>Expressão de cálculo — clique para inserir variáveis ou digite (ex.: <code>ARRED((Acoes_Validas / KPIs_Na_Meta); 2)</code>)</label>
+              <textarea id="gov-formula-editor" class="gov-formula-editor" rows="3" data-gov-f-prop="formula" spellcheck="false">${esc(sel.formula)}</textarea>
+            </div>
+
+            ${!parsedSel.ok || !validCheck.ok
+              ? `<div class="gov-notice bad" style="margin-top:10px;margin-bottom:0"><span><b>Erro na expressão:</b> ${esc(!parsedSel.ok ? parsedSel.error : validCheck.errors.join(' · '))}</span></div>`
+              : `<div class="gov-human-reading"><strong>Leitura por extenso:</strong> ${esc(translateFormulaHuman(sel.formula, draft))}</div>`
+            }
+
+            <details class="gov-tech-details">
+              <summary>Inserir variáveis (Box 5 e Box 6), operadores e funções (${b5Vars.length + b6Vars.length})</summary>
+              <div class="gov-palette-section">
+                <span class="gov-palette-head">Plano de ação · Box 5 (clique para inserir)</span>
+                <div class="gov-tokens">
+                  ${b5Vars.map(v => `<button type="button" class="gov-token" title="${esc(v.descricao + ' · Filtro: ' + (v.filtros || 'todas as linhas'))}" data-gov-insert="${esc(v.codigo)}"><span>${esc(v.nome)}</span><code>${esc(v.codigo)}</code></button>`).join('')}
+                </div>
+              </div>
+              <div class="gov-palette-section">
+                <span class="gov-palette-head">Indicadores e preditivas · Box 6 (clique para inserir)</span>
+                <div class="gov-tokens">
+                  ${b6Vars.map(v => `<button type="button" class="gov-token" title="${esc(v.descricao + ' · Filtro: ' + (v.filtros || 'todas as linhas'))}" data-gov-insert="${esc(v.codigo)}"><span>${esc(v.nome)}</span><code>${esc(v.codigo)}</code></button>`).join('')}
+                </div>
+              </div>
+              <div class="gov-palette-section">
+                <span class="gov-palette-head">Operadores, funções e composição</span>
+                <div class="gov-tokens">
+                  ${[' + ', ' - ', ' * ', ' / ', '(', ')', 'ARRED(; 1)', 'SE(; ; )', 'SEERRO(; 0)', 'E(; )', 'OU(; )', 'MIN(; )', 'MAX(; )', 'EVAZIO()', 'NULO'].map(tok =>
+                    `<button type="button" class="gov-token op" data-gov-insert="${esc(tok)}">${esc(tok.trim())}</button>`
+                  ).join('')}
+                  ${otherInds.map(f => `<button type="button" class="gov-token" title="${esc('Indicador: ' + f.nome)}" data-gov-insert="${esc(f.codigo)}"><span>${esc(f.nome)}</span><code>${esc(f.codigo)}</code></button>`).join('')}
+                </div>
+              </div>
+            </details>
+
+            <details class="gov-tech-details">
+              <summary>Ver fórmula equivalente gerada para o Google Sheets (aba ConciliacaoIndicadores)</summary>
+              <div class="gov-tech-code">
+                <span>${esc(sheetsFormulaPreview)}</span>
+                <button type="button" class="gov-btn sm" data-gov-copy="${esc(sheetsFormulaPreview)}">Copiar</button>
+              </div>
+            </details>
+
+            ${ST.simulation ? renderSimulationResult(ST.simulation) : ''}
+
+            <div class="gov-action-bar">
+              <input type="text" id="gov-save-comment" placeholder="Motivo da alteração para registro no histórico (ex.: Ajuste no cálculo de avanço médio)">
+              <button type="button" class="gov-btn" data-gov-action="simulate" ${ST.busy ? 'disabled' : ''}>Simular impacto</button>
+              <button type="button" class="gov-btn primary" data-gov-action="save-governance" ${ST.busy || !validCheck.ok ? 'disabled' : ''}>Salvar e publicar na planilha</button>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSimulationResult(sim) {
+    if (!sim || !sim.ok) {
+      return `<div class="gov-notice bad" style="margin-top:14px"><span>Não foi possível simular: ${esc((sim && sim.errors || []).join(' · '))}</span></div>`;
+    }
+    const inds = (sim.sheetsPreview && sim.sheetsPreview.indicadores) || [];
+    const alteredProjs = (sim.projetos || []).filter(p => p.alterado);
+    return `
+      <div class="gov-sim-block">
+        <div class="ger-section-head">
+          <div>
+            <h3>Comparativo antes vs. depois (${esc(fmtMonth(sim.competencia))})</h3>
+            <p class="ger-sub">Prévia calculada sobre os dados reais da planilha antes de gravar a nova versão.</p>
+          </div>
+          <span class="ger-head-pill">${sim.projetosAfetados} de ${sim.totalProjetos} projeto(s) com variação</span>
+        </div>
+        <div class="ger-scroll">
+          <table class="ger-table" style="min-width:640px">
+            <thead>
+              <tr>
+                <th>Indicador</th>
+                <th>Valor vigente</th>
+                <th>Valor simulado</th>
+                <th>Diferença</th>
+                <th>Coluna Sheets</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${inds.map(it => {
+                const diff = (it.antesPortfolio != null && it.depoisPortfolio != null) ? M.roundHalfAwayFromZero(it.depoisPortfolio - it.antesPortfolio, 2) : null;
+                const changed = it.antesPortfolio !== it.depoisPortfolio;
+                return `<tr class="${changed ? 'is-inspected' : ''}">
+                  <td><strong>${esc(it.nome)}</strong><small>${esc(it.codigo)}</small></td>
+                  <td class="ger-number">${fmtVal(it.antesPortfolio, it.unidade, it.casas_decimais)}</td>
+                  <td class="ger-number"><strong>${fmtVal(it.depoisPortfolio, it.unidade, it.casas_decimais)}</strong></td>
+                  <td class="ger-number">${diff === null ? (changed ? 'Alterado' : '0') : (diff > 0 ? '+' + fmtNum(diff, 2) : fmtNum(diff, 2))}</td>
+                  <td><code>${esc(it.coluna)}</code></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+        ${alteredProjs.length ? `
+          <details class="gov-tech-details" style="background:var(--ger-surface)">
+            <summary>Detalhar variação nos ${alteredProjs.length} projeto(s) impactado(s)</summary>
+            <div class="ger-scroll" style="margin-top:10px;max-height:260px">
+              <table class="ger-table" style="min-width:560px">
+                <thead><tr><th>Projeto</th><th>Índice de Saúde (vigente → simulado)</th><th>Indicador em edição (vigente → simulado)</th></tr></thead>
+                <tbody>
+                  ${alteredProjs.map(p => {
+                    const selCode = (ST.draft.formulas[ST.selectedFormulaIdx] || {}).codigo;
+                    const m = selCode && p.indicadores[selCode];
+                    return `<tr>
+                      <td><strong>${esc(p.codigo)}</strong> — ${esc(p.nome)}</td>
+                      <td class="ger-number">${fmtNum(p.saudeAntes.score, 0)} (${esc(p.saudeAntes.label)}) → <strong>${fmtNum(p.saudeDepois.score, 0)} (${esc(p.saudeDepois.label)})</strong></td>
+                      <td class="ger-number">${m ? `${fmtNum(m.antes, 2)} → <strong>${fmtNum(m.depois, 2)}</strong>` : '—'}</td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  function renderVariablesAndBox6Tab() {
+    const draft = ensureDraft();
+    const params = draft.parametros || [];
+    const vars = draft.variaveis || [];
+    const metaB6 = draft.metadadosBox6 || [];
+    const q = ST.b6Filter.trim().toLowerCase();
+    const isB6Override = m => !!(m.ajustado_manual || m.natureza_override || m.sentido_meta || m.tolerancia_relativa_pct != null);
+    const isB6KeywordBlocked = m => !!(m.barrado_palavra_financeira || m.motivo_bloqueio_auto === 'TERMO_FINANCEIRO' || m.motivo_bloqueio === 'TERMO_FINANCEIRO');
+    const isB6Review = m => !!(m.revisao_sugerida || isB6KeywordBlocked(m));
+    const b6Counts = {
+      ALL: metaB6.length,
+      KEYWORD_BLOCKED: metaB6.filter(isB6KeywordBlocked).length,
+      REVIEW: metaB6.filter(isB6Review).length,
+      OVERRIDES: metaB6.filter(isB6Override).length
+    };
+    const filteredB6 = metaB6.filter(m => {
+      if (ST.b6OnlyOverrides && !isB6Override(m)) return false;
+      if (ST.b6QuickFilter === 'KEYWORD_BLOCKED' && !isB6KeywordBlocked(m)) return false;
+      if (ST.b6QuickFilter === 'REVIEW' && !isB6Review(m)) return false;
+      if (ST.b6QuickFilter === 'OVERRIDES' && !isB6Override(m)) return false;
+      if (!q) return true;
+      return (m.projeto_codigo + ' ' + m.indicador_nome + ' ' + (m.unidade || '') + ' ' + m.natureza_auto + ' ' + (m.motivo_bloqueio || '') + ' ' + (m.termo_detectado || '')).toLowerCase().includes(q);
+    });
+
+    return `
+      <div class="ger-panel">
+        <div class="ger-section-head">
+          <div>
+            <h2>Parâmetros gerais e política financeira</h2>
+            <p class="ger-sub">Limiares do Índice de Saúde, faixas de atraso, tolerância padrão do Box 6 e controle de exibição financeira (aba <code>GovParametrosGerais</code>).</p>
+          </div>
+          <span>${params.length} parâmetros</span>
+        </div>
+        <div class="gov-param-grid">
+          ${params.map((p, idx) => `
+            <div class="gov-param-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                <strong style="font-size:12px">${esc(p.chave)}</strong>
+                ${p.unidade ? `<span class="ger-tag neutral">${esc(p.unidade)}</span>` : ''}
+              </div>
+              ${p.tipo === 'BOOLEAN'
+                ? `<select class="gov-table-input" data-gov-param-idx="${idx}">
+                    <option value="false"${!p.valor || String(p.valor).toUpperCase() === 'NAO' || String(p.valor) === 'false' ? ' selected' : ''}>${p.chave === 'FIN_LIBERAR_CAIXAS' ? 'Bloqueado (exibir R$ 0,00)' : 'Desativado (NAO)'}</option>
+                    <option value="true"${p.valor === true || /^(?:SIM|TRUE|1)$/i.test(String(p.valor)) ? ' selected' : ''}>${p.chave === 'FIN_LIBERAR_CAIXAS' ? 'Liberado' : 'Ativo (SIM)'}</option>
+                  </select>`
+                : `<input type="number" class="gov-table-input" step="1" min="${p.min ?? 0}" max="${p.max ?? 999}" data-gov-param-idx="${idx}" value="${esc(p.valor)}">`
+              }
+              <small>${esc(p.descricao)}</small>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="ger-panel">
+        <div class="ger-section-head" style="flex-wrap:wrap">
+          <div>
+            <h2>Variáveis de contagem e soma da base</h2>
+            <p class="ger-sub">Cada variável filtra linhas de <code>BaseBox5Analitica</code> ou <code>BaseBox6Analitica</code> e é convertida automaticamente em <code>COUNTIFS</code> / <code>SUMIFS</code> na planilha.</p>
+          </div>
+          <button type="button" class="gov-btn sm primary" data-gov-action="add-variable">+ Nova variável</button>
+        </div>
+        <details class="gov-tech-details" style="margin-top:0;margin-bottom:12px">
+          <summary>Consultar colunas disponíveis para filtros (BaseBox5Analitica e BaseBox6Analitica)</summary>
+          <div class="gov-tech-cols">
+            <div><strong>BOX5:</strong> ${M.BOX5_COLUMNS.map(c => `<code>${esc(c.key)}</code>`).join(', ')}</div>
+            <div style="margin-top:4px"><strong>BOX6:</strong> ${M.BOX6_COLUMNS.map(c => `<code>${esc(c.key)}</code>`).join(', ')}</div>
+          </div>
+        </details>
+        <div class="ger-scroll" style="max-height:420px">
+          <table class="ger-table">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Nome legível</th>
+                <th>Base</th>
+                <th>Operação</th>
+                <th>Coluna soma</th>
+                <th style="min-width:260px">Critérios de filtro (coluna=valor; ...)</th>
+                <th>Filtro mensal</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${vars.map((v, idx) => `
+                <tr>
+                  <td><input type="text" class="gov-table-input" data-gov-var-idx="${idx}" data-gov-var-prop="codigo" value="${esc(v.codigo)}"></td>
+                  <td><input type="text" class="gov-table-input" data-gov-var-idx="${idx}" data-gov-var-prop="nome" value="${esc(v.nome)}"></td>
+                  <td>
+                    <select class="gov-table-input" data-gov-var-idx="${idx}" data-gov-var-prop="fonte">
+                      <option value="BOX5"${v.fonte !== 'BOX6' ? ' selected' : ''}>BOX5</option>
+                      <option value="BOX6"${v.fonte === 'BOX6' ? ' selected' : ''}>BOX6</option>
+                    </select>
+                  </td>
+                  <td>
+                    <select class="gov-table-input" data-gov-var-idx="${idx}" data-gov-var-prop="agregacao">
+                      <option value="CONTAGEM"${v.agregacao !== 'SOMA' ? ' selected' : ''}>Contagem</option>
+                      <option value="SOMA"${v.agregacao === 'SOMA' ? ' selected' : ''}>Soma</option>
+                    </select>
+                  </td>
+                  <td><input type="text" class="gov-table-input" data-gov-var-idx="${idx}" data-gov-var-prop="coluna_soma" value="${esc(v.coluna_soma || '')}" placeholder="percentual_efetivo"></td>
+                  <td><input type="text" class="gov-table-input" data-gov-var-idx="${idx}" data-gov-var-prop="filtros" value="${esc(v.filtros)}"></td>
+                  <td>
+                    <select class="gov-table-input" data-gov-var-idx="${idx}" data-gov-var-prop="aplicar_competencia">
+                      <option value="true"${v.aplicar_competencia ? ' selected' : ''}>Sim</option>
+                      <option value="false"${!v.aplicar_competencia ? ' selected' : ''}>Não</option>
+                    </select>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="ger-panel">
+        <div class="ger-section-head" style="flex-wrap:wrap">
+          <div>
+            <h2>Classificação individual de indicadores do Box 6</h2>
+            <p class="ger-sub">Exibe todos os ${metaB6.length} indicadores do catálogo sem corte. Permite auditar bloqueios por palavra-chave, revisar unidades não-padrão e liberar indicadores operacionais com 1 clique.</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <input type="search" id="gov-b6-search" class="gov-table-input" style="width:230px" placeholder="Buscar projeto, indicador ou unidade…" value="${esc(ST.b6Filter)}">
+            <label class="gov-check-chip"><input type="checkbox" id="gov-b6-only-ov"${ST.b6OnlyOverrides ? ' checked' : ''}> Somente ajustados</label>
+            <button type="button" class="gov-btn sm" data-gov-action="sync-catalogo-b6" ${ST.loadingCatalogoB6 || ST.busy ? 'disabled' : ''}>${ST.loadingCatalogoB6 ? 'Carregando…' : 'Atualizar catálogo'}</button>
+          </div>
+        </div>
+        ${metaB6.length ? `<div class="gov-filter-row" role="group" aria-label="Filtro rápido do catálogo Box 6">
+          <button type="button" class="gov-btn sm ${ST.b6QuickFilter === 'ALL' ? 'primary' : ''}" data-gov-b6-qfilter="ALL">Todos (${b6Counts.ALL})</button>
+          <button type="button" class="gov-btn sm ${ST.b6QuickFilter === 'KEYWORD_BLOCKED' ? 'primary' : ''}" data-gov-b6-qfilter="KEYWORD_BLOCKED">Bloqueados por palavra-chave s/ R$ (${b6Counts.KEYWORD_BLOCKED})</button>
+          <button type="button" class="gov-btn sm ${ST.b6QuickFilter === 'REVIEW' ? 'primary' : ''}" data-gov-b6-qfilter="REVIEW">Revisão sugerida (${b6Counts.REVIEW})</button>
+          <button type="button" class="gov-btn sm ${ST.b6QuickFilter === 'OVERRIDES' ? 'primary' : ''}" data-gov-b6-qfilter="OVERRIDES">Com override manual (${b6Counts.OVERRIDES})</button>
+          <span class="gov-filter-count">Exibindo ${filteredB6.length} de ${metaB6.length} indicadores</span>
+        </div>` : ''}
+        ${!metaB6.length
+          ? `<div class="ger-empty">${ST.loadingCatalogoB6 ? 'Sincronizando catálogo de indicadores do Box 6 com os 30 projetos…' : 'Nenhum indicador carregado ainda. Clique em "Atualizar catálogo" para ler os quadros do Box 6.'}</div>`
+          : `<div class="ger-scroll" style="max-height:480px">
+              <table class="ger-table">
+                <thead>
+                  <tr>
+                    <th>Projeto</th>
+                    <th>Tipo</th>
+                    <th>Indicador / Unidade</th>
+                    <th>Meta</th>
+                    <th>Detecção automática / Motivo</th>
+                    <th>Status efetivo</th>
+                    <th>Ajuste manual / Ação rápida</th>
+                    <th>Sentido da meta</th>
+                    <th>Tolerância (%)</th>
+                    <th>Observação de governança</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filteredB6.map(m => {
+                    const realIdx = metaB6.indexOf(m);
+                    const effNat = m.natureza_override || m.natureza_auto || 'OPERACIONAL';
+                    const effIncluido = effNat !== 'FINANCEIRO' && m.incluir_consolidado !== false;
+                    const blockedByKw = isB6KeywordBlocked(m);
+                    const motivoLbl = m.natureza_auto === 'FINANCEIRO'
+                      ? (blockedByKw ? `Palavra-chave s/ R$${m.termo_detectado ? ': ' + m.termo_detectado : ''}` : `R$ explícito${m.termo_detectado ? ': ' + m.termo_detectado : ''}`)
+                      : (m.revisao_sugerida ? 'Unidade requer revisão' : 'Operacional padrão');
+                    return `<tr>
+                      <td><strong>${esc(m.projeto_codigo)}</strong></td>
+                      <td><span class="ger-tag neutral">${esc(m.tipo)}</span></td>
+                      <td><strong>${esc(m.indicador_nome)}</strong>${m.unidade ? `<small style="display:block;color:var(--ger-muted)">Unid.: ${esc(m.unidade)}</small>` : ''}</td>
+                      <td><code>${esc(m.meta_atual)}</code></td>
+                      <td>
+                        <span class="ger-tag ${m.natureza_auto === 'FINANCEIRO' ? 'warn' : 'good'}">${esc(m.natureza_auto)}</span>
+                        <small style="display:block;color:var(--ger-muted);margin-top:3px">${esc(motivoLbl)}</small>
+                      </td>
+                      <td><span class="ger-tag ${effIncluido ? 'good' : 'bad'}">${effIncluido ? 'Incluído' : 'Isolado'}</span></td>
+                      <td style="min-width:175px">
+                        <select class="gov-table-input" data-gov-b6-idx="${realIdx}" data-gov-b6-prop="natureza_override">
+                          <option value=""${!m.natureza_override ? ' selected' : ''}>Seguir automático</option>
+                          <option value="OPERACIONAL"${m.natureza_override === 'OPERACIONAL' ? ' selected' : ''}>Incluir (Operacional)</option>
+                          <option value="FINANCEIRO"${m.natureza_override === 'FINANCEIRO' ? ' selected' : ''}>Isolar (Financeiro)</option>
+                        </select>
+                        ${!effIncluido ? `<button type="button" class="gov-btn sm primary" style="margin-top:5px;width:100%" data-gov-liberar-b6="${realIdx}">Liberar como Operacional</button>` : ''}
+                      </td>
+                      <td>
+                        <select class="gov-table-input" data-gov-b6-idx="${realIdx}" data-gov-b6-prop="sentido_meta">
+                          <option value=""${!m.sentido_meta ? ' selected' : ''}>Padrão</option>
+                          <option value="gte"${m.sentido_meta === 'gte' ? ' selected' : ''}>Maior ou igual (≥)</option>
+                          <option value="lte"${m.sentido_meta === 'lte' ? ' selected' : ''}>Menor ou igual (≤)</option>
+                        </select>
+                      </td>
+                      <td style="width:105px">
+                        <input type="number" class="gov-table-input" step="0.5" min="0" max="100" data-gov-b6-idx="${realIdx}" data-gov-b6-prop="tolerancia_relativa_pct" value="${m.tolerancia_relativa_pct == null ? '' : esc(m.tolerancia_relativa_pct)}" placeholder="Auto">
+                      </td>
+                      <td style="min-width:170px">
+                        <input type="text" class="gov-table-input" data-gov-b6-idx="${realIdx}" data-gov-b6-prop="observacao" value="${esc(m.observacao || '')}" placeholder="Justificativa / nota">
+                      </td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>`
+        }
+
+        <div class="gov-action-bar">
+          <input type="text" id="gov-save-comment-vars" placeholder="Motivo da alteração (ex.: Ajuste de parâmetros, variáveis ou classificação do Box 6)">
+          <button type="button" class="gov-btn primary" data-gov-action="save-governance-vars" ${ST.busy ? 'disabled' : ''}>Salvar parâmetros e variáveis na planilha</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderConciliacaoTab() {
+    const d = ST.data;
+    const conc = d && d.conciliacao;
+    if (!conc) {
+      return `
+        <div class="ger-panel">
+          <div class="ger-section-head">
+            <div>
+              <h2>Conciliação matemática com a planilha Google Sheets</h2>
+              <p class="ger-sub">Compara o cálculo do painel com as fórmulas nativas <code>COUNTIFS</code> / <code>SUMIFS</code> gravadas em <code>ConciliacaoIndicadores</code>.</p>
+            </div>
+            <button type="button" class="gov-btn primary" data-gov-action="sync-conciliacao" ${ST.busy || ST.syncingConc ? 'disabled' : ''}>${ST.syncingConc ? 'Auditando planilha…' : 'Executar conciliação agora'}</button>
+          </div>
+          <div class="ger-empty">${ST.syncingConc ? 'Gravando bases analíticas e conferindo fórmulas diretamente no Google Sheets. Aguarde alguns segundos…' : 'Clique em "Executar conciliação agora" para atualizar BaseBox5Analitica, BaseBox6Analitica e validar Delta = 0 em todos os projetos.'}</div>
+        </div>
+      `;
+    }
+
+    const indsMeta = conc.indicadoresMeta || [];
+    return `
+      <div class="gov-kpi-row">
+        <div class="ger-stat ${conc.ok ? 'accent-good' : 'accent-danger'}">
+          <div class="ger-stat-head"><span>Status de conciliação</span><span class="ger-stat-tag">${conc.ok ? 'Auditado' : 'Atenção'}</span></div>
+          <strong>${conc.ok ? 'Delta = 0' : conc.divergencias + ' divergência(s)'}</strong>
+          <small>Comparação direta entre painel e Google Sheets</small>
+        </div>
+        <div class="ger-stat accent-blue">
+          <div class="ger-stat-head"><span>Ações auditadas</span><span class="ger-stat-tag">Box 5</span></div>
+          <strong>${fmtNum(conc.totalLinhasBox5, 0)}</strong>
+          <small>Registros em BaseBox5Analitica</small>
+        </div>
+        <div class="ger-stat accent-orange">
+          <div class="ger-stat-head"><span>Medições auditadas</span><span class="ger-stat-tag">Box 6</span></div>
+          <strong>${fmtNum(conc.totalLinhasBox6, 0)}</strong>
+          <small>Registros em BaseBox6Analitica</small>
+        </div>
+        <div class="ger-stat accent-portfolio">
+          <div class="ger-stat-head"><span>Última verificação</span><span class="ger-stat-tag">${esc(fmtMonth(conc.competencia))}</span></div>
+          <strong class="ger-stat-val-sm">${esc(fmtTime(conc.sincronizadoEm))}</strong>
+          <small>Versão ativa ${esc(conc.versaoAtivaId || 'V0001')}</small>
+        </div>
+      </div>
+
+      <div class="ger-panel">
+        <div class="ger-section-head">
+          <div>
+            <h2>Conferência por escopo (Painel vs. Google Sheets)</h2>
+            <p class="ger-sub">Cada coluna exibe o número calculado no painel ao lado do valor retornado pelas fórmulas nativas da aba <code>ConciliacaoIndicadores</code>.</p>
+          </div>
+          <div class="gov-editor-actions">
+            <button type="button" class="gov-btn primary" data-gov-action="sync-conciliacao" ${ST.busy || ST.syncingConc ? 'disabled' : ''}>${ST.syncingConc ? 'Recalculando…' : 'Recalcular e auditar planilha'}</button>
+            <a class="gov-btn" href="${esc(conc.conciliacaoUrl)}" target="_blank" rel="noopener"><span>Abrir ConciliacaoIndicadores</span>${govIco('external')}</a>
+          </div>
+        </div>
+        <div class="ger-scroll" style="max-height:560px">
+          <table class="ger-table">
+            <thead>
+              <tr>
+                <th>Escopo / Projeto</th>
+                <th>Situação</th>
+                ${indsMeta.map(im => `<th>${esc(im.nome)}<small style="display:block;font-weight:500;text-transform:none;letter-spacing:0">Painel · Planilha</small></th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${(conc.escopos || []).map(sc => `
+                <tr class="${sc.tipo === 'PORTFOLIO' ? 'is-inspected' : ''}">
+                  <td><strong>${esc(sc.nome)}</strong></td>
+                  <td><span class="ger-tag ${sc.ok ? 'good' : 'bad'}">${sc.ok ? 'Delta = 0' : 'Divergente'}</span></td>
+                  ${indsMeta.map(im => {
+                    const cell = sc.indicadores[im.codigo] || {};
+                    return `<td class="ger-number" style="${!cell.ok ? 'background:var(--status-bad-soft)' : ''}">
+                      <span>${fmtVal(cell.sistema, im.unidade, im.casas_decimais)}</span>
+                      <span style="color:var(--ger-muted)"> · </span>
+                      <strong>${fmtVal(cell.planilha, im.unidade, im.casas_decimais)}</strong>
+                    </td>`;
+                  }).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderTriggersTab() {
+    const draft = ensureDraft();
+    const diag = ST.data && ST.data.alertasTriggers;
+    const tMap = draft.triggers || {};
+    const carteiras = draft.carteiras || [];
+
+    if (!diag) {
+      return `
+        <div class="ger-panel">
+          <div class="ger-section-head">
+            <div>
+              <h2>Rotinas automáticas de alerta e gatilhos do Apps Script</h2>
+              <p class="ger-sub">Inspecionando gatilhos instalados no projeto Apps Script, cota diária de envio e filas de alertas…</p>
+            </div>
+            <button type="button" class="gov-btn sm" data-gov-action="refresh-triggers" ${ST.loadingTriggers ? 'disabled' : ''}>Atualizar diagnóstico</button>
+          </div>
+          <div class="ger-empty">Consultando estado atual dos gatilhos no Google Apps Script…</div>
+        </div>
+      `;
+    }
+
+    const mudAtivo = /^(?:SIM|TRUE|1)$/i.test(String(tMap.MUDANCAS_ATIVO || 'NAO'));
+    const vencAtivo = /^(?:SIM|TRUE|1)$/i.test(String(tMap.VENCIMENTO_ATIVO || 'NAO'));
+    const syncEditAtivo = /^(?:SIM|TRUE|1)$/i.test(String(tMap.SYNC_ON_EDIT_ATIVO || 'SIM'));
+    const perTipo = String(tMap.MUDANCAS_PERIODICIDADE_TIPO || 'MINUTOS').toUpperCase();
+    const perVal = String(tMap.MUDANCAS_PERIODICIDADE_VALOR || '1');
+    const tiposSel = new Set(String(tMap.MUDANCAS_TIPOS_EVENTOS || '').split(',').map(s => s.trim()).filter(Boolean));
+    const horaDiaria = Number(tMap.VENCIMENTO_HORA_DIARIA ?? 8);
+    const filasEntries = Object.entries(diag.filas || {});
+    const algumaFilaVisivel = filasEntries.some(([, f]) => f.existe && f.visivel);
+
+    return `
+      <div class="gov-kpi-row">
+        <div class="ger-stat accent-good">
+          <div class="ger-stat-head"><span>Cota diária de e-mail</span><span class="ger-stat-tag">MailApp</span></div>
+          <strong>${diag.cotaDiariaEmail != null ? fmtNum(diag.cotaDiariaEmail, 0) : '—'}</strong>
+          <small>Disparos restantes hoje</small>
+        </div>
+        <div class="ger-stat accent-blue">
+          <div class="ger-stat-head"><span>Conta remetente</span><span class="ger-stat-tag">Execução</span></div>
+          <strong class="ger-stat-val-sm">${esc(diag.remetenteContaExecutora || '—')}</strong>
+          <small>Titular dos gatilhos ativos</small>
+        </div>
+        <div class="ger-stat accent-orange">
+          <div class="ger-stat-head"><span>Gatilhos instalados</span><span class="ger-stat-tag">ScriptApp</span></div>
+          <strong>${(diag.triggersInstalados || []).length}</strong>
+          <small>Rotinas ativas no projeto</small>
+        </div>
+        <div class="ger-stat ${(diag.triggersOrfaos || []).length ? 'accent-danger' : 'accent-good'}">
+          <div class="ger-stat-head"><span>Gatilhos órfãos</span><span class="ger-stat-tag">${(diag.triggersOrfaos || []).length ? 'Revisar' : 'Limpo'}</span></div>
+          <strong>${(diag.triggersOrfaos || []).length}</strong>
+          <small>Funções fora do padrão vigente</small>
+        </div>
+      </div>
+
+      ${(diag.triggersOrfaos || []).length ? `
+        <div class="gov-notice bad">
+          <span>Foram identificados <b>${diag.triggersOrfaos.length}</b> gatilho(s) legado(s) no Apps Script (${esc(diag.triggersOrfaos.map(o => o.handler).join(', '))}).</span>
+          <button type="button" class="gov-btn sm primary" data-gov-action="clean-orphan-triggers" ${ST.busy ? 'disabled' : ''}>Remover gatilhos órfãos</button>
+        </div>
+      ` : ''}
+
+      <div class="gov-two-col">
+        <div class="ger-panel">
+          <div class="ger-section-head">
+            <div>
+              <h2>Alertas de alterações nos planos e Box 6</h2>
+              <p class="ger-sub">Lê novos eventos do histórico e envia resumo consolidado ao gestor responsável pela carteira.</p>
+            </div>
+            <span class="ger-tag ${diag.estadoMudancas.triggerAtivo ? 'good' : 'warn'}">${diag.estadoMudancas.triggerAtivo ? 'Gatilho ativo' : 'Pausado'}</span>
+          </div>
+
+          <div class="gov-form-grid">
+            <div class="gov-field">
+              <label>Situação</label>
+              <select data-gov-trig-key="MUDANCAS_ATIVO">
+                <option value="SIM"${mudAtivo ? ' selected' : ''}>Ativo</option>
+                <option value="NAO"${!mudAtivo ? ' selected' : ''}>Pausado</option>
+              </select>
+            </div>
+            <div class="gov-field">
+              <label>Unidade de frequência</label>
+              <select data-gov-trig-key="MUDANCAS_PERIODICIDADE_TIPO">
+                <option value="MINUTOS"${perTipo !== 'HORAS' ? ' selected' : ''}>Minutos</option>
+                <option value="HORAS"${perTipo === 'HORAS' ? ' selected' : ''}>Horas</option>
+              </select>
+            </div>
+            <div class="gov-field">
+              <label>Periodicidade</label>
+              <select data-gov-trig-key="MUDANCAS_PERIODICIDADE_VALOR">
+                ${(perTipo === 'HORAS' ? [1, 2, 4, 6, 8, 12, 24] : [1, 5, 10, 15, 30]).map(v =>
+                  `<option value="${v}"${String(v) === perVal ? ' selected' : ''}>A cada ${v} ${perTipo === 'HORAS' ? (v === 1 ? 'hora' : 'horas') : (v === 1 ? 'minuto' : 'minutos')}</option>`
+                ).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="gov-field" style="margin-bottom:14px">
+            <label>Tipos de movimentação monitorados</label>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">
+              ${(diag.todosTiposEventos || []).map(tp => `
+                <label class="gov-check-chip">
+                  <input type="checkbox" data-gov-event-type="${esc(tp)}"${tiposSel.has(tp) ? ' checked' : ''}> ${esc(tp)}
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <button type="button" class="gov-btn sm" data-gov-action="run-mudancas-now" ${ST.busy ? 'disabled' : ''}>Processar fila de alterações agora</button>
+        </div>
+
+        <div class="ger-panel">
+          <div class="ger-section-head">
+            <div>
+              <h2>Avisos preventivos diários de vencimento</h2>
+              <p class="ger-sub">Notifica líderes de projeto e gestores quando ações abertas atingem os prazos de antecedência configurados.</p>
+            </div>
+            <span class="ger-tag ${diag.estadoVencimento.triggerAtivo ? 'good' : 'warn'}">${diag.estadoVencimento.triggerAtivo ? 'Diário ativo' : 'Pausado'}</span>
+          </div>
+
+          <div class="gov-form-grid">
+            <div class="gov-field">
+              <label>Situação</label>
+              <select data-gov-trig-key="VENCIMENTO_ATIVO">
+                <option value="SIM"${vencAtivo ? ' selected' : ''}>Ativo (diário)</option>
+                <option value="NAO"${!vencAtivo ? ' selected' : ''}>Pausado</option>
+              </select>
+            </div>
+            <div class="gov-field">
+              <label>Horário de disparo (Brasília)</label>
+              <select data-gov-trig-key="VENCIMENTO_HORA_DIARIA">
+                ${Array.from({ length: 24 }, (_, h) => `<option value="${h}"${h === horaDiaria ? ' selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}
+              </select>
+            </div>
+            <div class="gov-field">
+              <label>Vínculo automático ao editar planilha</label>
+              <select data-gov-trig-key="SYNC_ON_EDIT_ATIVO">
+                <option value="SIM"${syncEditAtivo ? ' selected' : ''}>Ativo (onEdit)</option>
+                <option value="NAO"${!syncEditAtivo ? ' selected' : ''}>Desativado</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="gov-field" style="margin-bottom:14px">
+            <label>Dias corridos de antecedência antes do prazo (separados por vírgula)</label>
+            <input type="text" data-gov-trig-key="VENCIMENTO_MARCOS_DIAS" value="${esc(tMap.VENCIMENTO_MARCOS_DIAS || '30,21,14,7,5,3,1')}">
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <small style="font-size:11.5px;color:var(--ger-muted)">Última coleta: ${esc(diag.estadoVencimento.ultimaColeta || '—')} · Último envio: ${esc(fmtTime(diag.estadoVencimento.ultimoSucesso))}</small>
+            <button type="button" class="gov-btn sm" data-gov-action="simular-vencimento" ${ST.busy ? 'disabled' : ''}>Simular avisos de hoje</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ger-panel">
+        <div class="ger-section-head" style="flex-wrap:wrap">
+          <div>
+            <h2>Distribuição de projetos por gestor responsável</h2>
+            <p class="ger-sub">Define o destinatário gerencial de cada projeto na aba <code>GovCarteirasProjetos</code>.</p>
+          </div>
+          <datalist id="gov-gestores-emails">
+            ${(diag.gestoresDisponiveis || []).map(g => `<option value="${esc(g.email)}">${esc(g.nome)}</option>`).join('')}
+          </datalist>
+        </div>
+        <div class="ger-scroll" style="max-height:360px">
+          <table class="ger-table">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Projeto</th>
+                <th>Líder</th>
+                <th>Gestor responsável</th>
+                <th>E-mail do gestor</th>
+                <th>Alterações</th>
+                <th>Vencimentos</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${carteiras.map((c, idx) => `
+                <tr>
+                  <td><strong>${esc(c.projeto_codigo)}</strong></td>
+                  <td>${esc(c.projeto_nome)}</td>
+                  <td>${esc(c.lider_nome)}<small>${esc(c.lider_email)}</small></td>
+                  <td><input type="text" class="gov-table-input" data-gov-cart-idx="${idx}" data-gov-cart-prop="gestor_responsavel_nome" value="${esc(c.gestor_responsavel_nome)}"></td>
+                  <td><input type="email" class="gov-table-input" list="gov-gestores-emails" data-gov-cart-idx="${idx}" data-gov-cart-prop="gestor_responsavel_email" value="${esc(c.gestor_responsavel_email)}"></td>
+                  <td>
+                    <select class="gov-table-input" data-gov-cart-idx="${idx}" data-gov-cart-prop="alertas_mudancas_ativo">
+                      <option value="true"${c.alertas_mudancas_ativo !== false ? ' selected' : ''}>Ativo</option>
+                      <option value="false"${c.alertas_mudancas_ativo === false ? ' selected' : ''}>Pausado</option>
+                    </select>
+                  </td>
+                  <td>
+                    <select class="gov-table-input" data-gov-cart-idx="${idx}" data-gov-cart-prop="alertas_vencimento_ativo">
+                      <option value="true"${c.alertas_vencimento_ativo !== false ? ' selected' : ''}>Ativo</option>
+                      <option value="false"${c.alertas_vencimento_ativo === false ? ' selected' : ''}>Pausado</option>
+                    </select>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="gov-action-bar">
+          <input type="text" id="gov-trig-comment" placeholder="Motivo da alteração de agendamento ou carteira (ex.: Periodicidade ajustada para 15 minutos)">
+          <button type="button" class="gov-btn primary" data-gov-action="save-triggers" ${ST.busy ? 'disabled' : ''}>Salvar e aplicar gatilhos</button>
+        </div>
+      </div>
+
+      <div class="ger-panel">
+        <div class="ger-section-head" style="flex-wrap:wrap">
+          <div>
+            <h2>Filas técnicas de envio na planilha</h2>
+            <p class="ger-sub">Acompanhamento de entregas e reenfileiramento manual de itens com falha temporária.</p>
+          </div>
+          <button type="button" class="gov-btn sm" data-gov-action="toggle-filas-vis" data-gov-vis="${algumaFilaVisivel ? '0' : '1'}" ${ST.busy ? 'disabled' : ''}>
+            ${algumaFilaVisivel ? 'Ocultar abas de fila na planilha' : 'Mostrar abas de fila na planilha'}
+          </button>
+        </div>
+
+          <div class="gov-param-grid" style="margin-bottom:14px">
+          ${filasEntries.map(([nome, f]) => `
+            <div class="gov-param-card">
+              <strong>${esc(nome)}</strong>
+              <span class="gov-param-val">${f.existe ? fmtNum(f.total, 0) + ' registro(s)' : 'Não inicializada'}</span>
+              <small>${f.existe ? (Object.entries(f.estados || {}).map(([k, v]) => `${esc(k)}: ${v}`).join(' · ') || 'Sem pendências') : 'Criada automaticamente quando ativada'}</small>
+              ${f.sheetUrl ? `<a class="gov-param-link" href="${esc(f.sheetUrl)}" target="_blank" rel="noopener"><span>Abrir aba na planilha</span>${govIco('external', 12)}</a>` : ''}
+            </div>
+          `).join('')}
+        </div>
+
+        ${(diag.itensCriticos || []).length ? `
+          <div class="ger-scroll" style="max-height:260px">
+            <table class="ger-table">
+              <thead><tr><th>Fila</th><th>Identificador</th><th>Projeto</th><th>Destinatário</th><th>Estado</th><th>Detalhe</th><th>Ação</th></tr></thead>
+              <tbody>
+                ${diag.itensCriticos.map(it => `
+                  <tr>
+                    <td><code>${esc(it.fila)}</code></td>
+                    <td><code>${esc(it.chave.slice(0, 22))}</code></td>
+                    <td>${esc(it.projeto_id)}</td>
+                    <td>${esc(it.destinatario)}</td>
+                    <td><span class="ger-tag warn">${esc(it.estado)}</span></td>
+                    <td><small>${esc(it.erro)}</small></td>
+                    <td><button type="button" class="gov-btn sm primary" data-gov-reprocess-fila="${esc(it.fila)}" data-gov-reprocess-key="${esc(it.chave)}">Reenfileirar</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        ` : `<div class="gov-notice good" style="margin-bottom:0"><span>Nenhum envio retido por falha ou bloqueio nas filas de comunicados.</span></div>`}
+      </div>
+    `;
+  }
+
+  function renderVersoesTab() {
+    const versoes = (ST.data && ST.data.versoes) || [];
+    return `
+      <div class="ger-panel">
+        <div class="ger-section-head" style="flex-wrap:wrap">
+          <div>
+            <h2>Histórico de versões e restauração</h2>
+            <p class="ger-sub">Cada publicação pelo painel ou edição direta nas abas <code>Gov*</code> registra uma versão auditável com restauração imediata.</p>
+          </div>
+          <span>${versoes.length} versão(ões)</span>
+        </div>
+        ${!versoes.length
+          ? `<div class="ger-empty">${ST.loading ? 'Carregando histórico de versões…' : 'Nenhuma versão registrada até o momento.'}</div>`
+          : `<div class="ger-scroll">
+              <table class="ger-table">
+                <thead>
+                  <tr>
+                    <th>Versão</th>
+                    <th>Data e horário</th>
+                    <th>Responsável</th>
+                    <th>Origem</th>
+                    <th>Descrição da mudança</th>
+                    <th>Assinatura</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${versoes.map((v, i) => `
+                    <tr class="${i === 0 ? 'is-inspected' : ''}">
+                      <td><strong>${esc(v.versao_id)}</strong> ${i === 0 ? '<span class="ger-tag good">Vigente</span>' : ''}</td>
+                      <td class="ger-number">${esc(fmtTime(v.data_hora))}</td>
+                      <td>${esc(v.autor_nome || v.autor_email)}<small>${esc(v.autor_email)}</small></td>
+                      <td><span class="ger-tag neutral">${esc(v.origem)}</span></td>
+                      <td>${esc(v.comentario || v.resumo_alteracoes)}</td>
+                      <td><code>${esc(v.hash_config)}</code></td>
+                      <td>
+                        ${i === 0
+                          ? '<span class="gov-muted-note">Em uso</span>'
+                          : `<button type="button" class="gov-btn sm" data-gov-rollback="${esc(v.versao_id)}" ${ST.busy ? 'disabled' : ''}>Restaurar</button>`}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>`
+        }
+      </div>
+
+      <div class="ger-panel">
+        <div class="ger-section-head" style="flex-wrap:wrap">
+          <div>
+            <h2>Exportação técnica estruturada (.json)</h2>
+            <p class="ger-sub">Baixe o dicionário completo de colunas analíticas, variáveis, fórmulas equivalentes do Google Sheets, gatilhos e resultados conciliados para documentação externa ou apoio em análises futuras.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="gov-btn" data-gov-action="copy-ai-prompt">Copiar nota de referência</button>
+            <button type="button" class="gov-btn primary" data-gov-action="export-ai" ${ST.busy ? 'disabled' : ''}>Baixar estrutura (.json)</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderAutomacaoAtivaTab() {
+    const st = ST.ativaStatus;
+    const sim = ST.ativaSim;
+    const rel = sim && sim.relatorio;
+    const tot = rel && rel.totais;
+    const draft = ensureDraft();
+    const tMap = draft.triggers || {};
+    const diarioAtivo = /^(?:SIM|TRUE|1)$/i.test(String((st && st.diarioAtivo ? 'SIM' : tMap.GOV_ATIVA_DIARIO_ATIVO) || 'NAO'));
+    const horaAtiva = Number((st && st.horaDiaria != null) ? st.horaDiaria : (tMap.GOV_ATIVA_HORA_DIARIA ?? 8));
+    const freqHoras = Number((st && st.frequenciaHoras != null) ? st.frequenciaHoras : (tMap.GOV_ATIVA_FREQUENCIA_HORAS ?? 2));
+    const freqTag = freqHoras < 24 ? ('A cada ' + freqHoras + 'h (' + String(horaAtiva).padStart(2, '0') + 'h–18h)') : (String(horaAtiva).padStart(2, '0') + ':00 (1×/dia)');
+
+    const itensBrutos = (rel && Array.isArray(rel.itens)) ? rel.itens : [];
+    const itensFiltrados = itensBrutos.filter(it => {
+      if (ST.ativaNivelFilter === 'ALL') return true;
+      return String(it.nivel) === String(ST.ativaNivelFilter);
+    });
+
+    const nivelTag = n => n === 3 ? 'bad' : (n === 2 ? 'warn' : (n === 1 ? 'info' : 'good'));
+    const rascunhosDesc = (st && Array.isArray(st.rascunhosDescricao)) ? st.rascunhosDescricao : [];
+
+    return `
+      <div class="gov-kpi-row">
+        <div class="ger-stat ${st && st.fridayConfigurado && st.fridayMeta ? 'accent-good' : 'accent-orange'}">
+          <div class="ger-stat-head"><span>PulseBoard WorkOS</span><span class="ger-stat-tag">MCP</span></div>
+          <strong>${st && st.fridayMeta ? 'Quadro vinculado' : (st && st.fridayConfigurado ? 'Token salvo' : 'Pendente')}</strong>
+          <small>${st && st.fridayMeta ? esc(st.fridayMeta.boardNome) : (st && st.fridayTokenMask ? 'Chave: ' + esc(st.fridayTokenMask) : 'Configure o token abaixo')}</small>
+        </div>
+        <div class="ger-stat ${st && st.gchatConfigurado ? 'accent-good' : 'accent-orange'}">
+          <div class="ger-stat-head"><span>Google Chat (Dupla)</span><span class="ger-stat-tag">Webhook</span></div>
+          <strong>${st && st.gchatConfigurado ? 'Conectado' : 'Pendente'}</strong>
+          <small>${st && st.gchatMask ? esc(st.gchatMask) : 'Sem e-mails frios ao líder'}</small>
+        </div>
+        <div class="ger-stat ${st && st.geminiDisponivel ? 'accent-blue' : 'accent-orange'}">
+          <div class="ger-stat-head"><span>Camada Gemini</span><span class="ger-stat-tag">Custo R$ 0</span></div>
+          <strong>${st && st.geminiDisponivel ? 'Pronto (Free Tier)' : 'Sem chave'}</strong>
+          <small>${st && st.paramsResumo && st.paramsResumo.GOV_IA_GEMINI_ATIVO ? 'Ativo para N2/N3 e Briefing' : 'Desativado nos parâmetros'}</small>
+        </div>
+        <div class="ger-stat ${st && st.triggerInstalado ? 'accent-good' : 'accent-orange'}">
+          <div class="ger-stat-head"><span>Rotina Automática</span><span class="ger-stat-tag">${esc(freqTag)}</span></div>
+          <strong>${st && st.triggerInstalado ? 'Ativa (Seg–Sex)' : 'Pausada'}</strong>
+          <small>${st && st.ultimoExec ? ('Última: ' + esc(fmtTime(st.ultimoExec.executadoEm))) : 'Nenhuma execução automática ainda'}</small>
+        </div>
+      </div>
+
+      <div class="gov-two-col">
+        <div class="ger-panel">
+          <div class="ger-section-head">
+            <div>
+              <h2>Conexões externas (Friday + Google Chat)</h2>
+              <p class="ger-sub">Credenciais gravadas com segurança em <code>ScriptProperties</code> (nunca no código nem no cliente).</p>
+            </div>
+            <button type="button" class="gov-btn sm" data-gov-action="goto-params">Editar 17 variáveis</button>
+          </div>
+
+          <div class="gov-field" style="margin-bottom:10px">
+            <label>Token pessoal da API PulseBoard (<code>friday_live_...</code>) ${st && st.fridayTokenMask ? '· Atual: <code>' + esc(st.fridayTokenMask) + '</code>' : ''}</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input type="password" id="gov-ativa-friday-token" class="gov-table-input" style="flex:1;min-width:220px" placeholder="Cole aqui a chave friday_live_... para salvar ou substituir">
+              ${st && st.fridayConfigurado ? `<button type="button" class="gov-btn sm" data-gov-action="clear-ativa-friday" ${ST.busy ? 'disabled' : ''}>Remover</button>` : ''}
+            </div>
+          </div>
+
+          <div class="gov-field" style="margin-bottom:14px">
+            <label>Webhook do Espaço Google Chat (Equipe de Governança) ${st && st.gchatMask ? '· Atual: <code>' + esc(st.gchatMask) + '</code>' : ''}</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input type="password" id="gov-ativa-gchat-webhook" class="gov-table-input" style="flex:1;min-width:220px" placeholder="https://chat.googleapis.com/v1/spaces/...">
+              ${st && st.gchatConfigurado ? `<button type="button" class="gov-btn sm" data-gov-action="clear-ativa-gchat" ${ST.busy ? 'disabled' : ''}>Remover</button>` : ''}
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="gov-btn primary sm" data-gov-action="save-ativa-creds" ${ST.busy ? 'disabled' : ''}>Salvar credenciais</button>
+            <button type="button" class="gov-btn sm" data-gov-action="provisionar-friday-ativa" ${ST.busy ? 'disabled' : ''}>Provisionar Quadro Central no PulseBoard</button>
+            <button type="button" class="gov-btn sm" data-gov-action="testar-gchat-ativa" ${ST.busy ? 'disabled' : ''}>Testar Google Chat</button>
+          </div>
+        </div>
+
+        <div class="ger-panel">
+          <div class="ger-section-head">
+            <div>
+              <h2>Agendamento Automático e Briefing</h2>
+              <p class="ger-sub">Avalia a carteira em dias úteis no horário comercial (excluindo projeto de treino). Às segundas-feiras envia 1 Briefing Semanal no primeiro disparo.</p>
+            </div>
+            <span class="ger-tag ${diarioAtivo ? 'good' : 'warn'}">${diarioAtivo ? 'Automático ativo' : 'Pausado'}</span>
+          </div>
+
+          <div class="gov-form-grid" style="margin-bottom:14px">
+            <div class="gov-field">
+              <label>Rotina automática</label>
+              <select id="gov-ativa-diario-select">
+                <option value="NAO"${!diarioAtivo ? ' selected' : ''}>Pausada (somente manual)</option>
+                <option value="SIM"${diarioAtivo ? ' selected' : ''}>Ativa (segunda a sexta)</option>
+              </select>
+            </div>
+            <div class="gov-field">
+              <label>Frequência (Seg–Sex)</label>
+              <select id="gov-ativa-freq-select">
+                <option value="1"${freqHoras === 1 ? ' selected' : ''}>A cada 1 hora (até 18h)</option>
+                <option value="2"${freqHoras === 2 ? ' selected' : ''}>A cada 2 horas (até 18h)</option>
+                <option value="4"${freqHoras === 4 ? ' selected' : ''}>A cada 4 horas (até 18h)</option>
+                <option value="6"${freqHoras === 6 ? ' selected' : ''}>A cada 6 horas (até 18h)</option>
+                <option value="24"${freqHoras === 24 ? ' selected' : ''}>1× por dia (horário fixo)</option>
+              </select>
+            </div>
+            <div class="gov-field">
+              <label>Horário inicial (Brasília)</label>
+              <select id="gov-ativa-hora-select">
+                ${Array.from({ length: 24 }, (_, h) => `<option value="${h}"${h === horaAtiva ? ' selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="gov-btn sm" data-gov-action="toggle-ativa-diario" ${ST.busy ? 'disabled' : ''}>Aplicar agendamento</button>
+            <button type="button" class="gov-btn sm" data-gov-action="preview-briefing-ativa" ${ST.busy ? 'disabled' : ''}>Prévia Briefing Semanal</button>
+            <button type="button" class="gov-btn sm" data-gov-action="enviar-briefing-ativa" ${ST.busy ? 'disabled' : ''}>Enviar Briefing no Chat</button>
+          </div>
+
+          ${ST.ativaBriefing ? `
+            <div class="gov-notice info" style="margin-top:12px;white-space:pre-line">
+              <span><strong>Prévia do Briefing Semanal:</strong>\n${esc(ST.ativaBriefing)}</span>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+
+      <div class="ger-panel">
+        <div class="ger-section-head" style="flex-wrap:wrap">
+          <div>
+            <h2>Descrições prontas para atualizar no PulseBoard</h2>
+            <p class="ger-sub">Quando um card sofre mudança relevante, o sistema gera aqui o novo título e a nova descrição completa (com Diagnóstico IA) para você copiar e colar no PulseBoard sem poluir os comentários.</p>
+          </div>
+          <span class="ger-tag ${rascunhosDesc.length ? 'warn' : 'good'}">${rascunhosDesc.length ? (rascunhosDesc.length + ' pendente(s)') : 'Tudo em dia'}</span>
+        </div>
+
+        ${rascunhosDesc.length ? rascunhosDesc.map((r, idx) => `
+          <details class="gov-draft-item" ${idx === 0 && rascunhosDesc.length <= 2 ? 'open' : ''}>
+            <summary>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span class="ger-tag ${nivelTag(r.nivel)}">${esc(r.nivelLabel || ('N' + r.nivel))}</span>
+                <strong>${esc(r.rotuloProjeto || r.projetoCodigo)}</strong>
+                <small class="ger-sub">Líder: ${esc(r.liderNome || '—')}</small>
+                ${r.usouIa ? '<span class="ger-tag info">IA atualizada</span>' : ''}
+              </div>
+              <small class="ger-sub">Gerado em ${esc(fmtTime(r.geradoEm))} · clique para expandir</small>
+            </summary>
+            <div class="gov-draft-body">
+              ${r.motivoAlteracao ? `<div class="ger-sub"><strong>O que mudou:</strong> ${esc(r.motivoAlteracao)}</div>` : ''}
+              <div class="gov-field">
+                <label>Novo título do card</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <input type="text" class="gov-table-input" data-gov-draft-title="${esc(r.projetoId)}" value="${esc(r.tituloSugerido || '')}" style="flex:1;min-width:240px">
+                  <button type="button" class="gov-btn sm" data-gov-action="copy-desc-titulo" data-gov-pid="${esc(r.projetoId)}">Copiar título</button>
+                </div>
+              </div>
+              <div class="gov-field">
+                <label>Nova descrição do card (pronta para colar no PulseBoard)</label>
+                <textarea class="gov-draft-textarea" data-gov-draft-body="${esc(r.projetoId)}">${esc(r.descricaoSugerida || '')}</textarea>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center">
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button type="button" class="gov-btn primary sm" data-gov-action="copy-desc-corpo" data-gov-pid="${esc(r.projetoId)}">Copiar descrição</button>
+                  <button type="button" class="gov-btn sm" data-gov-action="regerar-desc-ativa" data-gov-pid="${esc(r.projetoId)}" ${ST.busy ? 'disabled' : ''}>Regerar com IA</button>
+                </div>
+                <button type="button" class="gov-btn sm" data-gov-action="marcar-desc-atualizada" data-gov-pid="${esc(r.projetoId)}" ${ST.busy ? 'disabled' : ''}>Marcar como atualizada no PulseBoard</button>
+              </div>
+            </div>
+          </details>
+        `).join('') : `<div class="ger-empty">Nenhuma descrição pendente de atualização no PulseBoard. Quando um projeto mudar de status ou resolver/abrir pendências críticas, o texto pronto aparecerá aqui automaticamente.</div>`}
+      </div>
+
+      <div class="ger-panel">
+        <div class="ger-section-head" style="flex-wrap:wrap">
+          <div>
+            <h2>Simulador Dry-Run &amp; Execução Manual</h2>
+            <p class="ger-sub">Teste as 17 variáveis sobre a carteira oficial antes de enviar qualquer card ao PulseBoard ou alerta ao Google Chat.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="gov-btn primary" data-gov-action="simular-ativa" ${ST.busy ? 'disabled' : ''}>Simular Agora (Dry-Run)</button>
+            <button type="button" class="gov-btn" data-gov-action="executar-ativa-real" ${ST.busy ? 'disabled' : ''}>Executar Ciclo Real Agora</button>
+            <button type="button" class="gov-btn" data-gov-action="limpar-e-reenviar-ativa" ${ST.busy ? 'disabled' : ''}>Limpar Quadro e Reenviar Tudo</button>
+          </div>
+        </div>
+
+        ${tot ? `
+          <div class="gov-kpi-row" style="margin-bottom:14px">
+            <div class="ger-stat accent-good"><div class="ger-stat-head"><span>N0 · Estável</span></div><strong>${tot.n0}</strong><small>Projetos sem cobrança</small></div>
+            <div class="ger-stat accent-blue"><div class="ger-stat-head"><span>N1 · Radar</span></div><strong>${tot.n1}</strong><small>Check-in leve</small></div>
+            <div class="ger-stat accent-orange"><div class="ger-stat-head"><span>N2 · Alerta</span></div><strong>${tot.n2}</strong><small>Friday + Google Chat</small></div>
+            <div class="ger-stat accent-danger"><div class="ger-stat-head"><span>N3 · Crítico</span></div><strong>${tot.n3}</strong><small>Reunião 15–20 min</small></div>
+            <div class="ger-stat accent-orange"><div class="ger-stat-head"><span>Cards p/ Friday</span></div><strong>${tot.elegiveisFriday}</strong><small>1 por projeto (${tot.totalItens} criticidade(s))</small></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${[
+                ['ALL', 'Todos (' + itensBrutos.length + ')'],
+                ['3', 'N3 Crítico'],
+                ['2', 'N2 Alerta'],
+                ['1', 'N1 Radar']
+              ].map(([k, lbl]) => `<button type="button" class="gov-btn sm ${ST.ativaNivelFilter === k ? 'primary' : ''}" data-gov-ativa-filter="${k}">${lbl}</button>`).join('')}
+            </div>
+            <small class="ger-sub">Data de referência: ${esc(rel.dataReferencia)} · Projeto de treino excluído: ${rel.parametrosEfetivos.GOV_EXCLUIR_PROJETO_TREINO ? 'SIM' : 'NAO'}</small>
+          </div>
+
+          <div class="ger-scroll" style="max-height:460px">
+            <table class="ger-table">
+              <thead>
+                <tr>
+                  <th>Nível</th>
+                  <th>Projeto</th>
+                  <th>Tipo / Item</th>
+                  <th>Motivo objetivo</th>
+                  <th>Atraso / Silêncio</th>
+                  <th>Carteira</th>
+                  <th>Friday</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${itensFiltrados.length ? itensFiltrados.map(it => `
+                  <tr>
+                    <td><span class="ger-tag ${nivelTag(it.nivel)}">${esc(it.nivelLabel)}</span></td>
+                    <td><strong>${esc(it.projetoCodigo)}</strong><small>${esc(it.projetoNome)}</small></td>
+                    <td><strong>${esc(it.tipo)}</strong><small>${esc(it.itemTitulo)}</small></td>
+                    <td>${esc(it.motivo)}</td>
+                    <td class="ger-number">${it.atrasoDias}d / ${it.diasSemMov}d</td>
+                    <td>${esc(it.gestorNome || '—')}<small>Líder: ${esc(it.liderNome)}</small></td>
+                    <td>
+                      <span class="ger-tag ${it.enviarFriday ? 'warn' : 'neutral'}">${it.enviarFriday ? 'Envia card' : 'Só radar'}</span>
+                      ${it.enviarFriday ? `<div style="margin-top:4px"><button type="button" class="gov-btn sm" data-gov-action="regerar-desc-ativa" data-gov-pid="${esc(it.projetoId)}" ${ST.busy ? 'disabled' : ''} title="Gera agora a descrição atualizada (com IA) para copiar e colar no card do PulseBoard">Gerar descrição</button></div>` : ''}
+                    </td>
+                  </tr>
+                `).join('') : '<tr><td colspan="7" class="ger-empty">Nenhum item neste filtro.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        ` : `<div class="ger-empty">Clique em <b>Simular Agora (Dry-Run)</b> para visualizar quais projetos e ações atingiriam N1, N2 ou N3 hoje sem disparar nada para o PulseBoard ou Google Chat.</div>`}
+      </div>
+    `;
+  }
+
+  function render() {
+    ensureSidebarButton();
+    if (!ST.active) return;
+    ensureDraft();
+    syncTheme();
+
+    const errosPlanilha = (ST.data && ST.data.errosPlanilha) || [];
+
+    root.innerHTML = `
+      ${renderHero()}
+      ${ST.loading && !ST.data ? `<div class="gov-notice info"><span>Sincronizando regras vigentes diretamente com a planilha vinculada…</span></div>` : ''}
+      ${ST.flash ? `
+        <div class="gov-notice ${esc(ST.flash.type)}">
+          <span>${esc(ST.flash.text)}</span>
+          ${ST.flash.type === 'bad' ? `<button type="button" class="gov-btn sm" data-gov-action="reload">Tentar novamente</button>` : ''}
+        </div>
+      ` : ''}
+      ${errosPlanilha.length ? `<div class="gov-notice bad"><span><b>Inconsistência detectada na planilha vinculada:</b> ${esc(errosPlanilha.join(' · '))}</span></div>` : ''}
+
+      <nav class="ger-tabs" role="tablist" aria-label="Seções de governança">
+        <button type="button" data-gov-tab="formulas" aria-pressed="${ST.tab === 'formulas'}">Indicadores e fórmulas</button>
+        <button type="button" data-gov-tab="variaveis" aria-pressed="${ST.tab === 'variaveis'}">Variáveis da base e Box 6</button>
+        <button type="button" data-gov-tab="conciliacao" aria-pressed="${ST.tab === 'conciliacao'}">Conciliação na planilha</button>
+        <button type="button" data-gov-tab="triggers" aria-pressed="${ST.tab === 'triggers'}">Alertas e automação</button>
+        <button type="button" data-gov-tab="automacao" aria-pressed="${ST.tab === 'automacao'}">Automação Ativa</button>
+        <button type="button" data-gov-tab="versoes" aria-pressed="${ST.tab === 'versoes'}">Histórico de versões</button>
+      </nav>
+
+      ${ST.tab === 'formulas' ? renderFormulasTab()
+        : ST.tab === 'variaveis' ? renderVariablesAndBox6Tab()
+        : ST.tab === 'conciliacao' ? renderConciliacaoTab()
+        : ST.tab === 'triggers' ? renderTriggersTab()
+        : ST.tab === 'automacao' ? renderAutomacaoAtivaTab()
+        : renderVersoesTab()}
+    `;
+  }
+
+  async function runBusy(msg, taskFn) {
+    ST.busy = true;
+    ST.flash = { type: 'info', text: msg };
+    render();
+    try {
+      await taskFn();
+    } catch (err) {
+      ST.flash = { type: 'bad', text: err.message };
+    } finally {
+      ST.busy = false;
+      render();
+    }
+  }
+
+  root.addEventListener('input', ev => {
+    const t = ev.target;
+    const draft = ensureDraft();
+
+    if (t.dataset.govFProp) {
+      const sel = draft.formulas[ST.selectedFormulaIdx];
+      if (!sel) return;
+      ST.dirtyDraft = true;
+      const prop = t.dataset.govFProp;
+      sel[prop] = prop === 'casas_decimais' ? Number(t.value) : t.value;
+      if (prop === 'formula') {
+        const pos = t.selectionStart;
+        render();
+        const nextEd = root.querySelector('#gov-formula-editor');
+        if (nextEd) { nextEd.focus(); try { nextEd.setSelectionRange(pos, pos); } catch (_) {} }
+      }
+      return;
+    }
+
+    if (t.id === 'gov-b6-search') {
+      ST.b6Filter = t.value;
+      render();
+      const sInput = root.querySelector('#gov-b6-search');
+      if (sInput) { sInput.focus(); try { sInput.setSelectionRange(sInput.value.length, sInput.value.length); } catch (_) {} }
+      return;
+    }
+
+    if (t.dataset.govParamIdx !== undefined) {
+      const p = draft.parametros[Number(t.dataset.govParamIdx)];
+      if (p) {
+        ST.dirtyDraft = true;
+        p.valor = p.tipo === 'BOOLEAN' ? (t.value === 'true') : Number(t.value);
+      }
+      return;
+    }
+
+    if (t.dataset.govVarIdx !== undefined) {
+      const v = draft.variaveis[Number(t.dataset.govVarIdx)];
+      const prop = t.dataset.govVarProp;
+      if (v && prop) {
+        ST.dirtyDraft = true;
+        v[prop] = prop === 'aplicar_competencia' ? (t.value === 'true') : t.value;
+      }
+      return;
+    }
+
+    if (t.dataset.govB6Idx !== undefined) {
+      const m = draft.metadadosBox6[Number(t.dataset.govB6Idx)];
+      const prop = t.dataset.govB6Prop;
+      if (m && prop) {
+        ST.dirtyDraft = true;
+        if (prop === 'tolerancia_relativa_pct') {
+          m[prop] = t.value === '' ? null : Number(t.value);
+        } else {
+          m[prop] = t.value;
+          if (prop === 'natureza_override') {
+            m.incluir_consolidado = t.value === 'FINANCEIRO' ? false : t.value === 'OPERACIONAL' ? true : null;
+          }
+        }
+      }
+      return;
+    }
+
+    if (t.dataset.govTrigKey) {
+      ST.dirtyDraft = true;
+      draft.triggers[t.dataset.govTrigKey] = t.value;
+      if (t.dataset.govTrigKey === 'MUDANCAS_PERIODICIDADE_TIPO') {
+        draft.triggers.MUDANCAS_PERIODICIDADE_VALOR = '1';
+        render();
+      }
+      return;
+    }
+
+    if (t.dataset.govCartIdx !== undefined) {
+      const c = draft.carteiras[Number(t.dataset.govCartIdx)];
+      const prop = t.dataset.govCartProp;
+      if (c && prop) {
+        ST.dirtyDraft = true;
+        if (prop === 'alertas_mudancas_ativo' || prop === 'alertas_vencimento_ativo') {
+          c[prop] = t.value === 'true';
+        } else {
+          c[prop] = t.value;
+          if (prop === 'gestor_responsavel_email') {
+            const match = ((ST.data && ST.data.alertasTriggers && ST.data.alertasTriggers.gestoresDisponiveis) || []).find(g => g.email === t.value.trim().toLowerCase());
+            if (match) { c.gestor_responsavel_nome = match.nome; render(); }
+          }
+        }
+      }
+    }
+  });
+
+  root.addEventListener('change', ev => {
+    const t = ev.target;
+    const draft = ensureDraft();
+
+    if (t.id === 'gov-b6-only-ov') {
+      ST.b6OnlyOverrides = !!t.checked;
+      render();
+      return;
+    }
+
+    if (t.id === 'gov-comp-select') {
+      ST.competencia = t.value;
+      runBusy('Atualizando conciliação para a competência ' + fmtMonth(ST.competencia) + '…', async () => {
+        const conc = await rpc('sincronizarConciliacaoSheets', ST.competencia);
+        if (ST.data) {
+          ST.data.conciliacao = conc;
+          ST.data.conciliacaoPendente = false;
+        }
+        ST.flash = { type: 'good', text: 'Competência ' + fmtMonth(ST.competencia) + ' recalculada e conferida na planilha.' };
+      });
+      return;
+    }
+
+    if (t.dataset.govEventType) {
+      ST.dirtyDraft = true;
+      const current = new Set(String(draft.triggers.MUDANCAS_TIPOS_EVENTOS || '').split(',').map(s => s.trim()).filter(Boolean));
+      if (t.checked) current.add(t.dataset.govEventType); else current.delete(t.dataset.govEventType);
+      draft.triggers.MUDANCAS_TIPOS_EVENTOS = Array.from(current).join(',');
+      return;
+    }
+
+    if (t.tagName === 'SELECT' && (t.dataset.govFProp || t.dataset.govParamIdx !== undefined || t.dataset.govVarIdx !== undefined || t.dataset.govB6Idx !== undefined || t.dataset.govTrigKey || t.dataset.govCartIdx !== undefined)) {
+      t.dispatchEvent(new Event('input', { bubbles: true }));
+      render();
+    }
+  });
+
+  root.addEventListener('click', ev => {
+    const draft = ensureDraft();
+
+    const btnTab = ev.target.closest('[data-gov-tab]');
+    if (btnTab) {
+      ST.tab = btnTab.dataset.govTab;
+      render();
+      ensureBackgroundHydration();
+      return;
+    }
+
+    const btnB6Q = ev.target.closest('[data-gov-b6-qfilter]');
+    if (btnB6Q) {
+      ST.b6QuickFilter = btnB6Q.dataset.govB6Qfilter || 'ALL';
+      render();
+      return;
+    }
+
+    const btnAtivaF = ev.target.closest('[data-gov-ativa-filter]');
+    if (btnAtivaF) {
+      ST.ativaNivelFilter = btnAtivaF.dataset.govAtivaFilter || 'ALL';
+      render();
+      return;
+    }
+
+    const btnLiberar = ev.target.closest('[data-gov-liberar-b6]');
+    if (btnLiberar) {
+      const m = draft.metadadosBox6[Number(btnLiberar.dataset.govLiberarB6)];
+      if (m) {
+        ST.dirtyDraft = true;
+        m.natureza_override = 'OPERACIONAL';
+        m.incluir_consolidado = true;
+        if (!m.observacao) m.observacao = 'Liberado manualmente como indicador operacional pela governança.';
+        ST.flash = { type: 'good', text: 'Indicador "' + m.indicador_nome + '" (' + m.projeto_codigo + ') marcado como Operacional. Salve para gravar na planilha.' };
+        render();
+      }
+      return;
+    }
+
+    const btnCopy = ev.target.closest('[data-gov-copy]');
+    if (btnCopy) {
+      if (navigator.clipboard) navigator.clipboard.writeText(btnCopy.dataset.govCopy || '');
+      ST.flash = { type: 'good', text: 'Fórmula copiada para a área de transferência.' };
+      render();
+      return;
+    }
+
+    const btnSelF = ev.target.closest('[data-gov-select-formula]');
+    if (btnSelF) {
+      ST.selectedFormulaIdx = Number(btnSelF.dataset.govSelectFormula);
+      render();
+      return;
+    }
+
+    const btnIns = ev.target.closest('[data-gov-insert]');
+    if (btnIns) {
+      const sel = draft.formulas[ST.selectedFormulaIdx];
+      const ed = root.querySelector('#gov-formula-editor');
+      if (sel && ed) {
+        ST.dirtyDraft = true;
+        const start = ed.selectionStart ?? sel.formula.length;
+        const end = ed.selectionEnd ?? sel.formula.length;
+        const tok = btnIns.dataset.govInsert;
+        sel.formula = sel.formula.slice(0, start) + tok + sel.formula.slice(end);
+        render();
+        const nextEd = root.querySelector('#gov-formula-editor');
+        if (nextEd) {
+          nextEd.focus();
+          const cursor = start + tok.length;
+          try { nextEd.setSelectionRange(cursor, cursor); } catch (_) {}
+        }
+      }
+      return;
+    }
+
+    const btnReproc = ev.target.closest('[data-gov-reprocess-fila]');
+    if (btnReproc) {
+      const fila = btnReproc.dataset.govReprocessFila;
+      const key = btnReproc.dataset.govReprocessKey;
+      if (!confirm('Confirma reenfileirar o item "' + key + '" na fila ' + fila + '?')) return;
+      runBusy('Reenfileirando item ' + key + '…', async () => {
+        const diag = await rpc('reprocessarItemAlerta', fila, key);
+        if (ST.data) ST.data.alertasTriggers = diag;
+        ST.flash = { type: 'good', text: 'Item reenfileirado para novo envio.' };
+      });
+      return;
+    }
+
+    const btnRollback = ev.target.closest('[data-gov-rollback]');
+    if (btnRollback) {
+      const vid = btnRollback.dataset.govRollback;
+      if (!confirm('Deseja restaurar a versão ' + vid + ' na planilha vinculada e no painel?')) return;
+      runBusy('Restaurando versão ' + vid + ' e reconciliando planilha…', async () => {
+        await rpc('restaurarVersaoGovernanca', vid, 'Restauração da versão ' + vid, ST.competencia);
+        ST.dirtyDraft = false;
+        if (window.A3Gestao && typeof window.A3Gestao.invalidate === 'function') window.A3Gestao.invalidate();
+        await loadFullGovernance(ST.competencia, true);
+        ST.flash = { type: 'good', text: 'Versão ' + vid + ' restaurada e conciliada com sucesso.' };
+      });
+      return;
+    }
+
+    const actionEl = ev.target.closest('[data-gov-action]');
+    if (!actionEl) return;
+    const act = actionEl.dataset.govAction;
+
+    if (act === 'back-dashboard') { closePanel(true); return; }
+    if (act === 'reload') { loadFullGovernance(ST.competencia, true); return; }
+
+    if (act === 'refresh-triggers') {
+      ST.loadingTriggers = true;
+      render();
+      rpc('getDiagnosticoTriggers')
+        .then(diag => { if (ST.data && diag) ST.data.alertasTriggers = diag; })
+        .catch(err => { ST.flash = { type: 'bad', text: err.message }; })
+        .finally(() => { ST.loadingTriggers = false; render(); });
+      return;
+    }
+
+    if (act === 'sync-catalogo-b6') {
+      ST.loadingCatalogoB6 = true;
+      render();
+      rpc('sincronizarCatalogoBox6')
+        .then(lista => {
+          if (Array.isArray(lista)) {
+            if (ST.data) { ST.data.catalogoBox6Pendente = false; ST.data.config.metadadosBox6 = lista; }
+            draft.metadadosBox6 = JSON.parse(JSON.stringify(lista));
+            ST.flash = { type: 'good', text: 'Catálogo do Box 6 atualizado (' + lista.length + ' indicadores mapeados).' };
+          }
+        })
+        .catch(err => { ST.flash = { type: 'bad', text: err.message }; })
+        .finally(() => { ST.loadingCatalogoB6 = false; render(); });
+      return;
+    }
+
+    if (act === 'add-formula') {
+      ST.dirtyDraft = true;
+      const idxNew = draft.formulas.length + 1;
+      draft.formulas.push({
+        codigo: 'indicador_complementar_' + idxNew,
+        nome: 'Indicador complementar ' + idxNew,
+        categoria: 'EXTRA',
+        unidade: '%',
+        casas_decimais: 1,
+        direcao: 'MAIOR_MELHOR',
+        formula: 'ARRED((Acoes_Concluidas / Acoes_Validas) * 100; 1)',
+        ativo: true,
+        descricao: 'Indicador complementar adicionado pela gestão'
+      });
+      ST.selectedFormulaIdx = draft.formulas.length - 1;
+      render();
+      return;
+    }
+
+    if (act === 'delete-extra-formula') {
+      const sel = draft.formulas[ST.selectedFormulaIdx];
+      if (sel && sel.categoria !== 'OFICIAL') {
+        ST.dirtyDraft = true;
+        draft.formulas.splice(ST.selectedFormulaIdx, 1);
+        ST.selectedFormulaIdx = 0;
+        render();
+      }
+      return;
+    }
+
+    if (act === 'reset-single-formula') {
+      const sel = draft.formulas[ST.selectedFormulaIdx];
+      const def = M.DEFAULT_FORMULAS.find(d => d.codigo === (sel && sel.codigo));
+      if (sel && def) {
+        ST.dirtyDraft = true;
+        sel.formula = def.formula;
+        sel.unidade = def.unidade;
+        sel.casas_decimais = def.casas_decimais;
+        render();
+      }
+      return;
+    }
+
+    if (act === 'add-variable') {
+      ST.dirtyDraft = true;
+      const n = draft.variaveis.length + 1;
+      draft.variaveis.push({
+        codigo: 'Variavel_Base_' + n,
+        nome: 'Variável personalizada ' + n,
+        fonte: 'BOX5',
+        agregacao: 'CONTAGEM',
+        coluna_soma: '',
+        filtros: 'elegivel_execucao=SIM',
+        aplicar_competencia: false,
+        ativo: true,
+        descricao: 'Variável personalizada sobre a base analítica'
+      });
+      render();
+      return;
+    }
+
+    if (act === 'simulate') {
+      runBusy('Calculando comparativo antes vs. depois nos 30 projetos…', async () => {
+        ST.simulation = await rpc('simularGovernanca', draft, ST.competencia);
+        ST.flash = ST.simulation.ok
+          ? { type: 'good', text: 'Simulação concluída: ' + ST.simulation.projetosAfetados + ' projeto(s) apresentam variação.' }
+          : { type: 'bad', text: (ST.simulation.errors || []).join(' · ') };
+      });
+      return;
+    }
+
+    if (act === 'save-governance' || act === 'save-governance-vars') {
+      const cInput = root.querySelector(act === 'save-governance' ? '#gov-save-comment' : '#gov-save-comment-vars');
+      const comentario = (cInput && cInput.value.trim()) || 'Atualização de regras e parâmetros publicada pela governança';
+      runBusy('Gravando abas na planilha, registrando versão e conferindo fórmulas no Google Sheets…', async () => {
+        const res = await rpc('aplicarGovernanca', draft, comentario, ST.competencia);
+        ST.dirtyDraft = false;
+        if (window.A3Gestao && typeof window.A3Gestao.invalidate === 'function') window.A3Gestao.invalidate();
+        await loadFullGovernance(ST.competencia, true);
+        if (ST.data && res && res.conciliacao) {
+          ST.data.conciliacao = res.conciliacao;
+          ST.data.conciliacaoPendente = false;
+        }
+        ST.flash = { type: 'good', text: 'Regras publicadas na versão ' + res.versaoId + ' e conciliadas na planilha (Delta = 0).' };
+      });
+      return;
+    }
+
+    if (act === 'sync-conciliacao') {
+      runBusy('Atualizando BaseBox5Analitica, BaseBox6Analitica e auditando fórmulas na planilha…', async () => {
+        const conc = await rpc('sincronizarConciliacaoSheets', ST.competencia);
+        if (ST.data) {
+          ST.data.conciliacao = conc;
+          ST.data.conciliacaoPendente = false;
+        }
+        ST.flash = { type: conc.ok ? 'good' : 'bad', text: conc.ok ? 'Conciliação confirmada: 100% dos indicadores com Delta = 0.' : ('Foram identificadas ' + conc.divergencias + ' divergência(s) na conferência.') };
+      });
+      return;
+    }
+
+    if (act === 'clean-orphan-triggers') {
+      runBusy('Removendo gatilhos órfãos no Apps Script…', async () => {
+        const res = await rpc('gerenciarTriggersAlertas', 'LIMPAR_ORFAOS', {});
+        if (ST.data) ST.data.alertasTriggers = res.alertasTriggers;
+        ST.flash = { type: 'good', text: res.removidos + ' gatilho(s) órfão(s) removido(s).' };
+      });
+      return;
+    }
+
+    if (act === 'save-triggers') {
+      const comment = (root.querySelector('#gov-trig-comment') || {}).value || 'Atualização de agendamento de alertas e carteiras';
+      runBusy('Salvando configuração na planilha e aplicando gatilhos no Apps Script…', async () => {
+        const res = await rpc('gerenciarTriggersAlertas', 'SALVAR_E_APLICAR', {
+          triggers: draft.triggers,
+          carteiras: draft.carteiras,
+          comentario: comment
+        });
+        ST.dirtyDraft = false;
+        if (ST.data) {
+          ST.data.alertasTriggers = res.alertasTriggers;
+          ST.data.versoes = res.versoes;
+          ST.data.versaoAtivaId = res.versaoId;
+        }
+        ST.flash = { type: 'good', text: 'Agendamento e carteiras atualizados (' + res.versaoId + ').' };
+      });
+      return;
+    }
+
+    if (act === 'run-mudancas-now') {
+      runBusy('Processando fila de alterações…', async () => {
+        const res = await rpc('gerenciarTriggersAlertas', 'EXECUTAR_AGORA_MUDANCAS', {});
+        if (ST.data) ST.data.alertasTriggers = res.alertasTriggers;
+        ST.flash = { type: 'good', text: 'Ciclo de alterações executado com sucesso.' };
+      });
+      return;
+    }
+
+    if (act === 'simular-vencimento') {
+      runBusy('Verificando ações elegíveis para aviso preventivo hoje (sem envio de e-mail)…', async () => {
+        const res = await rpc('gerenciarTriggersAlertas', 'SIMULAR_VENCIMENTO_HOJE', {});
+        if (ST.data) ST.data.alertasTriggers = res.alertasTriggers;
+        ST.flash = { type: 'good', text: 'Data ' + res.simulacao.data + ': ' + res.simulacao.novosAvisosPrevistos + ' aviso(s) elegível(is) e ' + res.simulacao.problemasDados + ' pendência(s) cadastral(is).' };
+      });
+      return;
+    }
+
+    if (act === 'toggle-filas-vis') {
+      const vis = actionEl.dataset.govVis === '1';
+      runBusy((vis ? 'Exibindo' : 'Ocultando') + ' abas de fila na planilha…', async () => {
+        const diag = await rpc('alternarVisibilidadeFilasAlertas', vis);
+        if (ST.data) ST.data.alertasTriggers = diag;
+        ST.flash = { type: 'good', text: vis ? 'Abas de fila visíveis na planilha.' : 'Abas técnicas de fila ocultadas na planilha.' };
+      });
+      return;
+    }
+
+    if (act === 'export-ai') {
+      runBusy('Gerando arquivo estruturado da governança e conciliação…', async () => {
+        const pkg = await rpc('exportarSnapshotIA', ST.competencia);
+        const blob = new Blob([JSON.stringify(pkg, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'governanca-a3-' + (ST.competencia || 'TODOS') + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        ST.flash = { type: 'good', text: 'Arquivo governanca-a3-' + (ST.competencia || 'TODOS') + '.json exportado.' };
+      });
+      return;
+    }
+
+    if (act === 'copy-ai-prompt') {
+      const txt = 'Anexo o arquivo governanca-a3.json da Plataforma A3 Vértice OOH contendo BaseBox5Analitica, BaseBox6Analitica, GovVariaveisBase e GovFormulasIndicadores. Proponha o ajuste de fórmula compatível com a gramática do motor e Delta = 0 no Google Sheets para: ';
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      ST.flash = { type: 'good', text: 'Nota de referência copiada para a área de transferência.' };
+      render();
+      return;
+    }
+
+    if (act === 'goto-params') {
+      ST.tab = 'variaveis';
+      render();
+      ensureBackgroundHydration();
+      return;
+    }
+
+    if (act === 'save-ativa-creds') {
+      const fInput = root.querySelector('#gov-ativa-friday-token');
+      const gInput = root.querySelector('#gov-ativa-gchat-webhook');
+      const fridayToken = fInput ? fInput.value.trim() : '';
+      const gchatWebhook = gInput ? gInput.value.trim() : '';
+      if (!fridayToken && !gchatWebhook) {
+        ST.flash = { type: 'warn', text: 'Informe o Token Friday ou o Webhook do Google Chat para salvar.' };
+        render();
+        return;
+      }
+      runBusy('Salvando credenciais com segurança no Apps Script…', async () => {
+        ST.ativaStatus = await rpc('govAtivaSalvarConfiguracao', { fridayToken, gchatWebhook });
+        ST.flash = { type: 'good', text: 'Credenciais salvas em ScriptProperties com segurança.' };
+      });
+      return;
+    }
+
+    if (act === 'clear-ativa-friday' || act === 'clear-ativa-gchat') {
+      const isF = act === 'clear-ativa-friday';
+      if (!confirm('Remover ' + (isF ? 'o Token do PulseBoard' : 'o Webhook do Google Chat') + ' salvo?')) return;
+      runBusy('Removendo credencial…', async () => {
+        ST.ativaStatus = await rpc('govAtivaSalvarConfiguracao', isF ? { limparFridayToken: true } : { limparGchatWebhook: true });
+        ST.flash = { type: 'good', text: 'Credencial removida.' };
+      });
+      return;
+    }
+
+    if (act === 'provisionar-friday-ativa') {
+      runBusy('Criando ou vinculando o Quadro Central da Governança no PulseBoard…', async () => {
+        const res = await rpc('govAtivaProvisionarQuadroFriday', {});
+        if (res && res.status) ST.ativaStatus = res.status;
+        ST.flash = { type: 'good', text: 'Quadro Central no PulseBoard pronto: ' + ((res.fridayMeta && res.fridayMeta.boardNome) || 'Radar da Dupla') + '.' };
+      });
+      return;
+    }
+
+    if (act === 'testar-gchat-ativa') {
+      runBusy('Enviando mensagem de teste ao Espaço Google Chat…', async () => {
+        await rpc('govAtivaTestarGoogleChat');
+        ST.flash = { type: 'good', text: 'Mensagem de teste entregue no Google Chat.' };
+      });
+      return;
+    }
+
+    if (act === 'toggle-ativa-diario') {
+      const ativoVal = (root.querySelector('#gov-ativa-diario-select') || {}).value || 'NAO';
+      const horaVal = (root.querySelector('#gov-ativa-hora-select') || {}).value || '8';
+      const freqVal = (root.querySelector('#gov-ativa-freq-select') || {}).value || '2';
+      draft.triggers.GOV_ATIVA_DIARIO_ATIVO = ativoVal;
+      draft.triggers.GOV_ATIVA_HORA_DIARIA = horaVal;
+      draft.triggers.GOV_ATIVA_FREQUENCIA_HORAS = freqVal;
+      const descFreq = Number(freqVal) < 24 ? ('a cada ' + freqVal + 'h (' + String(horaVal).padStart(2, '0') + 'h–18h)') : ('1×/dia às ' + String(horaVal).padStart(2, '0') + ':00');
+      runBusy('Atualizando agendamento da Governança Ativa…', async () => {
+        const res = await rpc('gerenciarTriggersAlertas', 'SALVAR_E_APLICAR', {
+          triggers: draft.triggers,
+          carteiras: draft.carteiras,
+          comentario: 'Agendamento da Governança Ativa (' + ativoVal + ' · ' + descFreq + ')'
+        });
+        if (ST.data && res && res.alertasTriggers) ST.data.alertasTriggers = res.alertasTriggers;
+        ST.ativaStatus = await rpc('govAtivaObterStatus');
+        ST.flash = { type: 'good', text: 'Rotina automática ' + (ativoVal === 'SIM' ? ('ativada: ' + descFreq) : 'pausada') + '.' };
+      });
+      return;
+    }
+
+    if (act === 'copy-desc-titulo' || act === 'copy-desc-corpo') {
+      const pid = actionEl.dataset.govPid || '';
+      const sel = act === 'copy-desc-titulo'
+        ? '[data-gov-draft-title="' + pid.replace(/"/g, '\\"') + '"]'
+        : '[data-gov-draft-body="' + pid.replace(/"/g, '\\"') + '"]';
+      const el = root.querySelector(sel);
+      const val = el ? el.value : '';
+      if (navigator.clipboard && val) navigator.clipboard.writeText(val);
+      ST.flash = { type: 'good', text: (act === 'copy-desc-titulo' ? 'Título' : 'Descrição') + ' copiado(a)! Agora basta colar no card do PulseBoard.' };
+      render();
+      return;
+    }
+
+    if (act === 'regerar-desc-ativa') {
+      const pid = actionEl.dataset.govPid || '';
+      if (!pid) return;
+      runBusy('Gerando nova descrição atualizada com IA Gemini…', async () => {
+        const res = await rpc('govAtivaRegerarRascunhoDescricao', pid);
+        if (res && res.status) ST.ativaStatus = res.status;
+        ST.flash = { type: 'good', text: 'Nova descrição gerada em "Descrições prontas para atualizar no PulseBoard".' };
+      });
+      return;
+    }
+
+    if (act === 'marcar-desc-atualizada') {
+      const pid = actionEl.dataset.govPid || '';
+      if (!pid) return;
+      runBusy('Confirmando atualização e ajustando status no PulseBoard…', async () => {
+        const res = await rpc('govAtivaMarcarDescricaoAtualizada', pid);
+        if (res && res.status) ST.ativaStatus = res.status;
+        ST.flash = {
+          type: 'good',
+          text: res && res.fridayAtualizado
+            ? 'Marcada como atualizada e coluna "Descrição PulseBoard" alterada para Em dia.'
+            : 'Descrição removida da fila de pendências.'
+        };
+      });
+      return;
+    }
+
+    if (act === 'simular-ativa') {
+      runBusy('Simulando a régua da Governança Ativa sobre todos os projetos (Dry-Run)…', async () => {
+        ST.ativaSim = await rpc('govAtivaSimular');
+        const t = ST.ativaSim && ST.ativaSim.relatorio && ST.ativaSim.relatorio.totais;
+        ST.flash = { type: 'good', text: 'Simulação concluída: ' + (t ? (t.n3 + ' N3, ' + t.n2 + ' N2, ' + t.n1 + ' N1 e ' + t.n0 + ' N0.') : 'pronto.') };
+      });
+      return;
+    }
+
+    if (act === 'executar-ativa-real') {
+      if (!confirm('Executar ciclo real agora? Isso criará/atualizará cards no PulseBoard e enviará alertas no Google Chat.')) return;
+      runBusy('Executando Governança Ativa (Friday + Google Chat + Gemini)…', async () => {
+        let totalCriados = 0, totalEscalados = 0, totalAtualizados = 0, totalResolvidos = 0, totalChat = 0;
+        let pendentes = 0;
+        let erros = [];
+        let ultimoRes = null;
+        for (let passo = 0; passo < 10; passo++) {
+          const res = await rpc('govAtivaExecutarCicloManual');
+          ultimoRes = res;
+          const f = res.friday || {};
+          if (f.executado === false) {
+            ST.ativaStatus = await rpc('govAtivaObterStatus');
+            ST.flash = { type: 'warn', text: f.motivo || 'Quadro Central no PulseBoard ainda não provisionado.' };
+            return;
+          }
+          totalCriados += (f.criados || []).length;
+          totalEscalados += (f.escalados || []).length;
+          totalAtualizados += (f.atualizados || 0);
+          totalResolvidos += (f.resolvidos || 0);
+          totalChat += (res.mensagensChat || 0);
+          pendentes = f.pendentes || 0;
+          erros = erros.concat(res.erros || []);
+          if (!pendentes) break;
+          ST.flash = { type: 'info', text: 'Enviando criticidades... ' + totalCriados + ' card(s) criados, ' + pendentes + ' restante(s).' };
+          render();
+        }
+        ST.ativaStatus = await rpc('govAtivaObterStatus');
+        const pendTxt = pendentes > 0
+          ? ' · Restam ' + pendentes + ' projeto(s) (clique novamente para continuar).'
+          : '';
+        const errTxt = erros.length
+          ? ' · Avisos: ' + erros.slice(0, 2).join(' | ')
+          : '';
+        ST.flash = {
+          type: (ultimoRes && ultimoRes.ok && !pendentes) ? 'good' : 'warn',
+          text: 'Ciclo concluído: ' + totalCriados + ' criado(s), ' + totalEscalados + ' escalado(s), ' + totalAtualizados + ' atualizado(s), ' + totalResolvidos + ' resolvido(s), ' + totalChat + ' alerta(s) no Chat.' + pendTxt + errTxt
+        };
+      });
+      return;
+    }
+
+    if (act === 'limpar-e-reenviar-ativa') {
+      if (!confirm('ATENÇÃO: Isso apagará TODOS os cards atuais do quadro no PulseBoard e enviará todas as criticidades atuais do zero (Friday + Google Chat). Deseja continuar?')) return;
+      runBusy('Apagando todos os cards anteriores do quadro no PulseBoard…', async () => {
+        let totalApagados = 0;
+        let pendLimpeza = 0;
+        let erros = [];
+        for (let passo = 0; passo < 15; passo++) {
+          const limp = await rpc('govAtivaLimparQuadroFriday');
+          if (limp && limp.executado === false) {
+            ST.ativaStatus = await rpc('govAtivaObterStatus');
+            ST.flash = { type: 'warn', text: limp.motivo || 'Quadro Central no PulseBoard ainda não provisionado.' };
+            return;
+          }
+          totalApagados += (limp && limp.apagados) || 0;
+          pendLimpeza = (limp && limp.pendentes) || 0;
+          erros = erros.concat((limp && limp.erros) || []);
+          if (!pendLimpeza) break;
+          ST.flash = { type: 'info', text: 'Apagando cards antigos no PulseBoard... ' + totalApagados + ' removido(s), ' + pendLimpeza + ' restante(s).' };
+          render();
+        }
+
+        let totalCriados = 0, totalAtualizados = 0, totalChat = 0, pendEnvio = 0;
+        for (let passo = 0; passo < 10; passo++) {
+          ST.flash = { type: 'info', text: 'Quadro limpo (' + totalApagados + ' card(s) apagados). Enviando todas as criticidades atuais (lote ' + (passo + 1) + ')…' };
+          render();
+          const res = await rpc('govAtivaExecutarCicloManual');
+          const f = res.friday || {};
+          totalCriados += (f.criados || []).length;
+          totalAtualizados += (f.atualizados || 0);
+          totalChat += (res.mensagensChat || 0);
+          pendEnvio = f.pendentes || 0;
+          erros = erros.concat(res.erros || []);
+          if (!pendEnvio) break;
+        }
+
+        ST.ativaStatus = await rpc('govAtivaObterStatus');
+        const pendTxt = pendEnvio > 0 ? ' · Restam ' + pendEnvio + ' projeto(s) pendentes.' : '';
+        const errTxt = erros.length ? ' · Avisos: ' + erros.slice(0, 2).join(' | ') : '';
+        ST.flash = {
+          type: (!erros.length && !pendLimpeza && !pendEnvio) ? 'good' : 'warn',
+          text: 'Reenvio concluído: ' + totalApagados + ' card(s) apagado(s), ' + totalCriados + ' projeto(s) criado(s) no PulseBoard, ' + totalChat + ' alerta(s) no Google Chat.' + pendTxt + errTxt
+        };
+      });
+      return;
+    }
+
+    if (act === 'preview-briefing-ativa' || act === 'enviar-briefing-ativa') {
+      const dry = act === 'preview-briefing-ativa';
+      if (!dry && !confirm('Enviar o Briefing Semanal consolidado para o Google Chat da dupla agora?')) return;
+      runBusy(dry ? 'Gerando prévia do Briefing Semanal…' : 'Enviando Briefing Semanal ao Google Chat…', async () => {
+        const res = await rpc('govAtivaEnviarBriefingSemanal', { dryRun: dry });
+        ST.ativaBriefing = res.briefing || '';
+        ST.flash = { type: 'good', text: dry ? 'Prévia do Briefing Semanal gerada.' : 'Briefing Semanal enviado ao Google Chat.' };
+      });
+    }
+  });
+
+  // Integração com botão global Atualizar dados e saída limpa pela barra lateral
+  document.addEventListener('click', ev => {
+    if (!ST.active) return;
+    const target = ev.target instanceof Element ? ev.target : null;
+    if (!target) return;
+    if (target.closest('#reload')) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      if (!ST.busy && !ST.loading) loadFullGovernance(ST.competencia, true);
+      return;
+    }
+    const sideBtn = target.closest('.sidebar nav button:not(#gov-nav), .sidebar .brand');
+    if (sideBtn) {
+      closePanel(false);
+    }
+  }, true);
+
+  const navObs = new MutationObserver(() => ensureSidebarButton());
+  const roleEl = document.getElementById('user-role');
+  const bcEl = document.getElementById('breadcrumb');
+  if (roleEl) navObs.observe(roleEl, { childList: true, subtree: true, characterData: true });
+  if (bcEl) navObs.observe(bcEl, { childList: true, subtree: true, characterData: true });
+
+  const bodyThemeObs = new MutationObserver(() => {
+    if (ST.active) syncTheme();
+  });
+  bodyThemeObs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  bodyThemeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  ensureSidebarButton();
+  setTimeout(ensureSidebarButton, 600);
+
+  window.A3Governanca = {
+    open: openPanel,
+    close: closePanel,
+    syncTheme: syncTheme,
+    invalidate: () => { ST.data = null; }
+  };
+})();
+</script>

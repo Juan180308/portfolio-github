@@ -1,0 +1,1035 @@
+<style>
+@layer components {
+  /* ===== Aprovação de Prazo — Ícone na Topbar, Drawer e Banner contextual ===== */
+  #top-aprovacoes-btn {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+    position: relative;
+    overflow: visible;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-secondary);
+  }
+  #top-aprovacoes-btn.has-pending {
+    border-color: var(--accent-border);
+    color: var(--accent-ink);
+  }
+  html[data-theme="light"] #top-aprovacoes-btn.has-pending {
+    border-color: var(--accent-border);
+    color: var(--accent-ink);
+  }
+  #top-aprovacoes-btn .aprov-badge-count {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--accent-solid);
+    color: var(--accent-on-solid);
+    font-size: 0.75rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 2px var(--bg-canvas);
+    pointer-events: none;
+    z-index: 1;
+  }
+  #top-aprovacoes-btn .aprov-badge-count[hidden] {
+    display: none;
+  }
+
+  #aprov-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 955;
+    background: rgba(8, 7, 6, 0.68);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    animation: aprovFadeIn var(--dur-base) ease-out;
+  }
+  @keyframes aprovFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  #aprov-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 965;
+    width: min(580px, 100vw);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    border-left: 1px solid var(--border-default);
+    border-radius: 0;
+    box-shadow: var(--shadow-overlay);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: aprovSlideIn 220ms var(--ease-out);
+  }
+  @keyframes aprovSlideIn {
+    from { transform: translateX(24px); opacity: 0.75; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  .aprov-head {
+    background: var(--hero-bg);
+    border-bottom: 1px solid var(--border-default);
+    padding: 20px 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  html[data-theme="light"] .aprov-head {
+    background: var(--hero-bg);
+  }
+  .aprov-head-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .aprov-title {
+    margin: 0 0 3px;
+    font-size: 1.25rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    color: var(--ink-primary);
+  }
+  .aprov-sub {
+    font-size: 0.82rem;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .aprov-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .aprov-icon-btn {
+    border: 1px solid var(--border-default);
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+    border-radius: var(--radius-sm);
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .aprov-icon-btn:hover {
+    border-color: var(--accent-border);
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg-elevated));
+  }
+
+  .aprov-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .aprov-tabs {
+    display: inline-flex;
+    gap: 4px;
+    background: var(--bg-inset);
+    padding: 3px;
+    border-radius: 10px;
+    border: none;
+  }
+  .aprov-tab-btn {
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 0.78rem;
+    font-weight: 650;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+  .aprov-tab-btn.is-active {
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+  }
+  .aprov-search {
+    flex: 1 1 180px;
+    min-width: 140px;
+    height: 34px;
+    padding: 6px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background: var(--bg-inset);
+    color: var(--ink-primary);
+    font-size: 0.82rem;
+  }
+
+  .aprov-scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 18px 24px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .aprov-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .aprov-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .aprov-eyebrow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    font-size: 0.75rem;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .aprov-code-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-weight: 800;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+  html[data-theme="light"] .aprov-code-pill {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  .aprov-card-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.38;
+    margin-top: 6px;
+    color: var(--ink-primary);
+  }
+  .aprov-open-btn {
+    border: 1px solid var(--border-default);
+    background: var(--bg-inset);
+    color: var(--ink-primary);
+    border-radius: var(--radius-sm);
+    padding: 5px 10px;
+    font-size: 0.75rem;
+    font-weight: 650;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .aprov-open-btn:hover {
+    border-color: var(--accent-border);
+    color: var(--accent-ink);
+  }
+  html[data-theme="light"] .aprov-open-btn:hover {
+    color: var(--accent-ink);
+  }
+
+  .aprov-dates-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 10px 12px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--bg-inset);
+    font-size: 0.78rem;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .aprov-dates-strip b {
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .aprov-delta {
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  html[data-theme="light"] .aprov-delta {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  .aprov-just {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    padding: 10px 12px;
+    border: none;
+    background: color-mix(in srgb, var(--accent-solid) 8%, var(--bg-inset));
+    border-radius: var(--radius-sm);
+    color: var(--ink-primary);
+    text-wrap: pretty;
+  }
+  html[data-theme="light"] .aprov-just {
+    background: #fff1e8;
+  }
+
+  .aprov-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-top: 2px;
+  }
+  .aprov-btn-approve {
+    border: 1px solid #007800;
+    background: #007800;
+    color: #ffffff;
+    border-radius: var(--radius-sm);
+    padding: 7px 14px;
+    font-size: 0.80rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .aprov-btn-approve:hover:not(:disabled) {
+    background: #006b00;
+    border-color: #006b00;
+  }
+  .aprov-btn-reject {
+    border: 1px solid rgba(255, 107, 107, 0.34);
+    background: var(--status-bad-soft);
+    color: var(--status-bad);
+    border-radius: var(--radius-sm);
+    padding: 7px 12px;
+    font-size: 0.80rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .aprov-btn-reject:hover:not(:disabled) {
+    background: rgba(255, 107, 107, 0.22);
+  }
+  html[data-theme="light"] .aprov-btn-reject {
+    border-color: rgba(185, 28, 28, 0.30);
+    background: var(--status-bad-soft);
+    color: var(--status-bad);
+  }
+  html[data-theme="light"] .aprov-btn-reject:hover:not(:disabled) {
+    background: rgba(185, 28, 28, 0.16);
+  }
+  .aprov-btn-ghost {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 0.78rem;
+    font-weight: 650;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .aprov-btn-ghost:hover:not(:disabled) {
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+  }
+  .aprov-btn-approve:disabled,
+  .aprov-btn-reject:disabled,
+  .aprov-btn-ghost:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .aprov-inline-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-default);
+  }
+  .aprov-inline-box textarea {
+    font-size: 0.82rem;
+    padding: 8px 10px;
+    min-height: 60px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--ink-primary);
+  }
+  .aprov-status-pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 750;
+  }
+  .aprov-status-pill.APROVADA { background: var(--status-good-soft); color: var(--status-good); }
+  .aprov-status-pill.REJEITADA { background: var(--status-bad-soft); color: var(--status-bad); }
+  .aprov-status-pill.CANCELADA { background: var(--bg-elevated); color: var(--ink-secondary); }
+  html[data-theme="light"] .aprov-status-pill.APROVADA { background: var(--status-good-soft); color: var(--status-good); }
+  html[data-theme="light"] .aprov-status-pill.REJEITADA { background: var(--status-bad-soft); color: var(--status-bad); }
+  html[data-theme="light"] .aprov-status-pill.CANCELADA { background: var(--bg-elevated); color: var(--ink-secondary); }
+
+  .aprov-empty {
+    text-align: center;
+    padding: 34px 18px;
+    border: 1px dashed var(--border-default);
+    border-radius: var(--radius-md);
+    color: var(--ink-muted);
+    font-size: 0.84rem;
+  }
+
+  /* Banner contextual dentro do modal da ação */
+  #action-deadline-pending-banner {
+    margin-top: 16px;
+    padding: 13px 15px;
+    border-radius: var(--radius-md);
+    border: none;
+    background: color-mix(in srgb, var(--accent-solid) 10%, var(--bg-inset));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--ink-primary);
+  }
+  #action-deadline-pending-banner.is-approved {
+    background: var(--status-good-soft);
+  }
+  #action-deadline-pending-banner.is-rejected {
+    background: var(--status-bad-soft);
+  }
+  html[data-theme="light"] #action-deadline-pending-banner {
+    background: #fff1e8;
+  }
+  html[data-theme="light"] #action-deadline-pending-banner.is-approved {
+    background: var(--status-good-soft);
+  }
+  html[data-theme="light"] #action-deadline-pending-banner.is-rejected {
+    background: var(--status-bad-soft);
+  }
+  .aprov-banner-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .aprov-banner-kicker {
+    font-size: 0.78rem;
+    font-weight: 750;
+    color: var(--accent-ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #action-deadline-pending-banner.is-approved .aprov-banner-kicker { color: var(--status-good); }
+  #action-deadline-pending-banner.is-rejected .aprov-banner-kicker { color: var(--status-bad); }
+  html[data-theme="light"] .aprov-banner-kicker { color: var(--accent-ink); }
+  html[data-theme="light"] #action-deadline-pending-banner.is-approved .aprov-banner-kicker { color: var(--status-good); }
+  html[data-theme="light"] #action-deadline-pending-banner.is-rejected .aprov-banner-kicker { color: var(--status-bad); }
+
+  @media (max-width: 640px) {
+    .aprov-head { padding: 16px; }
+    .aprov-scroll { padding: 14px 16px 22px; }
+    .aprov-tabs { flex-wrap: wrap; }
+  }
+}
+
+@layer utilities {
+  #action-deadline-pending-banner[hidden],
+  #aprov-modal-reject-wrap[hidden] {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #aprov-backdrop,
+    #aprov-drawer {
+      animation: none;
+    }
+  }
+}
+</style>
+<script>
+(() => {
+  'use strict';
+
+  const S = {
+    badge: { totalPendentes: 0 },
+    drawerOpen: false,
+    loading: false,
+    savingId: null,
+    error: '',
+    tab: 'PENDENTES',
+    search: '',
+    data: null,
+    activePrompt: null // { id, mode: 'APROVAR' | 'RECUSAR' }
+  };
+
+  const app = () => window.A3App || null;
+  const canControlDeadlines = () => Boolean(
+    app() && (typeof app().canControlDeadlines === 'function' ? app().canControlDeadlines() : (app().isManager && app().isManager()))
+  );
+  const esc = v => (app() && app().esc ? app().esc(v) : String(v == null ? '' : v));
+  const aprovIco = id => '<svg class="a3-ico" aria-hidden="true"><use href="#ico-' + id + '"/></svg>';
+
+  function fmtDateTime(v) {
+    const d = new Date(v);
+    return isNaN(d.getTime()) ? '' : d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  }
+
+  function deltaBadge(d) {
+    if (!d || d.delta_dias == null) return 'Replanejamento';
+    if (d.delta_dias > 0) return '+' + d.delta_dias + ' dia' + (d.delta_dias === 1 ? '' : 's');
+    if (d.delta_dias < 0) return d.delta_dias + ' dia' + (d.delta_dias === -1 ? '' : 's');
+    return 'Mesmo limite';
+  }
+
+  function ensureTopbarButton() {
+    if (!canControlDeadlines()) return null;
+    const topActions = document.querySelector('.top-actions');
+    if (!topActions) return null;
+    let btn = document.getElementById('top-aprovacoes-btn');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'top-aprovacoes-btn';
+      btn.className = 'button secondary';
+      btn.innerHTML =
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>' +
+          '<line x1="16" y1="2" x2="16" y2="6"/>' +
+          '<line x1="8" y1="2" x2="8" y2="6"/>' +
+          '<line x1="3" y1="10" x2="21" y2="10"/>' +
+          '<path d="m9 16 2 2 4-4"/>' +
+        '</svg>' +
+        '<span class="aprov-badge-count" hidden>0</span>';
+      btn.onclick = () => openDrawer();
+      const anchor = document.getElementById('top-pulso-btn') || document.getElementById('top-theme-toggle') || document.getElementById('reload');
+      if (anchor && anchor.parentNode === topActions) {
+        topActions.insertBefore(btn, anchor);
+      } else {
+        topActions.appendChild(btn);
+      }
+    }
+    updateTopbarButton();
+    return btn;
+  }
+
+  function updateTopbarButton() {
+    const btn = document.getElementById('top-aprovacoes-btn');
+    if (!btn) return;
+    const total = Number(S.badge && S.badge.totalPendentes || 0);
+    const pill = btn.querySelector('.aprov-badge-count');
+    btn.classList.toggle('has-pending', total > 0);
+    btn.title = total > 0
+      ? `Aprovações de prazo (${total} ${total === 1 ? 'pendente' : 'pendentes'})`
+      : 'Aprovações de prazo (nenhuma pendente)';
+    btn.setAttribute('aria-label', btn.title);
+    if (pill) {
+      pill.hidden = total <= 0;
+      pill.textContent = total > 99 ? '99+' : String(total);
+    }
+  }
+
+  function syncFromBootstrap(bootData) {
+    if (bootData && bootData.pendenciasPrazo) {
+      S.badge = bootData.pendenciasPrazo;
+    } else if (!canControlDeadlines()) {
+      S.badge = { totalPendentes: 0 };
+    }
+    tickAccess();
+  }
+
+  async function refreshBadge() {
+    if (!canControlDeadlines() || !app()) return;
+    try {
+      const res = await app().rpc('getResumoPendenciasPrazo');
+      if (res) {
+        S.badge = res;
+        updateTopbarButton();
+      }
+    } catch (_) {}
+  }
+
+  function syncAfterMutation(res, projetoIdOpt) {
+    const a = app();
+    if (!a) return;
+    if (res && res.resumo) {
+      S.badge = res.resumo;
+      updateTopbarButton();
+    } else if (canControlDeadlines()) {
+      refreshBadge();
+    }
+    if (window.A3Gestao && typeof window.A3Gestao.invalidate === 'function') {
+      window.A3Gestao.invalidate();
+    }
+    const pid = projetoIdOpt || (res && res.solicitacao && res.solicitacao.projeto_id) || (res && res.detail && res.detail.projeto && res.detail.projeto.projeto_id);
+    if (pid && a.state && a.state.projectCache) {
+      delete a.state.projectCache[pid];
+    }
+    if (res && res.detail && a.state && a.state.selected === pid && typeof a.normDetail === 'function') {
+      const d = a.normDetail(res.detail);
+      a.state.detail = d;
+      a.state.projectCache[d.projeto.projeto_id] = d;
+      const idx = (a.state.projects || []).findIndex(p => p.projeto_id === d.projeto.projeto_id);
+      if (idx >= 0) a.state.projects[idx] = d.projeto;
+      if (a.state.view === 'actions' && typeof a.renderActions === 'function') {
+        const winY = window.scrollY;
+        a.renderActions();
+        window.scrollTo(0, winY);
+      }
+    }
+  }
+
+  function openDrawer() {
+    if (!canControlDeadlines()) return;
+    S.drawerOpen = true;
+    S.activePrompt = null;
+    S.error = '';
+    document.body.classList.add('a3-overlay-open');
+    renderDrawerShell();
+    fetchList();
+  }
+
+  function closeDrawer() {
+    S.drawerOpen = false;
+    S.activePrompt = null;
+    document.getElementById('aprov-backdrop')?.remove();
+    document.getElementById('aprov-drawer')?.remove();
+    if (app() && typeof app().syncOverlayClass === 'function') {
+      app().syncOverlayClass();
+    } else {
+      document.body.classList.remove('a3-overlay-open');
+    }
+  }
+
+  async function fetchList() {
+    const a = app();
+    if (!a || !canControlDeadlines()) return;
+    S.loading = true;
+    S.error = '';
+    renderDrawerContent();
+    try {
+      const res = await a.rpc('listarSolicitacoesPrazo', {});
+      S.data = res;
+      if (res && res.contadores) {
+        S.badge = res.contadores;
+        updateTopbarButton();
+      }
+    } catch (err) {
+      S.error = (err && err.message) || 'Não foi possível carregar as solicitações de prazo.';
+    } finally {
+      S.loading = false;
+      renderDrawerContent();
+    }
+  }
+
+  async function submitDecision(solicitacaoId, decisao, comentario, fromModal) {
+    const a = app();
+    if (!a || S.savingId) return;
+    S.savingId = solicitacaoId;
+    S.error = '';
+    if (S.drawerOpen) renderDrawerContent();
+    try {
+      const res = await a.rpc('decidirSolicitacaoPrazo', solicitacaoId, decisao, comentario || '', '');
+      S.activePrompt = null;
+      syncAfterMutation(res);
+      const msg = (res && res.jaDecidida && res.mensagem)
+        ? res.mensagem
+        : (decisao === 'APROVAR'
+          ? 'Novo prazo aprovado, atualizado na ação e líder notificado.'
+          : 'Solicitação recusada e líder notificado por e-mail.');
+      a.notify && a.notify(msg);
+      a.showToast && a.showToast(decisao === 'APROVAR' ? 'Prazo aprovado' : 'Solicitação recusada', msg);
+      if (S.drawerOpen) {
+        await fetchList();
+      }
+      if (fromModal && a.state && a.state.editing && res && res.detail) {
+        const updatedAction = (a.state.detail && a.state.detail.acoes || []).find(x => x.acao_id === a.state.editing.acao_id);
+        if (updatedAction && typeof a.openAction === 'function') {
+          a.openAction(updatedAction.acao_id);
+        }
+      }
+    } catch (err) {
+      const errMsg = (err && err.message) || 'Não foi possível registrar a decisão.';
+      S.error = errMsg;
+      if (fromModal) {
+        const errEl = document.getElementById('action-error');
+        if (errEl) { errEl.textContent = errMsg; errEl.hidden = false; }
+      }
+    } finally {
+      S.savingId = null;
+      if (S.drawerOpen) renderDrawerContent();
+    }
+  }
+
+  async function cancelRequest(solicitacaoId) {
+    const a = app();
+    if (!a || S.savingId) return;
+    S.savingId = solicitacaoId;
+    try {
+      const res = await a.rpc('cancelarSolicitacaoPrazo', solicitacaoId);
+      syncAfterMutation(res);
+      const msg = (res && res.jaDecidida && res.mensagem) ? res.mensagem : 'Solicitação de alteração de prazo cancelada.';
+      a.notify && a.notify(msg);
+      a.showToast && a.showToast('Solicitação cancelada', msg);
+      if (a.state && a.state.editing && typeof a.openAction === 'function') {
+        a.openAction(a.state.editing.acao_id);
+      }
+    } catch (err) {
+      const errEl = document.getElementById('action-error');
+      if (errEl) { errEl.textContent = (err && err.message) || 'Falha ao cancelar solicitação.'; errEl.hidden = false; }
+    } finally {
+      S.savingId = null;
+    }
+  }
+
+  function renderDrawerShell() {
+    if (!document.getElementById('aprov-backdrop')) {
+      const bd = document.createElement('div');
+      bd.id = 'aprov-backdrop';
+      bd.onclick = closeDrawer;
+      document.body.appendChild(bd);
+    }
+    if (!document.getElementById('aprov-drawer')) {
+      const dr = document.createElement('aside');
+      dr.id = 'aprov-drawer';
+      dr.setAttribute('role', 'dialog');
+      dr.setAttribute('aria-label', 'Aprovações de alteração de prazo');
+      document.body.appendChild(dr);
+    }
+    renderDrawerContent();
+  }
+
+  function renderDrawerContent() {
+    const dr = document.getElementById('aprov-drawer');
+    if (!dr) return;
+    const d = S.data || { pendentes: [], historico: [], contadores: S.badge };
+    const q = S.search.trim().toLowerCase();
+    const filtrar = lista => (lista || []).filter(item => {
+      if (q) {
+        const hay = `${item.projeto_codigo} ${item.projeto_nome} ${item.acao_codigo} ${item.acao_titulo} ${item.solicitante_nome}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const pendentes = filtrar(d.pendentes);
+    const historico = filtrar(d.historico);
+    const list = S.tab === 'PENDENTES' ? pendentes : historico;
+    const a = app();
+    const isMgr = Boolean(a && a.isManager && a.isManager());
+    const userProjectIds = new Set(((a && a.state && a.state.projects) || []).map(p => p.projeto_id));
+
+    const cardsHtml = S.loading && !S.data
+      ? '<div class="aprov-empty">Carregando solicitações…</div>'
+      : list.length
+        ? list.map(item => {
+          const isPending = item.status === 'PENDENTE';
+          const isPrompting = S.activePrompt && S.activePrompt.id === item.solicitacao_id;
+          const isRejectPrompt = isPrompting && S.activePrompt.mode === 'RECUSAR';
+          const isBusy = S.savingId === item.solicitacao_id;
+          const canOpen = isMgr || userProjectIds.has(item.projeto_id);
+          return `
+            <article class="aprov-card" data-sol-id="${esc(item.solicitacao_id)}">
+              <div class="aprov-card-top">
+                <div>
+                  <div class="aprov-eyebrow">
+                    <span class="aprov-code-pill">${esc(item.projeto_codigo || item.projeto_id)}</span>
+                    <span>${esc(item.acao_codigo || item.acao_id)}</span>
+                    ${!isPending ? `<span class="aprov-status-pill ${esc(item.status)}">${esc(item.status_rotulo || item.status)}</span>` : ''}
+                  </div>
+                  <div class="aprov-card-title">${esc(item.acao_titulo)}</div>
+                </div>
+                ${canOpen ? `<button type="button" class="aprov-open-btn" data-open-action="${esc(item.acao_id)}" data-open-proj="${esc(item.projeto_id)}">Abrir ação ${aprovIco('external')}</button>` : ''}
+              </div>
+              <div class="aprov-eyebrow">
+                <span>Líder: <b>${esc(item.solicitante_nome)}</b></span>
+                <span>·</span>
+                <span>${esc(fmtDateTime(item.criado_em))}</span>
+              </div>
+              <div class="aprov-dates-strip">
+                <span>Original: <b>${esc(item.prazo_original_fmt)}</b></span>
+                <span>Atual: <b>${esc(item.prazo_anterior_fmt)}</b> → Solicitado: <b>${esc(item.prazo_solicitado_fmt)}</b></span>
+                <span class="aprov-delta">${esc(deltaBadge(item))}</span>
+              </div>
+              <div class="aprov-just">${esc(item.justificativa)}</div>
+              ${isPending ? (
+                isPrompting ? `
+                  <div class="aprov-inline-box">
+                    <textarea id="aprov-cmt-${esc(item.solicitacao_id)}" maxlength="2000" placeholder="${isRejectPrompt ? 'Motivo obrigatório da recusa (enviado ao líder)…' : 'Observação opcional para o líder…'}"></textarea>
+                    <div class="aprov-card-actions">
+                      <button type="button" class="${isRejectPrompt ? 'aprov-btn-reject' : 'aprov-btn-approve'}" data-confirm-sol="${esc(item.solicitacao_id)}" data-confirm-mode="${esc(S.activePrompt.mode)}" ${isBusy ? 'disabled' : ''}>
+                        ${isBusy ? 'Salvando…' : (isRejectPrompt ? 'Confirmar recusa' : 'Confirmar aprovação')}
+                      </button>
+                      <button type="button" class="aprov-btn-ghost" data-cancel-prompt ${isBusy ? 'disabled' : ''}>Voltar</button>
+                    </div>
+                  </div>
+                ` : `
+                  <div class="aprov-card-actions">
+                    <button type="button" class="aprov-btn-approve" data-quick-approve="${esc(item.solicitacao_id)}" ${isBusy ? 'disabled' : ''}>${aprovIco('check')} Aprovar</button>
+                    <button type="button" class="aprov-btn-ghost" data-open-prompt="${esc(item.solicitacao_id)}" data-prompt-mode="APROVAR" ${isBusy ? 'disabled' : ''}>${aprovIco('plus')} Obs.</button>
+                    <button type="button" class="aprov-btn-reject" data-open-prompt="${esc(item.solicitacao_id)}" data-prompt-mode="RECUSAR" ${isBusy ? 'disabled' : ''}>${aprovIco('x')} Recusar</button>
+                  </div>
+                `
+              ) : `
+                <div class="aprov-eyebrow">
+                  <span>Decidido por <b>${esc(item.decidido_por_nome || item.decidido_por_email || '—')}</b>${item.decidido_em ? ' em ' + esc(fmtDateTime(item.decidido_em)) : ''}</span>
+                </div>
+                ${item.comentario_decisao ? `<div class="aprov-eyebrow"><b>Observação:</b> ${esc(item.comentario_decisao)}</div>` : ''}
+              `}
+            </article>
+          `;
+        }).join('')
+        : `<div class="aprov-empty">${S.tab === 'PENDENTES' ? 'Nenhuma solicitação de prazo pendente neste filtro.' : 'Nenhuma solicitação decidida recentemente neste filtro.'}</div>`;
+
+    dr.innerHTML = `
+      <div class="aprov-head">
+        <div class="aprov-head-top">
+          <div>
+            <h2 class="aprov-title">Aprovações de Prazo</h2>
+            <div class="aprov-sub">${Number(d.contadores && d.contadores.totalPendentes || 0)} pendente(s) no portfólio</div>
+          </div>
+          <div class="aprov-controls">
+            <button type="button" class="aprov-icon-btn" id="aprov-refresh-btn" title="Atualizar" aria-label="Atualizar solicitações">${aprovIco('refresh')}</button>
+            <button type="button" class="aprov-icon-btn" id="aprov-close-btn" title="Fechar" aria-label="Fechar aprovações">${aprovIco('x')}</button>
+          </div>
+        </div>
+        <div class="aprov-toolbar">
+          <div class="aprov-tabs" role="tablist">
+            <button type="button" class="aprov-tab-btn ${S.tab === 'PENDENTES' ? 'is-active' : ''}" data-aprov-tab="PENDENTES">Pendentes (${pendentes.length})</button>
+            <button type="button" class="aprov-tab-btn ${S.tab === 'HISTORICO' ? 'is-active' : ''}" data-aprov-tab="HISTORICO">Histórico (${historico.length})</button>
+          </div>
+          <input type="search" id="aprov-search-input" class="aprov-search" placeholder="Buscar projeto, ação ou líder…" value="${esc(S.search)}">
+        </div>
+      </div>
+      <div class="aprov-scroll">
+        ${S.error ? `<div class="form-error" role="alert" style="margin-top:0">${esc(S.error)}</div>` : ''}
+        ${cardsHtml}
+      </div>
+    `;
+
+    dr.querySelector('#aprov-close-btn').onclick = closeDrawer;
+    dr.querySelector('#aprov-refresh-btn').onclick = fetchList;
+    dr.querySelectorAll('[data-aprov-tab]').forEach(b => {
+      b.onclick = () => { S.tab = b.dataset.aprovTab; S.activePrompt = null; renderDrawerContent(); };
+    });
+    const searchEl = dr.querySelector('#aprov-search-input');
+    if (searchEl) {
+      searchEl.oninput = ev => {
+        S.search = ev.target.value;
+        const pos = ev.target.selectionStart;
+        renderDrawerContent();
+        const el2 = document.getElementById('aprov-search-input');
+        if (el2) { el2.focus(); el2.setSelectionRange(pos, pos); }
+      };
+    }
+    dr.querySelectorAll('[data-open-action]').forEach(b => {
+      b.onclick = async () => {
+        const pid = b.dataset.openProj;
+        const aid = b.dataset.openAction;
+        const a = app();
+        closeDrawer();
+        if (a && pid) {
+          a.state.selected = pid;
+          await a.navigate('actions');
+          if (aid && typeof a.openAction === 'function') {
+            a.openAction(aid);
+          }
+        }
+      };
+    });
+    dr.querySelectorAll('[data-quick-approve]').forEach(b => {
+      b.onclick = () => submitDecision(b.dataset.quickApprove, 'APROVAR', '', false);
+    });
+    dr.querySelectorAll('[data-open-prompt]').forEach(b => {
+      b.onclick = () => {
+        S.activePrompt = { id: b.dataset.openPrompt, mode: b.dataset.promptMode };
+        S.error = '';
+        renderDrawerContent();
+        const ta = document.getElementById('aprov-cmt-' + b.dataset.openPrompt);
+        if (ta) ta.focus();
+      };
+    });
+    dr.querySelectorAll('[data-cancel-prompt]').forEach(b => {
+      b.onclick = () => { S.activePrompt = null; S.error = ''; renderDrawerContent(); };
+    });
+    dr.querySelectorAll('[data-confirm-sol]').forEach(b => {
+      b.onclick = () => {
+        const id = b.dataset.confirmSol;
+        const mode = b.dataset.confirmMode;
+        const ta = document.getElementById('aprov-cmt-' + id);
+        const cmt = ta ? ta.value.trim() : '';
+        if (mode === 'RECUSAR' && !cmt) {
+          S.error = 'Informe o motivo da recusa antes de confirmar.';
+          renderDrawerContent();
+          return;
+        }
+        submitDecision(id, mode, cmt, false);
+      };
+    });
+  }
+
+  function renderActionBanner(action) {
+    const box = document.getElementById('action-deadline-pending-banner');
+    if (!box) return;
+    box.className = '';
+    if (!action) {
+      box.hidden = true;
+      box.innerHTML = '';
+      return;
+    }
+
+    const pend = action.solicitacao_prazo_pendente;
+    const ult = action.ultima_decisao_prazo;
+    if (!pend && !ult) {
+      box.hidden = true;
+      box.innerHTML = '';
+      return;
+    }
+
+    if (pend) {
+      box.hidden = false;
+      const podeControlar = canControlDeadlines();
+      if (podeControlar) {
+        box.innerHTML = `
+          <div class="aprov-banner-head">
+            <span class="aprov-banner-kicker">${aprovIco('clock')} Solicitação de prazo pendente</span>
+            <span class="aprov-delta">${esc(deltaBadge(pend))}</span>
+          </div>
+          <div><b>${esc(pend.solicitante_nome)}</b> solicitou alteração de <b>${esc(pend.prazo_anterior_fmt)}</b> para <b>${esc(pend.prazo_solicitado_fmt)}</b>.</div>
+          <div><b>Justificativa:</b> ${esc(pend.justificativa)}</div>
+          <div id="aprov-modal-reject-wrap" hidden style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+            <textarea id="aprov-modal-reject-cmt" rows="2" maxlength="2000" placeholder="Informe o motivo da recusa para o líder…"></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="aprov-btn-reject" id="aprov-modal-reject-confirm">Confirmar recusa</button>
+              <button type="button" class="aprov-btn-ghost" id="aprov-modal-reject-cancel">Cancelar</button>
+            </div>
+          </div>
+          <div class="aprov-card-actions" id="aprov-modal-actions">
+            <button type="button" class="aprov-btn-approve" id="aprov-modal-approve">${aprovIco('check')} Aprovar novo prazo</button>
+            <button type="button" class="aprov-btn-reject" id="aprov-modal-reject">${aprovIco('x')} Recusar</button>
+          </div>
+        `;
+        box.querySelector('#aprov-modal-approve').onclick = () => submitDecision(pend.solicitacao_id, 'APROVAR', '', true);
+        box.querySelector('#aprov-modal-reject').onclick = () => {
+          box.querySelector('#aprov-modal-actions').hidden = true;
+          box.querySelector('#aprov-modal-reject-wrap').hidden = false;
+          box.querySelector('#aprov-modal-reject-cmt').focus();
+        };
+        box.querySelector('#aprov-modal-reject-cancel').onclick = () => {
+          box.querySelector('#aprov-modal-reject-wrap').hidden = true;
+          box.querySelector('#aprov-modal-actions').hidden = false;
+        };
+        box.querySelector('#aprov-modal-reject-confirm').onclick = () => {
+          const cmt = box.querySelector('#aprov-modal-reject-cmt').value.trim();
+          if (!cmt) {
+            const errEl = document.getElementById('action-error');
+            if (errEl) { errEl.textContent = 'Informe o motivo da recusa para o líder.'; errEl.hidden = false; }
+            return;
+          }
+          submitDecision(pend.solicitacao_id, 'RECUSAR', cmt, true);
+        };
+      } else {
+        const a = app();
+        const myEmail = a && a.state && a.state.user ? a.state.user.email : '';
+        const canCancel = myEmail && pend.solicitante_email && myEmail.split('@')[0].toLowerCase() === pend.solicitante_email.split('@')[0].toLowerCase();
+        box.innerHTML = `
+          <div class="aprov-banner-head">
+            <span class="aprov-banner-kicker">${aprovIco('clock')} Alteração de prazo aguardando gestão</span>
+            <span class="aprov-delta">${esc(deltaBadge(pend))}</span>
+          </div>
+          <div>Pedido de <b>${esc(pend.prazo_anterior_fmt)}</b> → <b>${esc(pend.prazo_solicitado_fmt)}</b> enviado em ${esc(fmtDateTime(pend.criado_em))}.</div>
+          <div><b>Justificativa:</b> ${esc(pend.justificativa)}</div>
+          ${canCancel ? '<div><button type="button" class="aprov-btn-reject" id="aprov-modal-cancel-req">Cancelar solicitação</button></div>' : ''}
+        `;
+        const cancelBtn = box.querySelector('#aprov-modal-cancel-req');
+        if (cancelBtn) {
+          cancelBtn.onclick = () => cancelRequest(pend.solicitacao_id);
+        }
+      }
+      return;
+    }
+
+    if (ult) {
+      box.hidden = false;
+      box.className = ult.status === 'APROVADA' ? 'is-approved' : 'is-rejected';
+      box.innerHTML = `
+        <div class="aprov-banner-head">
+          <span class="aprov-banner-kicker">${ult.status === 'APROVADA' ? (aprovIco('check') + ' Última alteração de prazo aprovada') : (aprovIco('x') + ' Última solicitação de prazo recusada')}</span>
+          <span>${esc(fmtDateTime(ult.decidido_em))}</span>
+        </div>
+        <div>${ult.status === 'APROVADA'
+          ? `Prazo atualizado de <b>${esc(ult.prazo_anterior_fmt)}</b> para <b>${esc(ult.prazo_solicitado_fmt)}</b> por ${esc(ult.decidido_por_nome || ult.decidido_por_email)}.`
+          : `Pedido para <b>${esc(ult.prazo_solicitado_fmt)}</b> recusado por ${esc(ult.decidido_por_nome || ult.decidido_por_email)}. Prazo mantido em <b>${esc(ult.prazo_anterior_fmt)}</b>.`
+        }</div>
+        ${ult.comentario_decisao ? `<div><b>${ult.status === 'APROVADA' ? 'Obs. gestão:' : 'Motivo:'}</b> ${esc(ult.comentario_decisao)}</div>` : ''}
+      `;
+    }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && S.drawerOpen) {
+      e.preventDefault();
+      closeDrawer();
+    }
+  });
+
+  function tickAccess() {
+    if (canControlDeadlines()) {
+      ensureTopbarButton();
+    } else {
+      document.getElementById('top-aprovacoes-btn')?.remove();
+      if (S.drawerOpen) closeDrawer();
+    }
+  }
+
+  let tries = 0;
+  const watcher = setInterval(() => {
+    tries++;
+    if (app() && app().state && app().state.user) {
+      tickAccess();
+      clearInterval(watcher);
+    } else if (tries > 120) {
+      clearInterval(watcher);
+    }
+  }, 250);
+
+  window.A3AprovacaoPrazo = {
+    open: openDrawer,
+    close: closeDrawer,
+    syncAccess: tickAccess,
+    syncFromBootstrap: syncFromBootstrap,
+    refreshBadge: refreshBadge,
+    renderActionBanner: renderActionBanner
+  };
+})();
+</script>

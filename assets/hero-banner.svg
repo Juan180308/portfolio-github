@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="Vértice OOH — Plataforma A3 Inteligente">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D0F12"/>
+      <stop offset="60%" stop-color="#12151B"/>
+      <stop offset="100%" stop-color="#1D1410"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.24" r="0.52">
+      <stop offset="0%" stop-color="#FA4B00" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FA4B00" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FA4B00"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#glow)"/>
+
+  <!-- Subtle architectural grid -->
+  <g stroke="#FFFFFF" stroke-opacity="0.04" stroke-width="1">
+    <path d="M0 160H1280M0 320H1280M0 480H1280M320 0V640M640 0V640M960 0V640"/>
+  </g>
+
+  <!-- Brand Header -->
+  <rect x="64" y="56" width="38" height="38" rx="9" fill="#FA4B00"/>
+  <path d="M74 67 L83 84 L92 67" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <text x="116" y="83" font-family="Schibsted Grotesk,Inter,Segoe UI,Arial,sans-serif" font-weight="800" font-size="24" fill="#FFFFFF">vértice ooh</text>
+  <text x="268" y="82" font-family="JetBrains Mono,monospace" font-size="13" fill="#9CA3AF" letter-spacing="1.4">OPERAÇÕES · MELHORIA CONTÍNUA A3</text>
+
+  <!-- Hero Badge -->
+  <rect x="64" y="128" width="318" height="32" rx="16" fill="#FA4B00" fill-opacity="0.14" stroke="#FA4B00" stroke-opacity="0.45"/>
+  <text x="82" y="149" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700" fill="#FF7A45">HTML SERVICE + GEMINI AI + MCP + RBAC</text>
+
+  <!-- Main Title -->
+  <text x="64" y="220" font-family="Schibsted Grotesk,Inter,Segoe UI,Arial,sans-serif" font-weight="800" font-size="52" fill="#FFFFFF">Plataforma A3</text>
+  <text x="64" y="280" font-family="Schibsted Grotesk,Inter,Segoe UI,Arial,sans-serif" font-weight="800" font-size="52" fill="#FA4B00">Inteligente</text>
+
+  <text x="64" y="330" font-family="Schibsted Grotesk,Inter,Segoe UI,Arial,sans-serif" font-size="19" fill="#D1D5DB">Automação corporativa em HTML/JS nativo no Google Workspace</text>
+  <text x="64" y="358" font-family="Schibsted Grotesk,Inter,Segoe UI,Arial,sans-serif" font-size="19" fill="#D1D5DB">com farol automático, apuração financeira auditável e IA embarcada.</text>
+
+  <!-- Feature Pills -->
+  <g font-family="Schibsted Grotesk,Inter,Segoe UI,Arial,sans-serif" font-size="14" font-weight="600" fill="#F3F4F6">
+    <rect x="64" y="398" width="224" height="44" rx="10" fill="#171A21" stroke="#2A2F3A"/>
+    <circle cx="86" cy="420" r="5" fill="#34D399"/>
+    <text x="102" y="425">Zero Data Exfiltration</text>
+
+    <rect x="304" y="398" width="232" height="44" rx="10" fill="#171A21" stroke="#2A2F3A"/>
+    <circle cx="326" cy="420" r="5" fill="#FA4B00"/>
+    <text x="342" y="425">HMAC-SHA256 + RBAC</text>
+
+    <rect x="64" y="456" width="224" height="44" rx="10" fill="#171A21" stroke="#2A2F3A"/>
+    <circle cx="86" cy="478" r="5" fill="#60A5FA"/>
+    <text x="102" y="483">Motor Isomórfico N0–N3</text>
+
+    <rect x="304" y="456" width="232" height="44" rx="10" fill="#171A21" stroke="#2A2F3A"/>
+    <circle cx="326" cy="478" r="5" fill="#A78BFA"/>
+    <text x="342" y="483">Gemini AI + PulseBoard MCP</text>
+  </g>
+
+  <!-- Author Footer -->
+  <text x="64" y="576" font-family="JetBrains Mono,monospace" font-size="13" fill="#9CA3AF">PORTFÓLIO DE SOLUÇÕES · JUAN — ANALISTA DE DADOS · DADOS 100% FICTÍCIOS</text>
+
+  <!-- Right Executive UI Preview Card -->
+  <rect x="612" y="76" width="604" height="488" rx="18" fill="#14171D" stroke="#2A303C" stroke-width="1.5"/>
+  <!-- Window Dots -->
+  <circle cx="640" cy="102" r="5.5" fill="#EF4444"/>
+  <circle cx="658" cy="102" r="5.5" fill="#F59E0B"/>
+  <circle cx="676" cy="102" r="5.5" fill="#10B981"/>
+  <text x="702" y="106" font-family="JetBrains Mono,monospace" font-size="12" fill="#9CA3AF">Dashboard Gerencial A3 · Ambiente Sandbox</text>
+  <rect x="1090" y="90" width="102" height="24" rx="12" fill="#10B981" fill-opacity="0.16" stroke="#10B981" stroke-opacity="0.45"/>
+  <text x="1113" y="106" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700" fill="#34D399">● AUDITADO</text>
+
+  <!-- KPI Cards inside mockup -->
+  <rect x="636" y="132" width="176" height="92" rx="12" fill="#1B1F27" stroke="#2D3340"/>
+  <text x="652" y="156" font-family="JetBrains Mono,monospace" font-size="11" fill="#9CA3AF">HEALTH SCORE</text>
+  <text x="652" y="194" font-family="Schibsted Grotesk,Inter,sans-serif" font-weight="800" font-size="32" fill="#34D399">94%</text>
+  <text x="726" y="193" font-family="JetBrains Mono,monospace" font-size="12" fill="#34D399">Saudável</text>
+
+  <rect x="826" y="132" width="176" height="92" rx="12" fill="#1B1F27" stroke="#2D3340"/>
+  <text x="842" y="156" font-family="JetBrains Mono,monospace" font-size="11" fill="#9CA3AF">ADERÊNCIA PRAZO</text>
+  <text x="842" y="194" font-family="Schibsted Grotesk,Inter,sans-serif" font-weight="800" font-size="32" fill="#FFFFFF">91,8%</text>
+  <text x="842" y="213" font-family="JetBrains Mono,monospace" font-size="11" fill="#9CA3AF">Coorte original</text>
+
+  <rect x="1016" y="132" width="176" height="92" rx="12" fill="#1B1F27" stroke="#2D3340"/>
+  <text x="1032" y="156" font-family="JetBrains Mono,monospace" font-size="11" fill="#9CA3AF">CONCILIAÇÃO</text>
+  <text x="1032" y="194" font-family="Schibsted Grotesk,Inter,sans-serif" font-weight="800" font-size="32" fill="#FA4B00">100%</text>
+  <text x="1032" y="213" font-family="JetBrains Mono,monospace" font-size="11" fill="#9CA3AF">Motor isomórfico</text>
+
+  <!-- Curva S Card -->
+  <rect x="636" y="242" width="556" height="148" rx="12" fill="#1B1F27" stroke="#2D3340"/>
+  <text x="654" y="268" font-family="Schibsted Grotesk,Inter,sans-serif" font-weight="700" font-size="14" fill="#F3F4F6">Curva S · Avanço Físico vs. Baseline</text>
+  <text x="1028" y="268" font-family="JetBrains Mono,monospace" font-size="11" fill="#34D399">REALIZADO · META 94%</text>
+  <path d="M664 362 C760 356, 840 330, 930 308 C1015 288, 1095 278, 1164 274" fill="none" stroke="#4B5563" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M664 362 C760 352, 845 318, 930 296 C1020 274, 1100 264, 1164 258" fill="none" stroke="url(#lineGrad)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="1164" cy="258" r="6" fill="#34D399"/>
+
+  <!-- Box 6 Farol Matrix Preview -->
+  <rect x="636" y="408" width="556" height="132" rx="12" fill="#1B1F27" stroke="#2D3340"/>
+  <text x="654" y="434" font-family="Schibsted Grotesk,Inter,sans-serif" font-weight="700" font-size="14" fill="#F3F4F6">Box 6 · Farol Automático &amp; Sustentação</text>
+  <text x="1056" y="434" font-family="JetBrains Mono,monospace" font-size="11" fill="#FA4B00">RAMPA 35/18/10%</text>
+
+  <g font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">
+    <text x="654" y="472" fill="#D1D5DB">SLA Corretivo N2</text>
+    <rect x="854" y="455" width="70" height="24" rx="6" fill="#7F1D1D" stroke="#EF4444" stroke-opacity="0.5"/><text x="872" y="471" fill="#FCA5A5">27 h</text>
+    <rect x="934" y="455" width="70" height="24" rx="6" fill="#78350F" stroke="#F59E0B" stroke-opacity="0.5"/><text x="946" y="471" fill="#FDE68A">20,5h</text>
+    <rect x="1014" y="455" width="70" height="24" rx="6" fill="#064E3B" stroke="#10B981" stroke-opacity="0.5"/><text x="1026" y="471" fill="#6EE7B7">17,8h</text>
+    <rect x="1094" y="455" width="76" height="24" rx="6" fill="#064E3B" stroke="#10B981" stroke-opacity="0.5"/><text x="1107" y="471" fill="#6EE7B7">15,4h</text>
+
+    <text x="654" y="512" fill="#D1D5DB">Disponibilidade LED</text>
+    <rect x="854" y="495" width="70" height="24" rx="6" fill="#78350F" stroke="#F59E0B" stroke-opacity="0.5"/><text x="868" y="511" fill="#FDE68A">94,2%</text>
+    <rect x="934" y="495" width="70" height="24" rx="6" fill="#064E3B" stroke="#10B981" stroke-opacity="0.5"/><text x="948" y="511" fill="#6EE7B7">98,6%</text>
+    <rect x="1014" y="495" width="156" height="24" rx="6" fill="#FA4B00" fill-opacity="0.2" stroke="#FA4B00" stroke-opacity="0.6"/><text x="1032" y="511" fill="#FF8C5A">META MANTIDA ✓</text>
+  </g>
+</svg>

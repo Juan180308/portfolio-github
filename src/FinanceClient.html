@@ -1,0 +1,620 @@
+<style>
+@layer components {
+  #finance-root {
+    color: var(--ink-primary);
+    min-width: 0;
+  }
+
+  .fin-app-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .fin-model-picker {
+    flex: 1 1 360px;
+    max-width: 760px;
+  }
+
+  .fin-year {
+    width: 120px;
+    min-width: 100px;
+    flex: 0 0 auto;
+  }
+
+  .fin-workflow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    box-shadow: inset 0 1px 0 var(--specular-top);
+    border-radius: var(--radius-md);
+    padding: 15px 18px;
+    margin-bottom: 14px;
+  }
+
+  .fin-workflow strong {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .fin-workflow p {
+    margin: 4px 0 0;
+    color: var(--ink-secondary);
+    font-size: 0.8125rem;
+  }
+
+  .fin-stats {
+    margin-bottom: 14px;
+  }
+
+  .fin-stats .stat strong {
+    font-size: clamp(1.0625rem, 1.32vw, 1.4375rem);
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+  }
+
+  .fin-negative {
+    color: var(--status-bad);
+  }
+
+  .fin-controls-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    box-shadow: inset 0 1px 0 var(--specular-top);
+    border-radius: var(--radius-md);
+    padding: 7px 10px;
+    margin-bottom: 16px;
+  }
+
+  .fin-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .fin-tabs button {
+    border: 1px solid transparent;
+    background: transparent;
+    padding: 6px 12px;
+    min-height: 30px;
+    border-radius: 6px;
+    color: var(--ink-secondary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color var(--dur-fast) var(--ease-out),
+                border-color var(--dur-fast) var(--ease-out),
+                color var(--dur-fast) var(--ease-out);
+  }
+
+  .fin-tabs button:hover:not([aria-pressed="true"]) {
+    color: var(--ink-primary);
+    background: var(--bg-surface);
+  }
+
+  .fin-tabs button[aria-pressed="true"] {
+    background: var(--bg-elevated);
+    border-color: var(--border-strong);
+    color: var(--ink-primary);
+    box-shadow: inset 0 1px 0 var(--specular-top);
+  }
+
+  .fin-dashboard-link {
+    margin-left: auto;
+  }
+
+  .fin-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.9fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .fin-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    box-shadow: inset 0 1px 0 var(--specular-top);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    color: var(--ink-primary);
+    animation: a3KineticSnap 220ms var(--ease-out) backwards;
+    animation-delay: calc(var(--fin-i, 0) * 35ms);
+  }
+
+  .fin-card h2,
+  .fin-card h3 {
+    margin: 0;
+    color: var(--ink-primary);
+  }
+
+  .fin-card h2 {
+    font-size: 1.0625rem;
+    font-weight: 700;
+  }
+
+  .fin-card h3 {
+    font-size: 0.9375rem;
+    font-weight: 650;
+  }
+
+  .fin-card p {
+    color: var(--ink-secondary);
+    line-height: 1.55;
+    font-size: 0.84375rem;
+    margin: 8px 0 0;
+    text-wrap: pretty;
+  }
+
+  .fin-card .fields {
+    margin-top: 16px;
+  }
+
+  .fin-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .fin-head p {
+    margin: 4px 0 0;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+  }
+
+  .fin-section-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .fin-preview {
+    background: var(--bg-inset);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    margin-top: 14px;
+  }
+
+  .fin-preview strong {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-primary);
+    margin: 6px 0;
+  }
+
+  .fin-preview .fin-breakdown {
+    font-size: 0.8125rem;
+    line-height: 1.75;
+    color: var(--ink-secondary);
+  }
+
+  .fin-warning {
+    color: var(--ink-primary);
+    background: var(--status-warn-soft);
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    margin-top: 14px;
+  }
+
+  .fin-warning strong {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+    margin-bottom: 4px;
+  }
+
+  .fin-warning ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    color: var(--ink-primary);
+  }
+
+  .fin-warning li {
+    margin: 4px 0;
+  }
+
+  .fin-note {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    line-height: 1.5;
+    margin-top: 10px;
+  }
+
+  .fin-mini-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.84375rem;
+    color: var(--ink-primary);
+  }
+
+  .fin-mini-row:last-of-type {
+    border-bottom: 0;
+  }
+
+  .fin-mini-row span {
+    color: var(--ink-muted);
+  }
+
+  .fin-mini-row b {
+    font-family: var(--font-mono);
+    color: var(--ink-primary);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    max-width: 56%;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .fin-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+
+  .fin-table-scroll {
+    overflow-x: auto;
+    margin-top: 14px;
+  }
+
+  .fin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84375rem;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fin-table th {
+    text-align: left;
+    font-size: 0.75rem;
+    font-weight: 650;
+    color: var(--ink-secondary);
+    padding: 10px 12px;
+    background: var(--bg-inset);
+    border-bottom: 1px solid var(--border-default);
+    white-space: nowrap;
+  }
+
+  .fin-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--ink-primary);
+    vertical-align: middle;
+  }
+
+  .fin-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .fin-table tbody tr {
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .fin-table tbody tr:hover td {
+    background: var(--bg-inset);
+  }
+
+  .fin-table .fin-money {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .fin-table td strong {
+    font-weight: 650;
+  }
+
+  .fin-row-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .fin-table .button {
+    min-height: 28px;
+    padding: 0 10px;
+    font-size: 0.75rem;
+  }
+
+  .fin-status {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-default);
+    color: var(--ink-secondary);
+    white-space: normal;
+  }
+
+  .fin-status.valid {
+    background: var(--status-good-soft);
+    border-color: color-mix(in srgb, var(--status-good) 32%, transparent);
+    color: var(--status-good);
+  }
+
+  .fin-source {
+    overflow-wrap: anywhere;
+  }
+
+  .fin-source-box {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.8125rem;
+    color: var(--ink-primary);
+  }
+
+  .fin-source-box summary {
+    cursor: pointer;
+    font-weight: 650;
+    color: var(--ink-primary);
+  }
+
+  .fin-source-box section {
+    margin-top: 10px;
+  }
+
+  .fin-source-box .fin-table {
+    min-width: 520px;
+    font-size: 0.75rem;
+  }
+
+  .fin-source-box td {
+    max-width: 260px;
+    overflow-wrap: anywhere;
+  }
+
+  .fin-history-version {
+    padding: 14px 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .fin-reading {
+    white-space: pre-wrap;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    color: var(--ink-secondary);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    overflow-wrap: anywhere;
+    margin-top: 8px;
+  }
+
+  .fin-checks {
+    border: 1px solid var(--border-default);
+    background: var(--bg-inset);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin: 16px 0;
+  }
+
+  .fin-checks label {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    margin: 10px 0;
+    color: var(--ink-secondary);
+  }
+
+  .fin-checks input {
+    width: auto;
+    flex: none;
+    margin: 3px 0 0;
+    accent-color: var(--accent);
+  }
+
+  .fin-nature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  .fin-nature-grid .fin-preview {
+    margin-top: 0;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .fin-nature-grid .fin-preview:hover {
+    border-color: var(--border-strong);
+  }
+
+  .fin-nature-grid .fin-preview strong {
+    font-size: 1.375rem;
+  }
+
+  .fin-nature-grid .fin-preview small {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+  }
+
+  dialog.fin-dialog {
+    width: min(760px, 94vw);
+  }
+
+  .fin-dialog-sub {
+    margin: 0 0 16px;
+    font-size: 0.875rem;
+    color: var(--ink-secondary);
+  }
+
+  .fin-rev-item {
+    padding: 14px 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .fin-rev-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+
+  .fin-rev-head h3 {
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
+  .fin-empty {
+    text-align: center;
+    padding: 28px 14px;
+    color: var(--ink-muted);
+  }
+}
+
+@layer utilities {
+  @media (max-width: 1120px) {
+    .fin-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .fin-card {
+      padding: 16px;
+    }
+
+    .fin-nature-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fin-year {
+      width: 100%;
+    }
+
+    .fin-dashboard-link {
+      margin-left: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fin-card {
+      animation: none;
+    }
+  }
+}
+</style>
+<script>
+(() => {
+'use strict';const api=window.A3App;if(!api)return;
+const {state,$,esc,rpc,isManager,canEdit,nav,notify,navigate,heading,time,safeLink}=api;
+const finIco=name=>`<svg class="a3-ico" aria-hidden="true"><use href="#ico-${esc(name)}"/></svg>`;
+const N={DESPESA_EVITADA:'Despesa evitada',CAPACIDADE_LIBERADA:'Capacidade liberada',CAPEX_EVITADO:'CAPEX evitado',RECEITA_ANTECIPADA:'Receita antecipada',RECEITA_PRESERVADA:'Receita preservada',CONTRIBUICAO_INCREMENTAL:'Contribuição incremental',VENDA_MATERIAIS:'Venda de materiais',A_DEFINIR:'Natureza a definir'};
+const labels={PENDENTE:'Premissas pendentes',AJUSTAR:'Ajustes solicitados',LIBERADA:'Premissas validadas e liberadas',APURADO:'Aguardando validação',VALIDADO:'Resultado validado'};
+const paramLabels={tarifa_localiza:'Tarifa-base Localiza (R$/veículo/mês)',tarifa_urban:'Tarifa-base Urban (R$/veículo/mês)',meta_localiza:'Tarifa-meta Localiza (R$/veículo/mês)',meta_urban:'Tarifa-meta Urban (R$/veículo/mês)',frota_localiza:'Veículos-meta Localiza',frota_urban:'Veículos-meta Urban',inicio_localiza:'Início confirmado Localiza',inicio_urban:'Início confirmado Urban',horas_analista_base:'Analista: referência (h/semana)',horas_supervisor_base:'Supervisor: referência (h/semana)',horas_analista_meta:'Analista: meta (h/semana)',horas_supervisor_meta:'Supervisor: meta (h/semana)',custo_analista:'Custo-hora analista (R$/h)',custo_supervisor:'Custo-hora supervisor (R$/h)',semanas_ano:'Semanas na projeção anual'};
+const money=v=>v==null?'—':Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),number=v=>v==null||v===''?'A confirmar':Number(v).toLocaleString('pt-BR',{maximumFractionDigits:4}),month=v=>v?v.slice(5,7)+'/'+v.slice(0,4):'Vigência a confirmar';
+const F={data:null,year:String(new Date().getFullYear()),tab:'premises',model:null,owner:null,editing:null,preview:null,key:null,request:0};
+const active=seq=>seq===state.sequence&&state.view==='finance';
+const model=()=>F.data.modelos.find(m=>m.modelo_id===F.model),def=()=>model().definicao;
+const latest=m=>F.data.premissas.filter(p=>p.modelo_id===m.modelo_id).sort((a,b)=>b.versao-a.versao)[0];
+const released=(m,mes)=>F.data.premissas.filter(p=>p.modelo_id===m.modelo_id&&p.situacao==='LIBERADA'&&p.vigencia_mes&&p.vigencia_mes<=mes).sort((a,b)=>b.vigencia_mes.localeCompare(a.vigencia_mes)||b.versao-a.versao)[0];
+const badge=s=>`<span class="fin-status ${s==='LIBERADA'||s==='VALIDADO'?'valid':''}">${esc(labels[s]||s)}</span>`;
+function key(){return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
+function params(d){return d.params.map(f=>({...f,label:paramLabels[f.key]||f.label}));}
+function inputs(d){if(d.type!=='LEGACY')return d.inputs;return d.id==='FIN-LOCADORAS'?[['dias','Dias abrangidos no mês','integer'],['localiza_veiculos','Veículos Localiza','integer'],['localiza_gasto','Gasto Localiza no período (R$)'],['urban_veiculos','Veículos Urban','integer'],['urban_gasto','Gasto Urban no período (R$)']].map(([key,label,kind='number'])=>({key,label,kind})):[['semanas','Semanas equivalentes abrangidas'],['horas_analista','Analista: horas medidas no período'],['horas_supervisor','Supervisor: horas medidas no período']].map(([key,label])=>({key,label,kind:'number'}));}
+function field(f,val,prefix=''){const name=prefix+f.key,label=f.label+(f.kind==='rate'?' (%)':f.unit?' ('+f.unit+')':'');const value=val==null?'':f.kind==='rate'?Number(val)*100:val;
+ if(f.kind==='text')return `<label class="full">${esc(label)}<textarea name="${esc(name)}" rows="3" maxlength="4000">${esc(value)}</textarea></label>`;
+ return `<label>${esc(label)}<input name="${esc(name)}" type="${f.kind==='month'?'month':'number'}" ${f.kind==='month'?'':`${f.signed?'':'min="0"'} ${f.kind==='rate'?'max="100"':''} step="${f.kind==='integer'?'1':'any'}"`} value="${esc(value)}"></label>`;
+}
+function value(f,v){if(v==null||v==='')return 'A confirmar';if(f.kind==='month')return month(v);if(f.kind==='text')return esc(v);return number(f.kind==='rate'?v*100:v)+(f.kind==='rate'?'%':'');}
+function versions(m){return F.data.premissas.filter(p=>p.modelo_id===m.modelo_id).sort((a,b)=>b.versao-a.versao);}
+function source(d){return `<details class="fin-source-box"><summary>Ver referências das fontes</summary>${d.refs.map(r=>`<section><strong>${esc(r.arquivo)}</strong><p>${esc(r.aba?r.aba+'!'+r.celulas.join(', '):r.secao||'')}</p>${r.dados?`<div class="fin-table-scroll"><table class="fin-table"><thead><tr><th>Célula</th><th>Valor armazenado na fonte</th><th>Fórmula original</th></tr></thead><tbody>${r.dados.map(c=>`<tr><td>${esc(c.celula)}</td><td>${esc(c.value==null?'Não preenchido':c.value)}</td><td>${esc(c.formula?'='+c.formula:'Valor/texto da fonte')}</td></tr>`).join('')}</tbody></table></div>`:''}</section>`).join('')}</details>`;}
+function projLabel(p){if(api.projectCodeLabel)return api.projectCodeLabel(p);if(!p)return '';if(typeof p==='string')return p;const id=String(p.projeto_id||p.id||'').trim();const num=Number(p.numero)||(id==='CAPEX-001'?12:Number(id.replace(/^A3-/i,''))||0);if(num>0)return `A3 - ${String(num).padStart(2,'0')}`;return String(p.fonte_codigo||p.codigo||p.code||'').replace(/\s*\(ID\s+[^)]+\)/gi,'').trim();}
+function syncFinOverlay(open){
+  if(open){document.body.classList.add('a3-overlay-open');return;}
+  if(!document.querySelector('dialog[open]'))document.body.classList.remove('a3-overlay-open');
+}
+function draw(){if(!F.data)return;const m=model()||F.data.modelos[0];$('#breadcrumb').textContent='Financeiro / '+projLabel(state.detail?.projeto||state.selected);
+ if(!m){$('#content').innerHTML=heading(state.detail.projeto,'FINANCEIRO')+'<section class="fin-card" style="--fin-i:1"><h2>Cadastro financeiro pendente</h2><p>A preparação dos modelos precisa ser concluída pela conta técnica.</p></section>';return;}
+ F.model=m.modelo_id;const d=m.definicao,p=latest(m),rows=F.data.apuracoes.filter(r=>r.modelo_id===m.modelo_id&&!r.desatualizada),apurado=rows.length?rows.reduce((s,r)=>s+r.resultado.liquido,0):null,valid=rows.filter(r=>r.situacao==='VALIDADO'),v=valid.length?valid.reduce((s,r)=>s+r.resultado.liquido,0):null;
+ $('#content').innerHTML=heading(state.detail.projeto,'FINANCEIRO')+`<div id="finance-root"><div class="fin-app-header"><label class="fin-model-picker">Modelo / parcela<select id="fin-model">${F.data.modelos.map(x=>`<option value="${esc(x.modelo_id)}"${x===m?' selected':''}>${esc(x.nome)}</option>`).join('')}</select></label><label class="fin-year">Ano<select id="fin-year">${[...new Set([Number(F.year),...Array.from({length:8},(_,i)=>Number(F.data.hoje.slice(0,4))-5+i)])].sort().map(y=>`<option${String(y)===F.year?' selected':''}>${y}</option>`).join('')}</select></label></div><div class="fin-workflow"><div><strong>${esc(N[p?.revisao?.natureza]||N[m.natureza]||'Natureza a definir')}</strong><p>${d.type==='DOCUMENTAL'?'Complete e valide a memória de cálculo. A apuração deste modelo é manual e exige memória detalhada.':'Revise a fonte e as premissas antes de registrar os resultados do período.'}</p></div>${p?badge(p.situacao):badge('PENDENTE')}</div><div class="stats fin-stats">${stat('Referência monetária da fonte',d.reference,'Valor de referência para revisão; não é resultado validado',0,'kpi-info','chart')}${stat(d.period==='ANUAL'?'Projeção bruta / 12 meses':d.period==='CICLO'?'Projeção por ciclos anuais':'Projeção conforme o escopo',p?.meta_anual,p?.situacao==='LIBERADA'?'Premissas v'+p.versao:'Premissas em revisão',1,'kpi-ember','trend')}${stat('Apurado em '+F.year,apurado,rows.length+' registros atuais',2,'kpi-ember','dollar')}${stat('Validado pela gestão',v,rows.filter(r=>r.situacao!=='VALIDADO').length+' aguardando validação',3,'kpi-good','check')}</div><div class="fin-controls-bar"><div class="fin-tabs" role="tablist" aria-label="Visões financeiras">${[['premises','Premissas e validação'],['results','Registrar resultado'],['evolution','Evolução do projeto']].map(([id,label])=>`<button type="button" role="tab" aria-selected="${F.tab===id}" data-fin-tab="${id}" aria-pressed="${F.tab===id}">${label}</button>`).join('')}</div>${isManager()?`<button type="button" id="fin-portfolio" class="button fin-dashboard-link">${finIco('grid')}<span>Portfólio financeiro</span></button>`:''}</div><div id="fin-body"></div></div>`;
+ $('#fin-model').onchange=e=>{F.model=e.target.value;F.editing=null;F.preview=null;draw();};$('#fin-year').onchange=e=>{F.year=e.target.value;navigate('finance');};
+ document.querySelectorAll('[data-fin-tab]').forEach(b=>b.onclick=()=>{if(state.saving)return;F.tab=b.dataset.finTab;F.editing=null;const go=()=>draw();if(window.A3Motion?.viewTransition)window.A3Motion.viewTransition(go);else go();});if($('#fin-portfolio'))$('#fin-portfolio').onclick=portfolio;
+ if(F.tab==='results')drawForm(m);else if(F.tab==='evolution')evolution(m);else premises(m,p);
+ window.A3Motion?.tickKpis?.($('#content'));
+}
+function stat(label,v,sub,idx,tone='kpi-ember',ico='dollar'){return `<article class="stat ${esc(tone)}" style="--kpi-i:${idx||0}"><div class="stat-top"><span>${esc(label)}</span><span class="stat-icon">${finIco(ico)}</span></div><strong class="${v<0?'fin-negative':''}">${money(v)}</strong><small>${esc(sub)}</small></article>`;}
+function premises(m,p){const d=m.definicao;if(!p){$('#fin-body').innerHTML='<div class="fin-card" style="--fin-i:1">Premissa inicial ainda não cadastrada.</div>';return;}
+ const r=p.revisao||{};$('#fin-body').innerHTML=`<div class="fin-grid"><section class="fin-card" style="--fin-i:1"><div class="fin-head"><div><h2>${esc(m.nome)}</h2><p>Premissas de referência · versão ${p.versao}</p></div>${badge(p.situacao)}</div>${params(d).map(f=>`<div class="fin-mini-row"><span>${esc(f.label)}</span><b>${value(f,p.parametros[f.key])}</b></div>`).join('')}<div class="fin-mini-row"><span>Vigência</span><b>${month(p.vigencia_mes)}</b></div><p><b>Escopo conferido:</b> ${esc(r.escopo||'A confirmar')}</p><p class="fin-source">Fonte: ${esc(p.fonte)}</p><div class="fin-actions">${safeLink(r.evidencia_url)?`<a class="button" href="${esc(r.evidencia_url)}" target="_blank" rel="noopener noreferrer">${finIco('external')}<span>Abrir evidência das premissas</span></a>`:''}${isManager()?`<button type="button" id="fin-edit-premises" class="button primary">${finIco('edit')}<span>Revisar / validar premissas</span></button>`:'<span class="fin-note">A gestão é responsável pela revisão e liberação.</span>'}</div></section><section class="fin-card" style="--fin-i:2"><h2>Como o resultado é calculado</h2><p>${esc(d.type==='LEGACY'?(m.tipo==='LOCACAO'?'Tarifa-base × veículos × dias abrangidos ÷ dias do mês − gasto comparável −\u00a0custos.':'(Horas semanais de referência × semanas abrangidas − horas medidas) × custo-hora, para cada função, menos os\u00a0custos.'):d.formula)}</p><div class="fin-warning"><strong>Pontos a conferir</strong><ul>${d.checks.map((c,i)=>`<li>${r.confirmacoes?.includes(i)?'Conferido: ':''}${esc(c)}</li>`).join('')}</ul></div>${d.nature==='CAPACIDADE_LIBERADA'?'<p class="fin-note">Capacidade liberada não se transforma automaticamente em redução de desembolso, mesmo após validação.</p>':''}<p class="fin-note">O histórico preserva as versões e as premissas usadas em cada apuração. Os valores da fonte não entram automaticamente nos resultados.</p>${source(d)}<details class="fin-source-box"><summary>Histórico das premissas (${versions(m).length})</summary>${versions(m).map(v=>`<div class="fin-history-version"><b>v${v.versao} · ${month(v.vigencia_mes)}</b> ${badge(v.situacao)}<p>${esc(v.autor_nome)} · ${esc(time(v.criado_em))}</p><p>${esc(v.comentario)}</p><details><summary>Parâmetros desta versão</summary>${params(d).map(f=>`<div class="fin-mini-row"><span>${esc(f.label)}</span><b>${value(f,v.parametros[f.key])}</b></div>`).join('')}</details></div>`).join('')}</details></section></div>`;
+ if($('#fin-edit-premises'))$('#fin-edit-premises').onclick=()=>editPremises(m,p);
+}
+function dialog(title,sub,html){const opener=document.activeElement;let d=$('#fin-dialog');if(!d){d=document.createElement('dialog');d.id='fin-dialog';d.className='fin-dialog';d.setAttribute('aria-labelledby','fin-dialog-title');document.body.append(d);d.addEventListener('cancel',e=>{if(state.saving)e.preventDefault();});d.addEventListener('close',()=>{syncFinOverlay(false);if(d._opener&&d._opener.isConnected&&typeof d._opener.focus==='function')d._opener.focus();});}d._opener=opener;d.innerHTML=`<div class="dialog-head"><h2 id="fin-dialog-title">${esc(title)}</h2><button type="button" class="close-button" data-fin-close aria-label="Fechar">${finIco('x')}</button></div>`+(sub?`<p class="fin-dialog-sub">${esc(sub)}</p>`:'')+html;d.querySelector('[data-fin-close]').onclick=()=>{if(!state.saving)d.close();};if(!d.open){d.showModal();syncFinOverlay(true);}return d;}
+function readField(form,f,prefix=''){const v=form.elements[prefix+f.key].value.trim();return v===''?null:['text','month'].includes(f.kind)?v:Number(v)/(f.kind==='rate'?100:1);}
+async function busy(form,work){state.saving=true;nav();const controls=[...document.querySelectorAll('#finance-root button,#finance-root select,.fin-dialog input,.fin-dialog textarea,.fin-dialog select,.fin-dialog button')],before=controls.map(x=>x.disabled);controls.forEach(x=>x.disabled=true);try{return await work();}finally{state.saving=false;nav();controls.forEach((x,i)=>{if(x.isConnected)x.disabled=before[i];});}}
+function editPremises(m,p){const d=m.definicao,r=p.revisao||{},modal=dialog('Revisar e validar premissas',`${m.nome} · nova revisão preserva a versão ${p.versao}.`,`<form id="fin-premise-form"><div class="fields">${params(d).map(f=>field(f,p.parametros[f.key],'p_')).join('')}<label>Vigência da nova versão<input type="month" name="vigencia" value="${esc(p.vigencia_mes)}"></label><label>Situação<select name="situacao"><option value="PENDENTE">Pendente de conferência</option><option value="AJUSTAR">Solicitar ajustes</option><option value="LIBERADA">Validada e liberada para apuração</option></select></label><label class="full">Natureza do benefício<select name="natureza" ${d.nature!=='A_DEFINIR'?'disabled':''}><option value="">Selecione a natureza</option>${Object.entries(N).filter(([k])=>k!=='A_DEFINIR').map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></label><label class="full">Escopo, atribuição e exclusões<textarea name="escopo" rows="3" maxlength="2000" placeholder="Defina equipes, contratos, ativos, intervalos e parcelas atribuídas uma única vez.">${esc(r.escopo||'')}</textarea></label><label class="full">Fonte / condições conferidas<textarea name="fonte" rows="4" required maxlength="2000">${esc(p.fonte)}</textarea></label><label class="full">Link da evidência das premissas<input name="evidencia" type="url" maxlength="2048" placeholder="https://drive.google.com/…" value="${esc(r.evidencia_url||'')}"></label></div><fieldset class="fin-checks"><legend>Conferência antes da liberação</legend>${d.checks.map((c,i)=>`<label><input type="checkbox" name="c_${i}"${r.confirmacoes?.includes(i)?' checked':''}>${esc(c)}</label>`).join('')}</fieldset><label>Justificativa / parecer da revisão<textarea name="comentario" rows="3" required maxlength="2000"></textarea></label><p class="fin-note">Você pode salvar pendências sem completar todos os parâmetros. Para liberar, preencha os obrigatórios, a vigência, o escopo, a evidência e todos os pontos de conferência.</p><p id="fin-premise-error" class="form-error" role="alert" hidden></p><div class="form-buttons"><button type="submit" class="button primary">Salvar nova versão</button></div></form>`),form=$('#fin-premise-form');
+ form.elements.situacao.value=p.situacao;form.elements.natureza.value=r.natureza&&r.natureza!=='A_DEFINIR'?r.natureza:d.nature==='A_DEFINIR'?'':d.nature;
+ form.onsubmit=async e=>{e.preventDefault();if(state.saving||!isManager())return;try{const payload={parametros:Object.fromEntries(params(d).map(f=>[f.key,readField(form,f,'p_')])),vigencia_mes:form.elements.vigencia.value,situacao:form.elements.situacao.value,fonte:form.elements.fonte.value.trim(),comentario:form.elements.comentario.value.trim(),revisao:{evidencia_url:form.elements.evidencia.value.trim(),escopo:form.elements.escopo.value.trim(),natureza:form.elements.natureza.value,confirmacoes:d.checks.map((_,i)=>i).filter(i=>form.elements['c_'+i].checked)}};await busy(form,()=>rpc('salvarPremissasFinanceirasV2',m.modelo_id,payload,p.versao));modal.close();await navigate('finance');notify('Nova versão das premissas salva com autor e histórico.');api.showToast?.('Módulo Financeiro','Nova versão das premissas salva com autor e histórico.');}catch(err){$('#fin-premise-error').hidden=false;$('#fin-premise-error').textContent=err.message;}};
+}
+function drawForm(m){const d=m.definicao,edit=F.data.apuracoes.find(r=>r.apuracao_id===F.editing),fields=inputs(d),values=edit?.dados||{},mes=edit?.mes||F.data.hoje.slice(0,7);F.preview=null;F.request++;F.key=key();
+ const extra=d.type==='LEGACY'?[]:[{key:'identificador_beneficio',label:'Identificador único do evento / escopo do benefício',kind:'text'}],costs=[{key:'custo_implantacao',label:'Custo de implantação no período (R$)',kind:'number'},{key:'custo_adicional',label:'Outros custos adicionais no período (R$)',kind:'number'}];
+ $('#fin-body').innerHTML=`<div class="fin-grid"><section class="fin-card" style="--fin-i:1"><h2>${edit?'Revisar apuração':'Registrar resultado'}</h2><p id="fin-period-status"></p><form id="fin-form"><div class="fields"><label class="full">Mês de referência<input type="month" name="mes" required max="${F.data.hoje.slice(0,7)}" value="${mes}"${edit?' readonly':''}></label>${fields.concat(extra,costs).map(f=>field(f,values[f.key])).join('')}<label class="full">Link da evidência do resultado<input type="url" name="evidencia" required maxlength="2048" placeholder="https://drive.google.com/…" value="${esc(edit?.evidencia_url||'')}"></label><label class="full">Comentário da apuração<textarea name="comentario" required rows="3" maxlength="2000"></textarea></label></div><p class="fin-note">Todos os dados devem cobrir o mesmo período. Informe zero explicitamente quando não houver custos. ${d.type==='LEGACY'&&m.tipo==='HORAS'?'As horas medidas são o total do período, não as horas semanais.':''} ${d.type==='CASCATA'?'Use ciclos equivalentes do mês e a mesma referência nas três etapas. Registre primeiro a etapa anterior.':''} ${d.type==='DOCUMENTAL'?'O valor bruto é informado pela pessoa responsável e deve ser demonstrado na memória; não há execução automática da fórmula textual.':''}</p><div class="fin-actions"><button type="button" id="fin-simulate" class="button">Calcular prévia</button><button type="submit" id="fin-save" class="button primary" disabled>${edit?'Salvar revisão':'Salvar apuração'} ${finIco('arrow-right')}</button>${edit?'<button type="button" class="button" id="fin-cancel-edit">Cancelar revisão</button>':''}</div><p class="form-error" id="fin-error" role="alert" hidden></p></form></section><section class="fin-card" style="--fin-i:2"><h2>Prévia do período</h2><div class="fin-preview" id="fin-preview">Preencha as medições e calcule a prévia.</div><p class="fin-note">Salvar a apuração não valida o resultado. A validação mensal fica disponível à gestão em Evolução do projeto.</p></section></div>`;
+ const form=$('#fin-form'),all=fields.concat(extra,costs);
+ function statusPeriod(){const p=released(m,form.elements.mes.value);$('#fin-period-status').className=p?'fin-note':'fin-warning';$('#fin-period-status').textContent=p?'Premissas v'+p.versao+' · vigência '+month(p.vigencia_mes):'A gestão precisa validar e liberar premissas com vigência aplicável ao mês.';$('#fin-simulate').disabled=!p||!canEdit();}
+ const read=()=>{const data={};all.forEach(f=>{const v=readField(form,f);if(v==null)throw {message:'Preencha '+f.label+'.'};data[f.key]=v;});return {mes:form.elements.mes.value,dados:data};};
+ form.addEventListener('input',e=>{if(['evidencia','comentario'].includes(e.target.name))return;F.preview=null;F.request++;$('#fin-save').disabled=true;$('#fin-preview').textContent='Atualize a prévia para os dados informados.';statusPeriod();});statusPeriod();
+ $('#fin-simulate').onclick=async()=>{if(state.saving)return;const seq=state.sequence,request=++F.request;try{const data=read();$('#fin-error').hidden=true;$('#fin-save').disabled=true;const result=await rpc('simularApuracaoFinanceiraV2',m.modelo_id,data);if(!active(seq)||request!==F.request)return;F.preview={...result,fingerprint:JSON.stringify(data)};const r=result.resultado;$('#fin-preview').innerHTML=`<span class="fin-section-label">${esc(N[r.natureza])}</span><strong class="${r.liquido<0?'fin-negative':''}">${money(r.liquido)}</strong><p>Bruto: ${money(r.bruto)}<br>Custos: ${money(r.custos)}</p><p>${r.componentes.map(c=>esc(c.nome)+': '+money(c.beneficio)).join('<br>')}</p><p class="fin-note">Premissas v${result.premissa_versao}. ${esc(r.criterio)}</p>`;$('#fin-save').disabled=!canEdit();}catch(err){if(active(seq)&&request===F.request){F.preview=null;error(err);}}};
+ form.onsubmit=async e=>{e.preventDefault();if(state.saving||!canEdit())return;try{const data=read();if(!F.preview||F.preview.fingerprint!==JSON.stringify(data))throw {message:'Calcule a prévia atual antes de salvar.'};if(!form.reportValidity())return;await busy(form,()=>rpc('registrarApuracaoFinanceiraV2',m.modelo_id,{...data,evidencia_url:form.elements.evidencia.value.trim(),comentario:form.elements.comentario.value.trim(),chave:F.key,premissa_id:F.preview.premissa_id},edit?.versao||0));F.year=data.mes.slice(0,4);F.editing=null;F.tab='evolution';await navigate('finance');notify('Apuração salva; aguardando validação da gestão.');api.showToast?.('Módulo Financeiro','Apuração salva; aguardando validação da gestão.');}catch(err){error(err);}};
+ if($('#fin-cancel-edit'))$('#fin-cancel-edit').onclick=()=>{F.editing=null;draw();};
+}
+function error(e){const el=$('#fin-error');if(el){el.hidden=false;el.textContent=e.message||'Não foi possível concluir.';}}
+function evolution(m){const rows=F.data.apuracoes.filter(r=>r.modelo_id===m.modelo_id);$('#fin-body').innerHTML=`<section class="fin-card" style="--fin-i:1"><h2>Resultados por período</h2><p>Somente revisões atuais. Registros com dependência alterada ficam fora do consolidado até revisão.</p>${rows.length?`<div class="fin-table-scroll"><table class="fin-table"><thead><tr><th>Período</th><th class="fin-money">Bruto</th><th class="fin-money">Custos</th><th class="fin-money">Líquido / equivalente</th><th>Situação</th><th>Ações</th></tr></thead><tbody>${rows.map(r=>`<tr><td><strong>${month(r.mes)}</strong><br><small class="muted">v${r.versao}</small></td><td class="fin-money">${money(r.resultado.bruto)}</td><td class="fin-money">${money(r.resultado.custos)}</td><td class="fin-money">${money(r.resultado.liquido)}</td><td>${r.desatualizada?'Revisar: etapa anterior mudou':badge(r.situacao)}</td><td><div class="fin-row-actions"><button type="button" class="button" data-fin-history="${esc(r.apuracao_id)}">Memória</button>${canEdit()?`<button type="button" class="button" data-fin-edit="${esc(r.apuracao_id)}">Revisar</button>`:''}${isManager()&&r.situacao!=='VALIDADO'&&!r.desatualizada?`<button type="button" class="button primary" data-fin-validate="${esc(r.apuracao_id)}">Validar</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>`:'<p>Nenhuma apuração registrada no ano selecionado.</p>'}</section>`;
+ document.querySelectorAll('[data-fin-history]').forEach(b=>b.onclick=()=>history(b.dataset.finHistory));document.querySelectorAll('[data-fin-edit]').forEach(b=>b.onclick=()=>{F.editing=b.dataset.finEdit;F.tab='results';draw();});document.querySelectorAll('[data-fin-validate]').forEach(b=>b.onclick=()=>validate(b.dataset.finValidate));
+}
+async function history(id){const seq=state.sequence;try{const data=await rpc('getHistoricoFinanceiro',id);if(!active(seq))return;dialog('Memória e histórico','',data.revisoes.map(r=>`<div class="fin-rev-item"><div class="fin-rev-head"><h3>${month(r.mes)} · revisão ${r.versao}</h3>${badge(r.situacao)}</div><p><strong>${money(r.resultado.liquido)}</strong> · ${esc(N[r.resultado.natureza])}</p><p class="fin-note">${esc(r.autor_nome)} · ${esc(time(r.criado_em))}${r.validador_nome?` · Validado por ${esc(r.validador_nome)} em ${esc(time(r.validado_em))}`:''}</p><p>${esc(r.comentario)}</p><p class="fin-note">${esc(r.resultado.criterio)}</p><details class="fin-source-box"><summary>Dados e premissas utilizados</summary><p><b>Medições</b></p><div class="fin-reading">${esc(Object.entries(r.dados).map(([k,v])=>(inputs(def()).find(f=>f.key===k)?.label||({custo_implantacao:'Custo de implantação',custo_adicional:'Outros custos',identificador_beneficio:'Evento / escopo'}[k])||k)+': '+String(v)).join('\n'))}</div><p><b>Premissas v${r.premissas.versao}</b> — ${esc(r.premissas.fonte)}</p><div class="fin-reading">${esc(params(def()).map(f=>f.label+': '+(r.premissas.parametros[f.key]==null?'A confirmar':String(r.premissas.parametros[f.key]))).join('\n'))}</div></details>${safeLink(r.evidencia_url)?`<p><a href="${esc(r.evidencia_url)}" target="_blank" rel="noopener noreferrer">Abrir evidência ↗</a></p>`:''}</div>`).join(''));}catch(err){if(active(seq))notify(err.message,true);}}
+function validate(id){const r=F.data.apuracoes.find(r=>r.apuracao_id===id);if(!r||!isManager())return;const modal=dialog(`Validar apuração de ${month(r.mes)}`,`${N[r.resultado.natureza]} · ${money(r.resultado.liquido)}`,`<p>Confira a memória, o escopo e a evidência antes de validar.</p>${safeLink(r.evidencia_url)?`<p><a href="${esc(r.evidencia_url)}" target="_blank" rel="noopener noreferrer">Abrir evidência ↗</a></p>`:''}<form id="fin-validation-form"><label>Parecer da gestão<textarea name="parecer" rows="3" required maxlength="2000"></textarea></label><p class="form-error" id="fin-validation-error" hidden></p><div class="form-buttons"><button type="submit" class="button primary">Registrar validação</button></div></form>`),form=$('#fin-validation-form');form.onsubmit=async e=>{e.preventDefault();if(state.saving)return;try{await busy(form,()=>rpc('validarApuracaoFinanceiraV2',id,form.elements.parecer.value.trim(),r.versao));modal.close();await navigate('finance');notify('Validação registrada com autor e histórico.');api.showToast?.('Módulo Financeiro','Validação registrada com autor e histórico.');}catch(err){$('#fin-validation-error').hidden=false;$('#fin-validation-error').textContent=err.message;}};}
+async function portfolio(){const seq=state.sequence;try{const data=await rpc('getResumoFinanceiroV2',F.year);if(!active(seq))return;$('#fin-body').innerHTML=`<section class="fin-card" style="--fin-i:1"><div class="fin-head"><div><h2>Portfólio financeiro · ${F.year}</h2><p>Premissas em revisão não entram no realizado. Resultados mantêm sua natureza.</p></div><button type="button" class="button" id="fin-back">${finIco('arrow-left')}<span>Voltar ao projeto</span></button></div><div class="fin-nature-grid">${Object.entries(N).filter(([k])=>k!=='A_DEFINIR').map(([k,label])=>{const x=data.resumo.porNatureza.find(x=>x.natureza===k),apVal=x?x.apurado:null;return `<div class="fin-preview"><span class="fin-section-label">${esc(label)}</span><strong>${money(apVal)}</strong><small>Validado: ${money(x?.validados?x.validado:null)}</small></div>`;}).join('')}</div>${data.desatualizadas?`<p class="fin-warning">${data.desatualizadas} apurações precisam de revisão da dependência e estão fora do consolidado.</p>`:''}<div class="fin-table-scroll"><table class="fin-table"><thead><tr><th>Projeto</th><th>Líder</th><th>Modelos</th><th>Premissas liberadas</th><th>Pendentes</th><th></th></tr></thead><tbody>${data.projetos.map(p=>{const lbl=projLabel(p),tNome=String(p.nome||'').trim();return `<tr><td><strong>${esc(tNome.startsWith(lbl)?tNome:(lbl+' · '+tNome))}</strong></td><td>${esc(p.lider)}</td><td>${p.modelos}</td><td>${p.liberados}</td><td>${p.pendentes}</td><td><button type="button" class="button" data-fin-project="${esc(p.id)}">Abrir</button></td></tr>`;}).join('')}</tbody></table></div></section>`;$('#fin-back').onclick=draw;document.querySelectorAll('[data-fin-project]').forEach(b=>b.onclick=()=>{state.selected=b.dataset.finProject;window.A3Box6?.selectProject(state.selected);F.model=null;F.tab='premises';navigate('finance');});window.A3Motion?.tickKpis?.($('#content'));}catch(err){if(active(seq))notify(err.message,true);}}
+window.A3Finance={async load(seq){if(!isManager()){navigate(state.selected?'actions':'projects');return;}const owner=state.selected;if(F.owner!==owner){F.owner=owner;F.model=null;F.tab='premises';}F.preview=null;F.request++;const data=await rpc('getFinanceiroV2',owner,F.year);if(!active(seq))return;F.data=data;draw();}};
+const button=document.createElement('button');button.type='button';button.dataset.view='finance';button.setAttribute('aria-pressed','false');button.hidden=!isManager();button.disabled=true;button.innerHTML=`<span class="nav-icon" aria-hidden="true">${finIco('dollar')}</span><span class="nav-label">Financeiro</span>`;button.onclick=()=>{if(isManager())navigate('finance');};const h=document.querySelector('[data-view="history"]');h.parentNode.insertBefore(button,h);nav();
+})();
+</script>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+<?!= include_('Styles'); ?>
+</head>
+<body class="pf-dark-body ger-dark-body">
+<svg class="a3-svg-sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="ico-grid" viewBox="0 0 20 20"><rect x="3" y="3" width="5.5" height="5.5" rx="1.2"/><rect x="11.5" y="3" width="5.5" height="5.5" rx="1.2"/><rect x="3" y="11.5" width="5.5" height="5.5" rx="1.2"/><rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1.2"/></symbol>
+    <symbol id="ico-list-check" viewBox="0 0 20 20"><path d="M8.5 5.5h8.5M8.5 10h8.5M8.5 14.5h8.5M3 5.5l1.2 1.2L6.3 4.6M3 10l1.2 1.2 2.1-2.1M3 14.5l1.2 1.2 2.1-2.1"/></symbol>
+    <symbol id="ico-history" viewBox="0 0 20 20"><path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6L3.5 7.2M3.5 3.8v3.4h3.4M10 6.5V10l2.4 1.6"/></symbol>
+    <symbol id="ico-refresh" viewBox="0 0 20 20"><path d="M16.2 10a6.2 6.2 0 1 1-1.6-4.2L16.5 7.5M16.5 3.8v3.7h-3.7"/></symbol>
+    <symbol id="ico-search" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2 17 17"/></symbol>
+    <symbol id="ico-sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.6v1.8M10 15.6v1.8M2.6 10h1.8M15.6 10h1.8M4.8 4.8l1.3 1.3M13.9 13.9l1.3 1.3M15.2 4.8l-1.3 1.3M6.1 13.9l-1.3 1.3"/></symbol>
+    <symbol id="ico-moon" viewBox="0 0 20 20"><path d="M15.8 11.7A6.2 6.2 0 0 1 8.3 4.2a6.2 6.2 0 1 0 7.5 7.5Z"/></symbol>
+    <symbol id="ico-panel-left" viewBox="0 0 20 20"><rect x="3" y="3.5" width="14" height="13" rx="2"/><path d="M7.8 3.5v13M12.5 8.2 10.6 10l1.9 1.8"/></symbol>
+    <symbol id="ico-x" viewBox="0 0 20 20"><path d="M5.5 5.5 14.5 14.5M14.5 5.5 5.5 14.5"/></symbol>
+    <symbol id="ico-plus" viewBox="0 0 20 20"><path d="M10 4.2v11.6M4.2 10h11.6"/></symbol>
+    <symbol id="ico-arrow-left" viewBox="0 0 20 20"><path d="M15.8 10H4.2M8.8 5.4 4.2 10l4.6 4.6"/></symbol>
+    <symbol id="ico-arrow-right" viewBox="0 0 20 20"><path d="M4.2 10h11.6M11.2 5.4 15.8 10l-4.6 4.6"/></symbol>
+    <symbol id="ico-calendar" viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="12" rx="2"/><path d="M7 2.8v3M13 2.8v3M3.5 8.5h13"/></symbol>
+    <symbol id="ico-edit" viewBox="0 0 20 20"><path d="M13.5 3.8 16.2 6.5 7.4 15.3l-3.6.9.9-3.6 8.8-8.8Z"/></symbol>
+    <symbol id="ico-archive" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="3.5" rx="1"/><path d="M4.5 7.5v8a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5v-8M8.2 11.2h3.6"/></symbol>
+    <symbol id="ico-download" viewBox="0 0 20 20"><path d="M10 3.5v9.2M6.2 9.4 10 13.2l3.8-3.8M4 15.8h12"/></symbol>
+    <symbol id="ico-printer" viewBox="0 0 20 20"><path d="M5.5 7V3.5h9V7M5.5 13.5H4a1.5 1.5 0 0 1-1.5-1.5V9A1.5 1.5 0 0 1 4 7.5h12A1.5 1.5 0 0 1 17.5 9v3a1.5 1.5 0 0 1-1.5 1.5h-1.5"/><rect x="5.5" y="11" width="9" height="5.5" rx="1"/></symbol>
+    <symbol id="ico-maximize" viewBox="0 0 20 20"><path d="M12.5 3.5h4v4M16.5 3.5l-4.8 4.8M7.5 16.5h-4v-4M3.5 16.5l4.8-4.8"/></symbol>
+    <symbol id="ico-chevron-left" viewBox="0 0 20 20"><path d="M12.2 4.8 7 10l5.2 5.2"/></symbol>
+    <symbol id="ico-chevron-right" viewBox="0 0 20 20"><path d="M7.8 4.8 13 10l-5.2 5.2"/></symbol>
+    <symbol id="ico-chevron-down" viewBox="0 0 20 20"><path d="M5.2 7.8 10 12.6l4.8-4.8"/></symbol>
+    <symbol id="ico-external" viewBox="0 0 20 20"><path d="M11 4h5v5M16 4 9.5 10.5M14 11.5V15a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 15V7.5A1.5 1.5 0 0 1 5 6h3.5"/></symbol>
+    <symbol id="ico-chart" viewBox="0 0 20 20"><path d="M3.5 16.5h13M5.5 16.5v-5M10 16.5V7.5M14.5 16.5V4.5"/></symbol>
+    <symbol id="ico-box" viewBox="0 0 20 20"><path d="M10 2.8 16.5 6.4v7.2L10 17.2 3.5 13.6V6.4L10 2.8Z"/><path d="M3.5 6.4 10 10l6.5-3.6M10 10v7.2"/></symbol>
+    <symbol id="ico-check" viewBox="0 0 20 20"><path d="M4.5 10.5 8.2 14.2 15.8 6.4"/></symbol>
+    <symbol id="ico-alert" viewBox="0 0 20 20"><path d="M10 3.4 17 15.8H3L10 3.4Z"/><path d="M10 8v3.6M10 13.8h.01"/></symbol>
+    <symbol id="ico-clock" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.5"/></symbol>
+    <symbol id="ico-trend" viewBox="0 0 20 20"><path d="M3.5 14 8 9.5l3 3 5.5-6M12.5 6.5h4v4"/></symbol>
+    <symbol id="ico-rows" viewBox="0 0 20 20"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13"/></symbol>
+    <symbol id="ico-columns" viewBox="0 0 20 20"><rect x="3" y="4" width="3.8" height="12" rx="1"/><rect x="8.1" y="4" width="3.8" height="8.5" rx="1"/><rect x="13.2" y="4" width="3.8" height="10.5" rx="1"/></symbol>
+    <symbol id="ico-sort" viewBox="0 0 20 20"><path d="M7 7.5 10 4.5l3 3M7 12.5l3 3 3-3"/></symbol>
+    <symbol id="ico-sort-asc" viewBox="0 0 20 20"><path d="M6.5 11.5 10 8l3.5 3.5"/></symbol>
+    <symbol id="ico-sort-desc" viewBox="0 0 20 20"><path d="M6.5 8.5 10 12l3.5-3.5"/></symbol>
+    <symbol id="ico-command" viewBox="0 0 20 20"><path d="M6.5 8h7v4h-7V8ZM6.5 8a2 2 0 1 1 2-2v2H6.5Zm7 0a2 2 0 1 0-2-2v2h2Zm-7 4a2 2 0 1 0 2 2v-2H6.5Zm7 0a2 2 0 1 1-2 2v-2h2Z"/></symbol>
+    <symbol id="ico-sliders" viewBox="0 0 20 20"><path d="M4 6h12M4 14h12M7.5 4v4M12.5 12v4"/></symbol>
+    <symbol id="ico-dollar" viewBox="0 0 20 20"><path d="M10 3v14M13.2 6.5c0-1.3-1.4-2.2-3.2-2.2s-3.2.9-3.2 2.2c0 1.4 1.3 2 3.2 2.4 1.9.4 3.2 1 3.2 2.5 0 1.4-1.4 2.3-3.2 2.3s-3.2-.9-3.2-2.3"/></symbol>
+  </defs>
+</svg>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="Vértice OOH A3">
+      <svg class="brand-logo"
+           xmlns="http://www.w3.org/2000/svg"
+           viewBox="420 443 1208 266"
+           role="img"
+           aria-label="Vértice OOH">
+        <image
+          href="<?!= logoMarca_(); ?>"
+          x="0"
+          y="0"
+          width="2048"
+          height="1152">
+        </image>
+      </svg>
+      <svg class="brand-mark"
+           xmlns="http://www.w3.org/2000/svg"
+           viewBox="416 440 172 272"
+           aria-hidden="true">
+        <image
+          href="<?!= logoMarca_(); ?>"
+          x="0"
+          y="0"
+          width="2048"
+          height="1152">
+        </image>
+      </svg>
+      <small>Operações · Melhoria Contínua</small>
+    </a>
+    <nav aria-label="Navegação principal" aria-busy="true">
+      <div class="sidebar-nav-loading" role="status"><small>Carregando menu…</small><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></div>
+      <button type="button" data-view="projects" aria-pressed="true" disabled><span class="nav-icon" aria-hidden="true"><svg class="a3-ico"><use href="#ico-grid"/></svg></span><span class="nav-label">Portfólio de projetos</span></button>
+      <button type="button" data-view="actions" aria-pressed="false" disabled><span class="nav-icon" aria-hidden="true"><svg class="a3-ico"><use href="#ico-list-check"/></svg></span><span class="nav-label">Plano de ação</span></button>
+      <button type="button" data-view="history" aria-pressed="false" disabled><span class="nav-icon" aria-hidden="true"><svg class="a3-ico"><use href="#ico-history"/></svg></span><span class="nav-label">Histórico</span></button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="user"><div id="user-avatar" class="avatar">A3</div><div><strong id="user-name">Identificando conta…</strong><small id="user-role">Acesso corporativo</small></div></div>
+      <div class="secure" id="sidebar-env-badge"><span class="env-dot" aria-hidden="true"></span>Ambiente corporativo</div>
+    </div>
+  </aside>
+  <main id="main">
+    <header class="topbar">
+      <div class="topbar-path"><div id="breadcrumb">Portfólio de projetos</div></div>
+      <div class="top-actions">
+        <button type="button" id="reload" class="button secondary"><span class="a3-reload-ico" aria-hidden="true"><svg class="a3-ico"><use href="#ico-refresh"/></svg></span><span>Atualizar</span></button>
+      </div>
+    </header>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <div id="content" aria-busy="true"><div class="skeleton hero-skeleton"></div><div class="skeleton-kpi-row"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div><div class="skeleton-grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div></div>
+    <footer>
+      <span class="footer-brand">Vértice OOH <b>·</b> Acompanhamento A3</span>
+      <span class="footer-meta"><span class="today">Posição <b id="reference-date"></b></span><span class="footer-sep" aria-hidden="true">·</span><span id="app-version">Operações</span></span>
+    </footer>
+  </main>
+</div>
+<dialog id="action-dialog" aria-labelledby="action-title">
+  <div class="dialog-head"><h2 id="action-title"></h2><button type="button" class="close-button" data-close="action-dialog" aria-label="Fechar"><svg class="a3-ico" aria-hidden="true"><use href="#ico-x"/></svg></button></div>
+  <div id="action-summary" class="action-summary"></div>
+  <div class="action-tabs" role="tablist" aria-label="Detalhes da ação">
+    <button type="button" id="action-tab-description" role="tab" aria-selected="true" aria-controls="action-description-panel" tabindex="0">Descrição e atualização</button>
+    <button type="button" id="action-tab-history" role="tab" aria-selected="false" aria-controls="action-history-panel" tabindex="-1">Comentários e histórico <span id="action-history-count" class="tab-count" hidden></span></button>
+  </div>
+  <section id="action-description-panel" role="tabpanel" aria-labelledby="action-tab-description" tabindex="0">
+  <div id="action-detail-grid" class="action-detail-grid"><div id="action-description"></div>
+  <form id="action-form">
+    <div id="action-concluded-note" class="action-origin-note" hidden></div>
+    <div class="fields"><label>Status<select name="status" required><option>A confirmar</option><option>Não iniciada</option><option>Em andamento</option><option>Pausada</option><option>Concluída</option><option>Descartada</option></select></label><label>Avanço (%)<input name="percentual" type="number" min="0" max="100" step="1" placeholder="Não informado"><small>Deixe vazio se ainda não foi medido.</small></label>
+    <label class="full" id="completion-date-field" hidden>Data efetiva de conclusão<input name="data_conclusao" type="date"><small>Informe quando a ação realmente terminou. Essa data será comparada ao prazo original na aderência. Correções ficam no histórico; datas futuras não são permitidas.</small></label>
+    <label class="full">Responsáveis<input name="responsaveis" type="text" maxlength="1000" required placeholder="Nome da pessoa ou equipe responsável"></label>
+    <label class="full">Link de evidência <span class="optional">opcional</span><input name="evidencia" type="url" maxlength="2048" placeholder="https://drive.google.com/…"></label>
+    <label class="full">Comentário da atualização<textarea name="comentario" rows="3" maxlength="2000" required placeholder="Registre o avanço, a pendência ou a justificativa."></textarea><small>Ficará visível no histórico para todos com acesso ao projeto.</small></label></div>
+    <div id="action-deadline-pending-banner" hidden></div>
+    <fieldset id="deadline-fieldset" hidden><legend id="deadline-legend">Replanejamento de prazo</legend><label class="checkbox"><input type="checkbox" name="replanejar"><span id="deadline-checkbox-label">Definir ou alterar o prazo</span></label><small id="deadline-role-hint" class="deadline-role-hint" hidden></small><div id="deadline-fields" class="fields" hidden><label>Precisão<select name="precisao"><option value="DIA">Data exata</option><option value="MES">Mês/ano</option></select></label><label>Novo prazo<input name="prazo" type="date"></label></div></fieldset>
+    <div id="action-error" class="form-error" role="alert" hidden></div><div class="form-buttons"><button type="submit" class="button primary">Salvar atualização <svg class="a3-ico" aria-hidden="true"><use href="#ico-arrow-right"/></svg></button><button type="button" id="action-conflict-reload" class="button secondary" hidden>Recarregar ação</button></div>
+  </form>
+  </div></section>
+  <section id="action-history-panel" role="tabpanel" aria-labelledby="action-tab-history" tabindex="0" hidden>
+    <div class="activity-heading"><div><h3>Comentários e mudanças</h3><p>Linha do tempo compartilhada desta ação, do registro mais recente ao mais antigo.</p></div><button type="button" id="action-history-refresh" class="button secondary"><svg class="a3-ico" aria-hidden="true"><use href="#ico-refresh"/></svg> Atualizar histórico</button></div>
+    <div id="action-history-status" role="status" aria-live="polite"></div>
+    <div id="action-history-list" class="activity-list" aria-busy="false"></div>
+    <div class="activity-pagination"><button type="button" id="action-history-more" class="button secondary" hidden>Carregar registros anteriores</button></div>
+  </section>
+</dialog>
+<dialog id="project-dialog" aria-labelledby="project-title"><div class="dialog-head"><h2 id="project-title">Atualizar situação do projeto</h2><button type="button" class="close-button" data-close="project-dialog" aria-label="Fechar"><svg class="a3-ico" aria-hidden="true"><use href="#ico-x"/></svg></button></div><form id="project-form"><label>Situação<select name="situacao" required><option>A confirmar</option><option>Não iniciado</option><option>Em andamento</option><option>Concluído</option><option>Suspenso</option></select></label><label>Justificativa<textarea name="comentario" rows="3" maxlength="2000" required></textarea></label><div id="project-error" class="form-error" role="alert" hidden></div><div class="form-buttons"><button type="submit" class="button primary">Salvar situação</button></div></form></dialog>
+<dialog id="new-dialog" aria-labelledby="new-title"><div class="dialog-head"><h2 id="new-title">Adicionar nova ação</h2><button type="button" class="close-button" data-close="new-dialog" aria-label="Fechar"><svg class="a3-ico" aria-hidden="true"><use href="#ico-x"/></svg></button></div><p class="muted dialog-lead">A ação começa como não iniciada. Você pode registrar o avanço depois.</p><form id="new-form"><div class="fields"><label class="full">Ação / entrega<input name="titulo" maxlength="1500" required placeholder="O que precisa ser entregue?"></label><label class="full">Detalhamento <span class="optional">opcional</span><textarea name="descricao" rows="3" maxlength="4000" placeholder="Escopo, critérios ou próximos passos."></textarea></label><label class="full">Responsáveis<input name="responsaveis" maxlength="1000" required placeholder="Nome da pessoa ou equipe responsável"></label><label>Tipo de prazo<select name="precisao"><option value="DIA">Data exata</option><option value="MES">Mês/ano</option><option value="TEXTO">A definir</option></select></label><label>Prazo<input name="prazo" type="date" required></label><label class="full">Motivo da inclusão<textarea name="comentario" maxlength="2000" rows="2" required placeholder="Por que essa ação entra no plano?"></textarea></label></div><div id="new-error" class="form-error" role="alert" hidden></div><div class="form-buttons"><button type="submit" class="button primary"><svg class="a3-ico" aria-hidden="true"><use href="#ico-plus"/></svg> Adicionar ação</button></div></form></dialog>
+<dialog id="remove-dialog" aria-labelledby="remove-title"><div class="dialog-head"><h2 id="remove-title">Remover ação do plano</h2><button type="button" class="close-button" data-close="remove-dialog" aria-label="Fechar"><svg class="a3-ico" aria-hidden="true"><use href="#ico-x"/></svg></button></div><p id="remove-description" class="dialog-lead"></p><form id="remove-form"><label>Justificativa<textarea name="comentario" rows="3" maxlength="2000" required placeholder="Explique o motivo para o histórico do projeto."></textarea></label><div id="remove-error" class="form-error" role="alert" hidden></div><div class="form-buttons"><button type="submit" id="remove-submit" class="button danger">Remover ação</button></div></form></dialog>
+<?!= scriptMotorGovernanca_(); ?>
+<?!= include_('Client'); ?>
+<?!= include_('FinanceClient'); ?>
+<?!= includeBox6Client_(typeof modoDemo !== 'undefined' && modoDemo); ?>
+<?!= include_('GestaoClient'); ?>
+<?!= include_('GovernancaPainel'); ?>
+<?!= include_('FridayClient'); ?>
+<?!= include_('PulsoSemanalClient'); ?>
+<?!= include_('AprovacaoPrazoClient'); ?>
+<? if (typeof chatbotHabilitado !== 'undefined' && chatbotHabilitado) { ?>
+<?!= include_('ChatbotMascotSprites'); ?>
+<?!= include_('ChatbotClient'); ?>
+<? } ?>
+</body></html>

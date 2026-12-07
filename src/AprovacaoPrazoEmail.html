@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aprovação de Prazo · Vértice OOH A3</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1216;
+      --card: #181c23;
+      --panel: #1f242e;
+      --line: rgba(255, 255, 255, 0.1);
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --orange: #fa4b00;
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 85% 10%, rgba(250, 75, 0, 0.16), transparent 40%),
+        radial-gradient(circle at 12% 90%, rgba(250, 75, 0, 0.08), transparent 40%),
+        var(--bg);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .wrap {
+      width: min(640px, 100%);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--orange);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.52);
+    }
+    .head {
+      padding: 24px 28px 20px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(250, 75, 0, 0.06), transparent);
+    }
+    .kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: #ff8b54;
+    }
+    h1 {
+      margin: 8px 0 4px;
+      font-size: 22px;
+      line-height: 1.28;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .body {
+      padding: 24px 28px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .box-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .action-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .meta-row {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .meta-row b { color: var(--ink); }
+    .dates-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .date-cell {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 12px;
+    }
+    .date-cell.highlight {
+      border-color: rgba(250, 75, 0, 0.45);
+      background: rgba(250, 75, 0, 0.08);
+    }
+    .date-val {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .delta-tag {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(250, 75, 0, 0.16);
+      color: #ff9f73;
+    }
+    .just-box {
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--orange);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pill.PENDENTE { background: var(--amber-soft); color: #fbbf24; }
+    .pill.APROVADA { background: var(--green-soft); color: #4ade80; }
+    .pill.REJEITADA { background: var(--red-soft); color: #f87171; }
+    .pill.CANCELADA { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #12151b;
+      color: var(--ink);
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 13.5px;
+      resize: vertical;
+      min-height: 76px;
+    }
+    textarea:focus {
+      outline: 2px solid rgba(250, 75, 0, 0.45);
+      border-color: var(--orange);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn.approve {
+      background: #12805c;
+      border-color: #16a34a;
+      color: #fff;
+    }
+    .btn.approve:hover:not(:disabled) { background: #15946b; }
+    .btn.reject {
+      background: #b91c1c;
+      border-color: #ef4444;
+      color: #fff;
+    }
+    .btn.reject:hover:not(:disabled) { background: #dc2626; }
+    .btn.primary {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #fff;
+    }
+    .btn-link {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 4px;
+      text-decoration: underline;
+    }
+    .btn-link:hover { color: var(--ink); }
+    .error-msg {
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--red-soft);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 13px;
+    }
+    .foot {
+      padding: 14px 28px;
+      border-top: 1px solid var(--line);
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    @media (max-width: 560px) {
+      .dates-grid { grid-template-columns: 1fr; }
+      .head, .body, .foot { padding-left: 18px; padding-right: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"></main>
+  <script>
+    (() => {
+      'use strict';
+      const DATA = <?!= bootstrapJson ?>;
+      const app = document.getElementById('app');
+      const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+      const fmtTime = v => {
+        const d = new Date(v);
+        return isNaN(d.getTime()) ? '' : d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+      };
+      const deltaLabel = d => {
+        if (!d || d.delta_dias == null) return 'Replanejamento';
+        if (d.delta_dias > 0) return '+' + d.delta_dias + ' dia' + (d.delta_dias === 1 ? '' : 's');
+        if (d.delta_dias < 0) return d.delta_dias + ' dia' + (d.delta_dias === -1 ? '' : 's');
+        return 'Mesmo limite';
+      };
+
+      let mode = DATA.intencao === 'recusar' ? 'RECUSAR' : 'APROVAR';
+      let busy = false;
+      let errText = '';
+      let currentSol = DATA.solicitacao;
+      let alreadyMessage = '';
+
+      function renderFallback() {
+        const openBtn = DATA.webAppUrl
+          ? `<a class="btn primary" href="${esc(DATA.webAppUrl)}" target="_top">Abrir Plataforma A3 →</a>`
+          : '';
+        app.innerHTML = `
+          <div class="head">
+            <div class="kicker">verticeooh · PLATAFORMA A3</div>
+            <h1>${DATA.estado === 'ACESSO_NEGADO' ? 'Acesso restrito ao controle de prazos' : 'Não foi possível validar o link'}</h1>
+            <div class="sub">${esc(DATA.mensagem || 'Acesse a plataforma para gerenciar solicitações pendentes.')}</div>
+          </div>
+          <div class="body">
+            <div class="actions">${openBtn}</div>
+          </div>
+        `;
+      }
+
+      function render() {
+        if (DATA.estado !== 'OK' || !currentSol) {
+          renderFallback();
+          return;
+        }
+        const s = currentSol;
+        const openBtn = DATA.webAppUrl
+          ? `<a class="btn ${s.status === 'PENDENTE' ? '' : 'primary'}" href="${esc(DATA.webAppUrl)}" target="_top">Abrir Plataforma A3 →</a>`
+          : '';
+
+        let decisionSection = '';
+        if (s.status !== 'PENDENTE') {
+          const decidedLine = s.decidido_por_nome || s.decidido_por_email
+            ? `<div><b>Decidido por:</b> ${esc(s.decidido_por_nome || s.decidido_por_email)}${s.decidido_em ? ' em ' + esc(fmtTime(s.decidido_em)) : ''}</div>`
+            : '';
+          const cmtLine = s.comentario_decisao
+            ? `<div style="margin-top:8px"><b>${s.status === 'REJEITADA' ? 'Motivo:' : 'Observação:'}</b> ${esc(s.comentario_decisao)}</div>`
+            : '';
+          decisionSection = `
+            <div class="box">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                <span class="pill ${esc(s.status)}">${esc(s.status_rotulo || s.status)}</span>
+                <span style="font-size:12px;color:var(--muted)">Protocolo ${esc(s.solicitacao_id)}</span>
+              </div>
+              ${alreadyMessage ? `<div style="margin-top:10px;font-size:13.5px">${esc(alreadyMessage)}</div>` : ''}
+              <div class="meta-row" style="margin-top:10px;line-height:1.6">
+                ${decidedLine}
+                <div><b>Prazo vigente atual:</b> ${esc(s.status === 'APROVADA' ? s.prazo_solicitado_fmt : (s.acao_prazo_atual_fmt || s.prazo_anterior_fmt))}</div>
+                ${cmtLine}
+              </div>
+            </div>
+            <div class="actions">${openBtn}</div>
+          `;
+        } else {
+          const isReject = mode === 'RECUSAR';
+          decisionSection = `
+            <form id="email-decision-form" style="display:flex;flex-direction:column;gap:12px">
+              <label>
+                ${isReject ? 'Motivo da recusa (obrigatório — será enviado ao líder)' : 'Observação da aprovação (opcional)'}
+                <textarea id="decision-comment" maxlength="2000" ${isReject ? 'required' : ''} placeholder="${isReject ? 'Explique por que o prazo atual deve ser mantido ou o que precisa ser ajustado.' : 'Opcional: registre orientação ou condição para o novo prazo.'}"></textarea>
+              </label>
+              ${errText ? `<div class="error-msg" role="alert">${esc(errText)}</div>` : ''}
+              <div class="actions">
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                  <button type="submit" class="btn ${isReject ? 'reject' : 'approve'}" ${busy ? 'disabled' : ''}>
+                    ${busy ? 'Processando…' : (isReject ? '✕ Confirmar recusa' : '✓ Confirmar aprovação')}
+                  </button>
+                  <button type="button" class="btn-link" id="toggle-mode-btn" ${busy ? 'disabled' : ''}>
+                    ${isReject ? 'Quero aprovar em vez de recusar' : 'Prefiro recusar esta solicitação'}
+                  </button>
+                </div>
+                ${openBtn}
+              </div>
+            </form>
+          `;
+        }
+
+        app.innerHTML = `
+          <div class="head">
+            <div class="kicker">verticeooh · APROVAÇÃO DE PRAZO</div>
+            <h1>${esc(s.projeto_codigo || s.projeto_id)} — ${s.status === 'PENDENTE' ? 'Confirmar decisão' : 'Solicitação ' + esc((s.status_rotulo || s.status).toLowerCase())}</h1>
+            <div class="sub">${esc(s.projeto_nome || s.projeto_id)}</div>
+          </div>
+          <div class="body">
+            <div class="box">
+              <div class="box-label">Ação · ${esc(s.acao_codigo || s.acao_id)}</div>
+              <div class="action-title">${esc(s.acao_titulo)}</div>
+              <div class="meta-row">Solicitado por <b>${esc(s.solicitante_nome)}</b>${s.criado_em ? ' em ' + esc(fmtTime(s.criado_em)) : ''}</div>
+            </div>
+            <div class="dates-grid">
+              <div class="date-cell">
+                <div class="box-label">Prazo original</div>
+                <div class="date-val">${esc(s.prazo_original_fmt)}</div>
+              </div>
+              <div class="date-cell">
+                <div class="box-label">Prazo atual</div>
+                <div class="date-val">${esc(s.prazo_anterior_fmt)}</div>
+              </div>
+              <div class="date-cell highlight">
+                <div class="box-label">Novo prazo pedido</div>
+                <div class="date-val">${esc(s.prazo_solicitado_fmt)}</div>
+                <span class="delta-tag">${esc(deltaLabel(s))}</span>
+              </div>
+            </div>
+            <div>
+              <div class="box-label">Justificativa do líder</div>
+              <div class="just-box">${esc(s.justificativa)}</div>
+            </div>
+            ${decisionSection}
+          </div>
+          <div class="foot">
+            <span>Autenticado como ${esc(DATA.usuario ? (DATA.usuario.nome + ' (' + DATA.usuario.email + ')') : '')}</span>
+            <span>Protocolo ${esc(s.solicitacao_id)}</span>
+          </div>
+        `;
+
+        const toggleBtn = document.getElementById('toggle-mode-btn');
+        if (toggleBtn) {
+          toggleBtn.onclick = () => {
+            errText = '';
+            mode = mode === 'APROVAR' ? 'RECUSAR' : 'APROVAR';
+            render();
+          };
+        }
+        const form = document.getElementById('email-decision-form');
+        const ta = document.getElementById('decision-comment');
+        if (form) {
+          if (mode === 'RECUSAR' && ta && !busy) ta.focus();
+          form.onsubmit = ev => {
+            ev.preventDefault();
+            if (busy) return;
+            const cmt = ta ? ta.value.trim() : '';
+            if (mode === 'RECUSAR' && !cmt) {
+              errText = 'Informe o motivo da recusa para o líder.';
+              render();
+              return;
+            }
+            errText = '';
+            busy = true;
+            render();
+            if (!window.google || !google.script || !google.script.run) {
+              busy = false;
+              errText = 'Ambiente Google Apps Script indisponível.';
+              render();
+              return;
+            }
+            google.script.run
+              .withSuccessHandler(res => {
+                busy = false;
+                if (res && res.ok && res.data) {
+                  if (res.data.solicitacao) currentSol = res.data.solicitacao;
+                  if (res.data.jaDecidida && res.data.mensagem) alreadyMessage = res.data.mensagem;
+                  else alreadyMessage = mode === 'APROVAR'
+                    ? 'Novo prazo aplicado com sucesso e líder notificado por e-mail.'
+                    : 'Solicitação recusada. O prazo anterior foi mantido e o líder foi notificado.';
+                  render();
+                } else {
+                  errText = (res && res.error && res.error.message) || 'Não foi possível registrar a decisão.';
+                  render();
+                }
+              })
+              .withFailureHandler(() => {
+                busy = false;
+                errText = 'Falha de comunicação com o servidor. Tente novamente.';
+                render();
+              })
+              .decidirSolicitacaoPrazo(s.solicitacao_id, mode, cmt, DATA.token);
+          };
+        }
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
